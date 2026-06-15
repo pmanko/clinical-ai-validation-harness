@@ -109,11 +109,11 @@ export default function UpstreamContributionAndCompatibility() {
       </Grid>
 
       <Callout tone="info" title="Topology — which fork is what">
-        <Code>harness-integration</Code> is an INTEGRATION branch (chartsearchai: 28 ahead / 27 behind{' '}
-        <Code>upstream/main</Code> as of 2026-06-12), not a single upstream PR. Real contributions go to{' '}
+        <Code>harness-integration</Code> is an INTEGRATION branch (chartsearchai: synced to{' '}
+        <Code>upstream/main</Code> as of 2026-06-15 — drug-reference, KV-cache, and safety-warning
+        commits absorbed), not a single upstream PR. Real contributions go to{' '}
         <Code>openmrs/*</Code> as focused feature branches cut from current <Code>upstream/main</Code>, one
-        coherent PR each. The module is 27 behind upstream, so its PRs need a rebase onto current upstream
-        first — that reconcile is lane L4. med-agent-hub is pmanko&apos;s own service — no openmrs upstream,
+        coherent PR each. The reconcile (lane L4) is now unblocked. med-agent-hub is pmanko&apos;s own service — no openmrs upstream,
         and since 2026-06-11 it pins <Code>main</Code> (its harness-integration buffer was retired), gated by
         its own CI.
       </Callout>
