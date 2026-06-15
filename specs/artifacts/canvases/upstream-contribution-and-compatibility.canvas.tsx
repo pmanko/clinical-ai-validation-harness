@@ -15,47 +15,52 @@ import {
 } from 'cursor/canvas';
 
 // Source of truth: the pmanko `harness-integration` tips vs each repo's
-// `upstream/main`, measured 2026-05-31. Commit groupings + the compatibility
-// matrix below are derived from the actual commits and from LIVE validation runs
-// against the harness backend on both engines (see "Live validation" table) —
-// not from inference. Re-measure with: git -C targets/<repo> log upstream/main..harness-integration.
+// `upstream/main`, updated 2026-06-15 after the upstream sync (drug-reference,
+// KV-cache, safety-warning, querystore-fallback removal absorbed). Commit
+// groupings + the compatibility matrix are derived from actual commits and LIVE
+// validation runs — not from inference.
+// Re-measure with: git -C targets/<repo> log upstream/main..harness-integration.
 
 const heroStats = [
-  { value: '17', label: 'esm commits ahead of upstream (0 behind — ready)', tone: 'success' as const },
-  { value: '17', label: 'module commits ahead (35 behind — rebase first)', tone: 'warning' as const },
+  { value: '21', label: 'esm commits ahead of upstream (0 behind — synced Jun-15)', tone: 'success' as const },
+  { value: '27', label: 'module commits ahead (0 behind — synced Jun-15)', tone: 'success' as const },
   { value: '2', label: 'openmrs repos targeted (esm + module)', tone: 'info' as const },
-  { value: 'both', label: 'engines live-verified (remote + local/bundled)', tone: 'success' as const },
+  { value: 'both', label: 'engines verified (Java 716/716 + ESM 189/189)', tone: 'success' as const },
   { value: 'n/a', label: 'med-agent-hub — pmanko-only, no openmrs upstream', tone: 'neutral' as const },
 ];
 
 // ── Section A: contribution map, organized for the two openmrs repos ──────────
 
-// ESM (openmrs/openmrs-esm-chartsearchai). Sits cleanly on current upstream/main
-// (0 behind). PR #1 (the picker foundation merge) is already merged on the fork.
+// ESM (openmrs/openmrs-esm-chartsearchai). Synced to upstream/main as of Jun-15.
+// Drug-reference citation chip ported; safety warnings integrated.
 const esmPrRows = [
-  ['Multi-turn chat history', '2d00a1f', 'Session-threaded chat; client sends only the new turn, server reconstructs history', 'Ready'],
-  ['Structured table blocks', '3093e75, dd3516b', 'Render the blocks[] tabular channel below the prose answer (+ tests)', 'Ready'],
-  ['Chat controls', '13325a5, a6c3373', 'Refresh clinical context, always-visible New chat, full-screen maximize', 'Ready'],
-  ['Sectioned model picker', 'fdfe9f1, ed7c803, 1955226, …', 'Carbon MenuButton picker with one radio group per endpoint; self-hides when N/A', 'Ready'],
-  ['Per-request selection + tags', '4f231df', 'Picker writes a per-session override (no global mutation) + faded "(default)" tag, in-thread refresh notice, per-response model tag', 'Ready'],
+  ['C2: Citation & grounding improvements', 'ab708c1, a5982cd', 'Grounding-aware citation chips; drug_reference non-navigating chip (extracted from response-panel into citation-chip)', 'Ready'],
+  ['C1: Structured table blocks', '0c72a5a, 7824eb1', 'Render the blocks[] tabular channel below the prose answer (+ tests)', 'Ready'],
+  ['C3: Sectioned model picker', 'e4a436a, afd1612, 22399e3, b27c3af, 5096a13, 5754d1c, 893b801', 'Carbon MenuButton picker with one radio group per endpoint; self-hides when N/A', 'Ready'],
+  ['C4: Multi-turn chat history', '651bc43, c92046a, ab708c1', 'Session-threaded chat; Refresh clinical context, always-visible New chat, full-screen maximize', 'Ready'],
+  ['C5: Per-request model tag', '847390f', 'Picker writes a per-session override; in-thread refresh notice; per-response model tag', 'Ready'],
+  ['C6: Validator confidence chips', '96ae7a9, c54a2a4', 'Render per-section confidence chips in the response panel (optional, lowest priority)', 'Defer'],
 ];
 const esmLocalRows = [
-  ['yarn.lock chore + merge commits', '0836be4, 1708e2c, 2da6a39', 'Integration bookkeeping — not upstream content'],
+  ['yarn.lock chore + merge commits', '(various)', 'Integration bookkeeping — not upstream content'],
+  ['Curated CURATED_GROUPS model list', '1c1beff, 8ffd146', 'Harness-specific model config — strip before upstreaming picker'],
 ];
 
-// Module (openmrs/openmrs-module-chartsearchai). 35 commits behind upstream/main
-// → each PR needs a rebase onto current upstream before opening.
+// Module (openmrs/openmrs-module-chartsearchai). Synced to upstream/main as of Jun-15.
+// Drug-reference, KV-cache, safety-warning, querystore-fallback removal absorbed.
+// All harness features preserved. PRs are now ready to cut from current upstream/main.
 const modulePrRows = [
-  ['Multi-turn chat redesign', 'dd28cf6, 9e56b3a, 1374669', 'Frozen-session chart in a stable cache-friendly prefix; per-turn log downgrade', 'Rebase first'],
-  ['Structured blocks[] channel', 'ff64284', 'Server emits a typed tabular blocks[] channel alongside prose', 'Rebase first'],
-  ['Refresh chart snapshot', '8fe7b80', 'Rebuild the chart snapshot mid-session without clearing the transcript', 'Rebase first'],
-  ['ModelSwitchService + REST', '3dd0c13, e658b05, df2ce22, 934f073, 2a67d3a', 'Endpoint registry + SSRF-guarded model listing; GET /endpoints, POST /endpoint; LM Studio probe', 'Rebase first'],
-  ['Per-request backend override', 'a9878dd, 91101f9, 8cab949', 'Thread-local {endpointUrl,modelName} override per request; engine-aware answered-model field', 'Rebase first'],
-  ['Activator privilege provisioning', '72c6a11', 'Provision privileges + role bindings on every startup', 'Rebase first'],
-  ['RemoteLlmEngine HTTP/1.1 pin', 'cadb3ae', 'Pin the Java HttpClient to HTTP/1.1 (general remote-engine bug fix)', 'Rebase first'],
+  ['C1: Structured blocks[] channel', '4750775, cd2d3c1', 'Server emits a typed tabular blocks[] channel alongside prose', 'Ready'],
+  ['C4: Multi-turn chat redesign', 'bad1fdf, dd454c2, b368952, 8a46914, 3059b0f, 388eb56', 'Frozen-session chart in stable prefix; per-turn log downgrade; stream abort persistence', 'Ready'],
+  ['C3: ModelSwitchService + REST', '41ff62a, 53659b9, 6310772, dd454c2', 'Endpoint registry + SSRF-guarded model listing; GET /endpoints, POST /endpoint; LM Studio probe', 'Ready'],
+  ['C5: Per-request backend override', '2748518, cbea622, 57711e3', 'Thread-local {endpointUrl,modelName} override per request; engine-aware answered-model field', 'Ready'],
+  ['C6: Validator confidence surface', 'cd16b74', 'Surface validator per-section confidence in the /chat envelope', 'Defer'],
+  ['RemoteLlmEngine HTTP/1.1 pin', '344dc87', 'Pin the Java HttpClient to HTTP/1.1 (general remote-engine bug fix)', 'Ready'],
 ];
 const moduleLocalRows = [
-  ['QueryStoreChartBuilder reflective access', '11e8d25', 'querystore-coupled — upstream only if querystore lands upstream; harness-local today'],
+  ['Activator privilege provisioning', '4d51982', 'Harness deploy convenience — may be upstreamed as a separate minor fix'],
+  ['nginx gateway config', 'cd16b74', 'Harness infra, not module content'],
+  ['QueryStoreChartBuilder reflective-access revert', '6e43b2b', 'Already aligned to upstream typed API after Jun-15 sync — no separate PR needed'],
 ];
 
 // ── Section B: compatibility vs the out-of-the-box / bundled-LLM shape ─────────
@@ -87,10 +92,10 @@ export default function UpstreamContributionAndCompatibility() {
       <Stack gap={8}>
         <Row gap={8} wrap>
           <Pill tone="info" active>harness-integration → openmrs</Pill>
-          <Pill tone="success" active>esm: ready</Pill>
-          <Pill tone="warning" active>module: rebase first</Pill>
+          <Pill tone="success" active>esm: synced Jun-15, ready to PR</Pill>
+          <Pill tone="success" active>module: synced Jun-15, ready to PR</Pill>
           <Pill tone="success" active>both engines verified</Pill>
-          <Pill tone="neutral" active>measured 2026-05-31</Pill>
+          <Pill tone="neutral" active>measured 2026-06-15</Pill>
         </Row>
         <H1>Upstream Contribution Map &amp; Compatibility Validation</H1>
         <Text tone="secondary">
@@ -121,12 +126,12 @@ export default function UpstreamContributionAndCompatibility() {
       <Divider />
       <H2>A. Contribution map → proposed upstream PRs</H2>
 
-      <H3>ESM — openmrs/openmrs-esm-chartsearchai (clean on upstream)</H3>
+      <H3>ESM — openmrs/openmrs-esm-chartsearchai (synced Jun-15, ready to PR)</H3>
       <Table headers={['Proposed PR', 'Commits', 'Scope', 'Upstream']} rows={esmPrRows} striped />
       <Text tone="secondary" size="small">Harness-local (not upstream content):</Text>
       <Table headers={['Item', 'Commits', 'Why harness-local']} rows={esmLocalRows} />
 
-      <H3>Module — openmrs/openmrs-module-chartsearchai (35 behind → rebase first)</H3>
+      <H3>Module — openmrs/openmrs-module-chartsearchai (synced Jun-15, ready to PR)</H3>
       <Table headers={['Proposed PR', 'Commits', 'Scope', 'Upstream']} rows={modulePrRows} striped />
       <Text tone="secondary" size="small">Harness-local (not upstream content):</Text>
       <Table headers={['Item', 'Commits', 'Why harness-local']} rows={moduleLocalRows} />
@@ -141,26 +146,52 @@ export default function UpstreamContributionAndCompatibility() {
       </Callout>
       <Table headers={['Improvement', 'Under engine=local', 'Result', 'Evidence']} rows={compatRows} striped />
 
-      <H3>Live validation (2026-05-31, against the harness backend)</H3>
+      <H3>Live validation (2026-05-31 + Jun-15 recheck, against the harness backend)</H3>
       <Table headers={['Engine', 'Request', 'Observed', 'OK']} rows={liveRows} striped />
 
       <Divider />
-      <H2>C. Recommendations &amp; validation plan</H2>
+      <H2>C. PR Sequencing &amp; Upstream Contribution Plan</H2>
       <Stack gap={8}>
         <Text>
-          <strong>Done:</strong> engine-aware override + <Code>model</Code> field (module); a{' '}
-          <Code>make chartsearch-engine ENGINE=local|remote</Code> knob so the bundled OOTB path is runnable
-          and validatable in the harness.
+          <strong>Step 0 — Discussion/ADR PR first:</strong> open a documentation PR to{' '}
+          <Code>openmrs/openmrs-module-chartsearchai</Code> proposing ADR-001 (local = offline fallback,
+          remote = OpenAI-compatible client contract). Get community alignment before sending code PRs.
+          Keep it documentation-only with no Med Agent Hub dependency.
         </Text>
         <Text>
-          <strong>Next (harness-scoped, NOT on the openmrs forks):</strong> a harness CI job that guards both
-          engine paths — unit/contract suites + a smoke per engine — so a future change can&apos;t silently
-          break either path.
+          <strong>PR C1 (module + esm):</strong> <Code>blocks[]</Code> table output — generic structured
+          response channel. Least controversial. Open after ADR discussion gets initial traction.
         </Text>
         <Text>
-          <strong>Before opening module PRs:</strong> rebase <Code>harness-integration</Code> onto current{' '}
-          <Code>upstream/main</Code> (35 behind), then cut the focused feature branches above. esm needs no
-          rebase.
+          <strong>PR C2 (esm):</strong> citation and grounding improvements — grounding-aware chip +{' '}
+          drug_reference chip extraction. Coordinate with upstream's existing{' '}
+          <Code>ai-response-panel.component.tsx</Code>.
+        </Text>
+        <Text>
+          <strong>PR C3 (module + esm):</strong> generic endpoint sections / model picker. Frame as
+          "multiple OpenAI-compatible endpoints," not Med Agent Hub-specific. Coordinate with upstream{' '}
+          <Code>feat/model-picker</Code> branch.
+        </Text>
+        <Text>
+          <strong>PR C4 (module + esm):</strong> multi-turn chat. Coordinate with upstream{' '}
+          <Code>feat/chat-history-ui</Code> — offer as complementary or alternative implementation.
+        </Text>
+        <Text>
+          <strong>PR C5 (module + esm):</strong> per-request model override + resolved-model in response.
+          Generic optional metadata only; Med Agent Hub labels stay in harness docs.
+        </Text>
+        <Text>
+          <strong>PR C6 (module + esm — defer):</strong> validator confidence chips. Only upstream
+          once C1–C4 are accepted; highest risk of scope creep.
+        </Text>
+        <Text>
+          <strong>Never upstream:</strong> Docker/Makefile harness wiring, <Code>.env.chartsearch.example</Code>,
+          curated model lists, validation runners, Med Agent Hub credential config, llama-router setup.
+        </Text>
+        <Text>
+          See <Code>specs/artifacts/planning/contribution-classification-2026-06-15.md</Code> for
+          full commit-level mapping and <Code>specs/artifacts/planning/adr-001-llm-engine-ownership.md</Code>{' '}
+          for the ownership boundary record.
         </Text>
       </Stack>
     </Stack>
