@@ -20,6 +20,11 @@ dependencies = [
   "PyMySQL>=1.1",
   "requests>=2.32",
   "dlt[sqlalchemy]>=1.0",
+  # Curated reports-homepage prose (reports-index.json) is authored in markdown and
+  # rendered to sanitized HTML by scripts/build-reports-index.py. markdown-it-py is
+  # already transitive (sqlmesh/rich); nh3 is a small no-system-dep sanitizer wheel.
+  "markdown-it-py>=3.0",
+  "nh3>=0.2",
 ]
 
 [project.optional-dependencies]
@@ -28,6 +33,17 @@ dev = [
   "tdd-guard",      # pytest reporter feeding the in-session red-first hook
   "pytest-cov",     # coverage.xml for the CI diff-coverage gate
   "diff-cover",     # enforce coverage on changed lines in CI
+]
+# In-browser admin for editing the reports homepage prose (tools/reports-editor).
+# Opt-in: the harness core does not need a web framework. Install with
+#   uv sync --extra reports-editor
+reports-editor = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.27",
+  "authlib>=1.3",          # Google OAuth (OpenID Connect) client
+  "itsdangerous>=2.1",     # signed session cookies (Starlette SessionMiddleware)
+  "httpx>=0.27",           # authlib's async HTTP transport
+  "python-multipart>=0.0.9",
 ]
 
 [project.scripts]

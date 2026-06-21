@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from harness.reports_md import render_block, render_inline  # noqa: E402
 from harness.validate.reconcile import scout_summary  # noqa: E402
 from harness.validate.report import _load_judge  # noqa: E402
 
@@ -170,14 +171,17 @@ def _card(entry: dict) -> str:
     links = [f'<a class="btn" href="{escape(slug)}/index.html">Full report</a>']
     if (REPORTS / slug / "dashboard.html").exists():
         links.append(f'<a class="btn ghost" href="{escape(slug)}/dashboard.html">Interactive dashboard</a>')
-    takeaway = (f'<p class="takeaway"><span class="tk">Takeaway</span>{escape(entry["takeaway"])}</p>'
+    # Curated prose is authored in MARKDOWN; render it (escape-safe + sanitized) here.
+    # title stays escaped plain text — a heading is not a place for markup.
+    takeaway = (f'<p class="takeaway"><span class="tk">Takeaway</span>'
+                f'{render_inline(entry["takeaway"])}</p>'
                 if entry.get("takeaway") else "")
     return f"""  <article class="card">
   <header class="card-head">
     <div class="titles"><h2>{escape(entry["title"])}</h2><div class="slug">{subtitle}</div></div>
     <div class="links">{"".join(links)}</div>
   </header>
-  <p class="summary">{escape(entry.get("summary", ""))}</p>
+  <div class="summary">{render_block(entry.get("summary", ""))}</div>
   {_scout_table(g["scout"])}
   {takeaway}
   </article>"""
@@ -240,9 +244,9 @@ def main() -> None:
 <div class="wrap">
   <header class="page">
     <h1>Clinical AI validation runs</h1>
-    <p class="intro">{manifest.get("intro", "")}</p>
+    <p class="intro">{render_inline(manifest.get("intro", ""))}</p>
   </header>
-  <div class="legend"><b>How to read the scores.</b> {manifest.get("scoring_note", "")}</div>
+  <div class="legend"><b>How to read the scores.</b> {render_inline(manifest.get("scoring_note", ""))}</div>
 {cards}
   <footer class="page">Curated index — edit reports-index.json to change what appears. Hover an AI setup name for its exact model lineup.</footer>
 </div>
