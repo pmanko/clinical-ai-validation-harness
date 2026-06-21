@@ -1,0 +1,28 @@
+# Reports prose editor: the small FastAPI admin (tools/reports_editor) that lets
+# an allowlisted owner rewrite the reports.openclinai.org homepage copy in markdown.
+#
+# The editor writes reports-index.json, reruns scripts/build-reports-index.py, and
+# (default) git-commits the change to a review branch — so the container needs git,
+# uv, and the repo bind-mounted read-write at /app. Credentials come from the
+# environment ONLY (REPORTS_EDITOR_*); the app refuses to start without them.
+FROM python:3.11-slim
+
+# git: the stage-for-review save path commits the edited manifest.
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+# uv: the repo's package manager (matches how the harness runs locally + in CI).
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+WORKDIR /app
+
+# The repo is bind-mounted at /app at runtime (so edits land on the host checkout
+# the publish step reads). Deps install into the mounted .venv on first run via
+# `uv run`. EXPOSE documents the port the app binds.
+EXPOSE 8081
+
+# create_app is the factory; it calls load_config() at startup, so a missing
+# credential fails loudly here instead of serving an open editor.
+CMD ["uv", "run", "--extra", "reports-editor", "uvicorn", \
+     "tools.reports_editor.app:create_app", "--factory", \
+     "--host", "0.0.0.0", "--port", "8081"]

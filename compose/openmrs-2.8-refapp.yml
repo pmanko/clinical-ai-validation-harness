@@ -37,6 +37,11 @@ services:
       # Optional subdomain serving published validation reports (static files from
       # artifacts/reports). Dormant locally on a non-published port; cloud sets the real subdomain.
       CADDY_SITE_REPORTS: ${CADDY_SITE_REPORTS:-:8091}
+      # Reverse-proxy target for the in-browser reports prose editor (/admin* on the
+      # reports subdomain). Empty by default -> the /admin block is dormant (pure static
+      # file server). Set to reports-editor:8081 when the reports-editor service runs
+      # (compose profile "reports-editor"). The editor enforces its own OAuth allowlist.
+      REPORTS_EDITOR_UPSTREAM: ${REPORTS_EDITOR_UPSTREAM:-}
       CADDY_EMAIL: ${CADDY_EMAIL:-nobody@example.com}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
@@ -266,6 +271,41 @@ services:
       - "${QUERYSTORE_ES_PORT:-9200}:9200"
     volumes:
       - es-data:/usr/share/elasticsearch/data
+
+  # In-browser editor for the reports.openclinai.org homepage prose. Opt-in via the
+  # `reports-editor` compose profile so it never runs unless explicitly enabled.
+  # REFUSES TO START without the REPORTS_EDITOR_* OAuth env (see tools/reports_editor/README.md):
+  # provide them via .env.chartsearch(.cloud) or an `env_file`. NEVER commit those secrets.
+  # The repo is bind-mounted read-write so saves land on the host checkout the publish
+  # step reads; the editor commits the edited manifest to a review branch (no rsync).
+  reports-editor:
+    build:
+      context: ..
+      dockerfile: compose/Dockerfile.reports-editor
+    container_name: harness-reports-editor
+    profiles: ["reports-editor"]
+    restart: "unless-stopped"
+    environment:
+      REPORTS_EDITOR_GOOGLE_CLIENT_ID: ${REPORTS_EDITOR_GOOGLE_CLIENT_ID:-}
+      REPORTS_EDITOR_GOOGLE_CLIENT_SECRET: ${REPORTS_EDITOR_GOOGLE_CLIENT_SECRET:-}
+      REPORTS_EDITOR_ALLOWED_EMAILS: ${REPORTS_EDITOR_ALLOWED_EMAILS:-}
+      REPORTS_EDITOR_SESSION_SECRET: ${REPORTS_EDITOR_SESSION_SECRET:-}
+      REPORTS_EDITOR_REVIEW_BRANCH: ${REPORTS_EDITOR_REVIEW_BRANCH:-reports-edits}
+      REPORTS_EDITOR_AUTOPUBLISH: ${REPORTS_EDITOR_AUTOPUBLISH:-}
+      REPORTS_EDITOR_REPO_ROOT: /app
+    # Internal only: reached via the proxy's /admin* reverse_proxy (set
+    # REPORTS_EDITOR_UPSTREAM=reports-editor:8081). Not published on the host.
+    expose:
+      - "8081"
+    volumes:
+      # Read-WRITE: the editor writes reports-index.json + commits it on the host checkout.
+      - ..:/app
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8081/admin/healthz').status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
 
 volumes:
   openmrs-data:
