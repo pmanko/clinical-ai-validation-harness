@@ -4,7 +4,7 @@ UV_PROJECT_ENVIRONMENT ?= .venv
 export UV_PROJECT_ENVIRONMENT
 
 .PHONY: setup python-pin test smoke validate-plan clean-venv \
-        up down reset status logs \
+        up down reset status logs local-stack-up local-stack-down \
         ciel-fetch ciel-baseline \
         reset-transform sqlmesh-status \
         loadtest-up loadtest-down \
@@ -34,6 +34,14 @@ status:
 
 logs:
 	docker compose -f compose/openmrs-2.8-refapp.yml logs -f --tail=200
+
+# Fast daily resume/teardown after `make chartsearchai-local` has completed the
+# build, configuration, and verification work at least once.
+local-stack-up:
+	./scripts/local-stack-up.sh
+
+local-stack-down:
+	./scripts/local-stack-down.sh
 
 # --- CIEL baseline ---
 CIEL_VERSION ?= v2026-04-28

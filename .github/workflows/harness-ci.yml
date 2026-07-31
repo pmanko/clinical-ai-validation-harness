@@ -30,6 +30,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes ripgrep
 
+      - name: Lint local lifecycle scripts
+        run: |
+          docker run --rm -v "$PWD:/mnt:ro" -w /mnt \
+            koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d \
+            scripts/local-stack-up.sh \
+            scripts/local-stack-down.sh \
+            scripts/stack-up.sh \
+            scripts/stack-down.sh
+
       - name: Set up Python + venv
         run: |
           uv python install 3.11
