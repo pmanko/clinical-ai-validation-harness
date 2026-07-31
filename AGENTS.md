@@ -6,6 +6,13 @@ Guidance for AI agents and contributors working in this repository.
 
 This is a standalone validation harness for early clinical AI prototypes across OpenMRS and OpenELIS work. The first milestone is a deterministic OpenMRS 2.8 Ref App-compatible remap/import path for `large-demo-data-2-7-0.sql`, followed by validation through real `chartsearchai` and `querystore` paths.
 
+The active OpenMRS architecture is governed by
+`specs/artifacts/planning/openmrs-dual-provider-parity-roadmap.md`: bundled ChartSearchAI inference
+and configured med-agent-hub inference are separate providers behind one OpenMRS contract. Do not
+remove bundled behavior, introduce silent provider fallback, or make Querystore a mandatory hub
+dependency without an approved roadmap amendment. Consult the matching status, upstream inventory,
+and conformance contract before changing provider, context, temporal, safety, or evidence behavior.
+
 ## Operating Principles
 
 - Treat `.specify/memory/constitution.md` as the canonical governance source;
@@ -16,6 +23,20 @@ This is a standalone validation harness for early clinical AI prototypes across 
 - Include diverse validation scenarios so tests do not only prove the exact case used to tune a prompt, mapping, adapter, or fixture.
 - Keep clinical evidence data separate from operating metadata. Query Store/CQRS is for searchable clinical records; this harness stores run, trace, response, evaluation, and review metadata.
 - Prefer small, reviewable changes that preserve reproducibility.
+
+## Repository Branch Policy
+
+- `clinical-ai-validation-harness` and `med-agent-hub` are maintained here. Changes use a
+  short-lived branch and pull request, then tested/deployed revisions must already be in `main`.
+- ChartSearchAI, ChartSearchAI ESM, and QueryStore are upstream-owned OpenMRS projects. Their
+  proven companion work is consolidated on each fork's `harness-integration` branch, and this
+  repository pins that exact remote head. Upstream pull-request branches are publication
+  vehicles, not build dependencies.
+- Other submodules remain on clean, remote-reachable commits unless an approved integration
+  effort gives them an explicit branch policy.
+- Run `scripts/verify-repository-lines.sh` before deployment. During a harness pull request, use
+  `scripts/verify-repository-lines.sh --allow-harness-branch`; the strict check must pass after
+  the pull request is merged.
 
 ## Testing Expectations
 
