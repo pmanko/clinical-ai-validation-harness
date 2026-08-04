@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -44,7 +46,8 @@ def test_local_default_declares_two_router_slots_and_live_residency_proof():
     assert "verify-small-model-residency.py" in makefile
 
 
-def test_router_launcher_forwards_configured_small_model_limit(tmp_path):
+@pytest.mark.parametrize("router_port", ["8077", "18077"])
+def test_router_launcher_forwards_configured_small_model_limit(tmp_path, router_port):
     example = _read(".env.chartsearch.example")
     configured = next(
         line.split("=", 1)[1]
@@ -73,6 +76,7 @@ def test_router_launcher_forwards_configured_small_model_limit(tmp_path):
             "LLAMA_ARGS_CAPTURE": str(capture),
             "LLAMA_MODEL_DIR": str(model_dir),
             "LLAMA_ROUTER_MODELS_MAX": configured,
+            "LLAMA_ROUTER_PORT": router_port,
             "LLAMA_ROUTER_RUNTIME_DIR": str(runtime_dir),
         }
     )
@@ -87,7 +91,7 @@ def test_router_launcher_forwards_configured_small_model_limit(tmp_path):
     args = capture.read_text(encoding="utf-8").splitlines()
     assert configured == "2"
     assert args[args.index("--models-max") + 1] == configured
-    assert args[args.index("--port") + 1] == "8077"
+    assert args[args.index("--port") + 1] == router_port
     assert args[args.index("--models-preset") + 1] == str(
         ROOT / "scripts/llama-router.ini"
     )
@@ -147,35 +151,169 @@ def test_router_launcher_does_not_mutate_the_real_runtime_symlink(tmp_path):
     assert (runtime_dir / "models").resolve() == model_dir.resolve()
 
 
-@pytest.mark.parametrize("launchctl_print_fails", [False, True])
-def test_local_router_daemon_uses_launchd_on_macos(
-    tmp_path, launchctl_print_fails
-):
-    fake_bin = tmp_path / "bin"
-    fake_bin.mkdir()
-    ready = tmp_path / "router-ready"
-    launchctl_args = tmp_path / "launchctl-args.txt"
+def _write_executable(path: Path, body: str) -> None:
+    path.write_text(body, encoding="utf-8")
+    path.chmod(0o755)
+
+
+def _run_macos_router_daemon(
+    base: Path,
+    *,
+    router_port: str,
+    launchctl_print_fails: bool = False,
+    launchd_label: str | None = None,
+) -> tuple[Path, list[str], dict[str, str]]:
+    fake_bin = base / "bin"
+    fake_bin.mkdir(parents=True)
+    ready = base / "router-ready"
+    active = base / "launchd-active"
+    launchctl_args = base / "launchctl-args.txt"
     for name, body in {
         "llama-server": "#!/bin/sh\nexit 0\n",
         "uname": "#!/bin/sh\nprintf 'Darwin\\n'\n",
         "curl": (
             "#!/bin/sh\n"
+            'case "$*" in *"http://127.0.0.1:${EXPECTED_PORT}/v1/models"*) ;; '
+            "*) exit 2;; esac\n"
             '[ -f "$ROUTER_READY" ]\n'
         ),
         "launchctl": (
             "#!/bin/sh\n"
             'if [ "$1" = submit ]; then\n'
             '  printf "%s\\n" "$@" > "$LAUNCHCTL_ARGS"\n'
-            '  touch "$ROUTER_READY"\n'
+            '  touch "$ROUTER_READY" "$LAUNCHD_ACTIVE"\n'
             'elif [ "$1" = print ]; then\n'
+            '  [ -f "$LAUNCHD_ACTIVE" ] || exit 1\n'
             '  [ "$LAUNCHCTL_PRINT_FAIL" = 1 ] && exit 1\n'
             "  printf 'pid = 123\\n'\n"
+            'elif [ "$1" = remove ]; then\n'
+            '  rm -f "$ROUTER_READY" "$LAUNCHD_ACTIVE"\n'
             "fi\n"
         ),
     }.items():
-        executable = fake_bin / name
-        executable.write_text(body, encoding="utf-8")
-        executable.chmod(0o755)
+        _write_executable(fake_bin / name, body)
+
+    model_dir = base / "models"
+    model_dir.mkdir()
+    home = base / "home"
+    home.mkdir()
+    runtime_dir = base / "runtime"
+    env = os.environ.copy()
+    env.update(
+        {
+            "EXPECTED_PORT": router_port,
+            "HOME": str(home),
+            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
+            "LAUNCHCTL_ARGS": str(launchctl_args),
+            "LAUNCHCTL_PRINT_FAIL": "1" if launchctl_print_fails else "0",
+            "LAUNCHD_ACTIVE": str(active),
+            "LLAMA_MODEL_DIR": str(model_dir),
+            "LLAMA_ROUTER_MODELS_MAX": "2",
+            "LLAMA_ROUTER_PORT": router_port,
+            "LLAMA_ROUTER_RUNTIME_DIR": str(runtime_dir),
+            "ROUTER_READY": str(ready),
+        }
+    )
+    if launchd_label is not None:
+        env["LLAMA_ROUTER_LAUNCHD_LABEL"] = launchd_label
+
+    subprocess.run(
+        ["bash", str(ROOT / "scripts/llama-router-up.sh"), "--daemon"],
+        cwd=ROOT,
+        env=env,
+        check=True,
+    )
+    return runtime_dir, launchctl_args.read_text(encoding="utf-8").splitlines(), env
+
+
+@pytest.mark.parametrize("router_port", ["8077", "18077"])
+@pytest.mark.parametrize("launchctl_print_fails", [False, True])
+def test_local_router_daemon_uses_scoped_launchd_job_on_macos(
+    tmp_path, router_port, launchctl_print_fails
+):
+    runtime_dir, args, _env = _run_macos_router_daemon(
+        tmp_path,
+        router_port=router_port,
+        launchctl_print_fails=launchctl_print_fails,
+    )
+
+    label = args[2]
+    assert args[:2] == ["submit", "-l"]
+    assert label.startswith(f"org.openclinai.llama-router.{router_port}.")
+    assert ["-o", str(runtime_dir / "router.stdout.log")] == args[3:5]
+    assert ["-e", str(runtime_dir / "router.log")] == args[5:7]
+    assert f"LLAMA_ROUTER_RUNTIME_DIR={runtime_dir}" in args
+    assert "LLAMA_ROUTER_MODELS_MAX=2" in args
+    assert f"LLAMA_ROUTER_PORT={router_port}" in args
+    assert str(ROOT / "scripts/llama-router-up.sh") in args
+    assert (runtime_dir / "router.port").read_text(encoding="utf-8") == (
+        f"{router_port}\n"
+    )
+    assert (runtime_dir / "router.label").read_text(encoding="utf-8") == (
+        f"{label}\n"
+    )
+    if launchctl_print_fails:
+        assert not (runtime_dir / "router.pid").exists()
+    else:
+        assert (runtime_dir / "router.pid").read_text(encoding="utf-8") == "123\n"
+
+
+def test_local_router_daemon_scopes_launchd_labels_per_runtime(tmp_path):
+    first_runtime, _first_args, _first_env = _run_macos_router_daemon(
+        tmp_path / "first", router_port="8077"
+    )
+    second_runtime, _second_args, _second_env = _run_macos_router_daemon(
+        tmp_path / "second", router_port="8077"
+    )
+
+    first_label = (first_runtime / "router.label").read_text(encoding="utf-8")
+    second_label = (second_runtime / "router.label").read_text(encoding="utf-8")
+    assert first_label != second_label
+
+
+def test_local_router_daemon_accepts_explicit_launchd_label(tmp_path):
+    configured = "org.openclinai.llama-router.explicit-test"
+    runtime_dir, args, _env = _run_macos_router_daemon(
+        tmp_path,
+        router_port="18077",
+        launchd_label=configured,
+    )
+
+    assert args[2] == configured
+    assert (runtime_dir / "router.label").read_text(encoding="utf-8") == (
+        f"{configured}\n"
+    )
+
+
+@pytest.mark.parametrize("router_port", ["8077", "18077"])
+def test_local_router_daemon_propagates_port_and_stops_on_linux(tmp_path, router_port):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    ready = tmp_path / "router-ready"
+    capture = tmp_path / "llama-server-args.txt"
+    for name, body in {
+        "uname": "#!/bin/sh\nprintf 'Linux\\n'\n",
+        "curl": (
+            "#!/bin/sh\n"
+            'case "$*" in *"http://127.0.0.1:${EXPECTED_PORT}/v1/models"*) ;; '
+            "*) exit 2;; esac\n"
+            '[ -f "$ROUTER_READY" ]\n'
+        ),
+        "llama-server": (
+            "#!/bin/sh\n"
+            'printf "%s\\n" "$@" > "$LLAMA_ARGS_CAPTURE"\n'
+            'touch "$ROUTER_READY"\n'
+            "trap 'exit 0' TERM INT\n"
+            "while :; do sleep 1; done\n"
+        ),
+        "ps": (
+            "#!/bin/sh\n"
+            'printf "llama-server --models-preset %s/scripts/llama-router.ini '
+            '--models-max 4 --port %s --host 0.0.0.0\\n" '
+            '"$PROJECT_ROOT" "$EXPECTED_PORT"\n'
+        ),
+    }.items():
+        _write_executable(fake_bin / name, body)
 
     model_dir = tmp_path / "models"
     model_dir.mkdir()
@@ -185,57 +323,84 @@ def test_local_router_daemon_uses_launchd_on_macos(
     env = os.environ.copy()
     env.update(
         {
+            "EXPECTED_PORT": router_port,
             "HOME": str(home),
-            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
-            "LAUNCHCTL_ARGS": str(launchctl_args),
-            "LAUNCHCTL_PRINT_FAIL": "1" if launchctl_print_fails else "0",
+            "LLAMA_ARGS_CAPTURE": str(capture),
             "LLAMA_MODEL_DIR": str(model_dir),
-            "LLAMA_ROUTER_MODELS_MAX": "2",
+            "LLAMA_ROUTER_PORT": router_port,
             "LLAMA_ROUTER_RUNTIME_DIR": str(runtime_dir),
+            "LLAMA_ROUTER_SHUTDOWN_TIMEOUT_SECONDS": "3",
+            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
+            "PROJECT_ROOT": str(ROOT),
             "ROUTER_READY": str(ready),
         }
     )
-
-    subprocess.run(
-        ["bash", str(ROOT / "scripts/llama-router-up.sh"), "--daemon"],
-        cwd=ROOT,
-        env=env,
-        check=True,
-    )
-
-    args = launchctl_args.read_text(encoding="utf-8").splitlines()
-    assert args[:3] == ["submit", "-l", "org.openclinai.llama-router"]
-    assert ["-o", str(runtime_dir / "router.stdout.log")] == args[3:5]
-    assert ["-e", str(runtime_dir / "router.log")] == args[5:7]
-    assert f"LLAMA_MODEL_DIR={model_dir}" in args
-    assert f"LLAMA_ROUTER_RUNTIME_DIR={runtime_dir}" in args
-    assert "LLAMA_ROUTER_MODELS_MAX=2" in args
-    assert str(ROOT / "scripts/llama-router-up.sh") in args
-    if launchctl_print_fails:
+    pid = None
+    try:
+        subprocess.run(
+            ["bash", str(ROOT / "scripts/llama-router-up.sh"), "--daemon"],
+            cwd=ROOT,
+            env=env,
+            check=True,
+        )
+        pid = int((runtime_dir / "router.pid").read_text(encoding="utf-8"))
+        args = capture.read_text(encoding="utf-8").splitlines()
+        assert args[args.index("--port") + 1] == router_port
+        assert (runtime_dir / "router.port").read_text(encoding="utf-8") == (
+            f"{router_port}\n"
+        )
+        result = subprocess.run(
+            ["bash", str(ROOT / "scripts/llama-router-down.sh")],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert f"stopped on :{router_port}" in result.stdout
         assert not (runtime_dir / "router.pid").exists()
-    else:
-        assert (runtime_dir / "router.pid").read_text(encoding="utf-8") == "123\n"
-    local = _read("scripts/chartsearchai-local.sh")
-    assert "./scripts/llama-router-up.sh --daemon" in local
-    assert "nohup env" not in local
+        assert not (runtime_dir / "router.port").exists()
+    finally:
+        if pid is not None:
+            try:
+                os.kill(pid, 9)
+            except ProcessLookupError:
+                pass
 
 
-def test_local_router_daemon_removes_launchd_job_when_readiness_times_out(tmp_path):
+def test_local_router_daemon_uses_wall_clock_timeout_and_reports_both_logs(tmp_path):
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
-    launchctl_calls = tmp_path / "launchctl-calls.txt"
+    active = tmp_path / "launchd-active"
     for name, body in {
         "llama-server": "#!/bin/sh\nexit 0\n",
         "uname": "#!/bin/sh\nprintf 'Darwin\\n'\n",
-        "curl": "#!/bin/sh\nexit 1\n",
+        "curl": (
+            "#!/bin/sh\n"
+            '[ -f "$LAUNCHD_ACTIVE" ] || exit 1\n'
+            "limit=3\n"
+            'while [ "$#" -gt 0 ]; do\n'
+            '  if [ "$1" = --max-time ]; then shift; limit="$1"; fi\n'
+            "  shift\n"
+            "done\n"
+            'sleep "$limit"\n'
+            "exit 1\n"
+        ),
         "launchctl": (
             "#!/bin/sh\n"
-            'printf "%s\\n" "$*" >> "$LAUNCHCTL_CALLS"\n'
+            'if [ "$1" = submit ]; then\n'
+            '  touch "$LAUNCHD_ACTIVE"\n'
+            '  printf "stdout diagnostic\\n" > "$LLAMA_ROUTER_RUNTIME_DIR/router.stdout.log"\n'
+            '  printf "stderr diagnostic\\n" > "$LLAMA_ROUTER_RUNTIME_DIR/router.log"\n'
+            'elif [ "$1" = print ]; then\n'
+            '  [ -f "$LAUNCHD_ACTIVE" ] || exit 1\n'
+            "  printf 'pid = 999999\\n'\n"
+            'elif [ "$1" = remove ]; then\n'
+            '  rm -f "$LAUNCHD_ACTIVE"\n'
+            "fi\n"
         ),
     }.items():
-        executable = fake_bin / name
-        executable.write_text(body, encoding="utf-8")
-        executable.chmod(0o755)
+        _write_executable(fake_bin / name, body)
 
     model_dir = tmp_path / "models"
     model_dir.mkdir()
@@ -244,11 +409,44 @@ def test_local_router_daemon_removes_launchd_job_when_readiness_times_out(tmp_pa
     env.update(
         {
             "HOME": str(tmp_path / "home"),
-            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
-            "LAUNCHCTL_CALLS": str(launchctl_calls),
+            "LAUNCHD_ACTIVE": str(active),
             "LLAMA_MODEL_DIR": str(model_dir),
             "LLAMA_ROUTER_READY_TIMEOUT_SECONDS": "1",
             "LLAMA_ROUTER_RUNTIME_DIR": str(runtime_dir),
+            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
+        }
+    )
+
+    started = time.monotonic()
+    result = subprocess.run(
+        ["bash", str(ROOT / "scripts/llama-router-up.sh"), "--daemon"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    elapsed = time.monotonic() - started
+
+    assert result.returncode == 1
+    assert elapsed < 2.5
+    assert "was not ready within 1s on :8077" in result.stderr
+    assert "stdout diagnostic" in result.stderr
+    assert "stderr diagnostic" in result.stderr
+    assert not (runtime_dir / "router.label").exists(), result.stderr
+    assert not (runtime_dir / "router.port").exists(), result.stderr
+
+
+@pytest.mark.parametrize("timeout", ["0", "not-a-number"])
+def test_local_router_daemon_rejects_invalid_readiness_timeout(tmp_path, timeout):
+    model_dir = tmp_path / "models"
+    model_dir.mkdir()
+    env = os.environ.copy()
+    env.update(
+        {
+            "HOME": str(tmp_path / "home"),
+            "LLAMA_MODEL_DIR": str(model_dir),
+            "LLAMA_ROUTER_READY_TIMEOUT_SECONDS": timeout,
+            "LLAMA_ROUTER_RUNTIME_DIR": str(tmp_path / "runtime"),
         }
     )
 
@@ -261,50 +459,338 @@ def test_local_router_daemon_removes_launchd_job_when_readiness_times_out(tmp_pa
     )
 
     assert result.returncode == 1
-    assert "was not ready after 1s" in result.stderr
-    calls = launchctl_calls.read_text(encoding="utf-8").splitlines()
-    assert calls[0] == "remove org.openclinai.llama-router"
-    assert calls[1].startswith("submit -l org.openclinai.llama-router ")
-    assert calls[-1] == "remove org.openclinai.llama-router"
-    assert not (runtime_dir / "router.pid").exists()
+    assert "must be a positive integer" in result.stderr
 
 
-def test_local_router_down_removes_launchd_job_and_pid_file(tmp_path):
+def test_local_router_down_waits_for_launchd_and_supports_missing_pid(tmp_path):
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
-    launchctl_calls = tmp_path / "launchctl-calls.txt"
-    for name, body in {
-        "uname": "#!/bin/sh\nprintf 'Darwin\\n'\n",
-        "launchctl": '#!/bin/sh\nprintf "%s\\n" "$*" > "$LAUNCHCTL_CALLS"\n',
-    }.items():
-        executable = fake_bin / name
-        executable.write_text(body, encoding="utf-8")
-        executable.chmod(0o755)
+    active = tmp_path / "launchd-active"
+    removing = tmp_path / "launchd-removing"
+    print_count = tmp_path / "print-count"
+    removed_label = tmp_path / "removed-label"
+    ready = tmp_path / "router-ready"
+    active.touch()
+    _write_executable(fake_bin / "uname", "#!/bin/sh\nprintf 'Darwin\\n'\n")
+    _write_executable(fake_bin / "llama-server", "#!/bin/sh\nexit 0\n")
+    _write_executable(
+        fake_bin / "curl",
+        "#!/bin/sh\n"
+        '[ -f "$ROUTER_READY" ]\n',
+    )
+    _write_executable(
+        fake_bin / "launchctl",
+        "#!/bin/sh\n"
+        'if [ "$1" = submit ]; then\n'
+        '  rm -f "$LAUNCHD_REMOVING" "$LAUNCHD_PRINT_COUNT"\n'
+        '  touch "$LAUNCHD_ACTIVE" "$ROUTER_READY"\n'
+        'elif [ "$1" = print ]; then\n'
+        '  [ -f "$LAUNCHD_ACTIVE" ] || exit 1\n'
+        '  if [ -f "$LAUNCHD_REMOVING" ]; then\n'
+        '    count="$(cat "$LAUNCHD_PRINT_COUNT" 2>/dev/null || printf 0)"\n'
+        '    count=$((count + 1)); printf "%s\\n" "$count" > "$LAUNCHD_PRINT_COUNT"\n'
+        '    if [ "$count" -ge 2 ]; then rm -f "$LAUNCHD_ACTIVE"; exit 1; fi\n'
+        "  fi\n"
+        "  printf 'pid = 123\\n'\n"
+        'elif [ "$1" = remove ]; then\n'
+        '  printf "%s\\n" "$2" > "$REMOVED_LABEL"\n'
+        '  touch "$LAUNCHD_REMOVING"\n'
+        '  rm -f "$ROUTER_READY"\n'
+        "fi\n",
+    )
 
     runtime_dir = tmp_path / "runtime"
     runtime_dir.mkdir()
-    (runtime_dir / "router.pid").write_text("123\n", encoding="utf-8")
+    label = "org.openclinai.llama-router.18077.test"
+    (runtime_dir / "router.label").write_text(f"{label}\n", encoding="utf-8")
+    (runtime_dir / "router.port").write_text("18077\n", encoding="utf-8")
     env = os.environ.copy()
     env.update(
         {
-            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
-            "LAUNCHCTL_CALLS": str(launchctl_calls),
+            "HOME": str(tmp_path / "home"),
+            "LAUNCHD_ACTIVE": str(active),
+            "LAUNCHD_PRINT_COUNT": str(print_count),
+            "LAUNCHD_REMOVING": str(removing),
             "LLAMA_ROUTER_RUNTIME_DIR": str(runtime_dir),
+            "LLAMA_ROUTER_SHUTDOWN_TIMEOUT_SECONDS": "3",
+            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
+            "REMOVED_LABEL": str(removed_label),
+            "ROUTER_READY": str(ready),
         }
     )
 
-    subprocess.run(
+    started = time.monotonic()
+    result = subprocess.run(
         ["bash", str(ROOT / "scripts/llama-router-down.sh")],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    elapsed = time.monotonic() - started
+
+    assert elapsed >= 0.8
+    assert removed_label.read_text(encoding="utf-8") == f"{label}\n"
+    assert "stopped on :18077" in result.stdout
+    assert not (runtime_dir / "router.label").exists()
+    assert not (runtime_dir / "router.port").exists()
+    assert not (runtime_dir / "router.pid").exists()
+
+    model_dir = tmp_path / "models"
+    model_dir.mkdir()
+    env["LLAMA_MODEL_DIR"] = str(model_dir)
+    subprocess.run(
+        ["bash", str(ROOT / "scripts/llama-router-up.sh"), "--daemon"],
         cwd=ROOT,
         env=env,
         check=True,
     )
+    assert (runtime_dir / "router.label").exists()
+    assert (runtime_dir / "router.port").read_text(encoding="utf-8") == "8077\n"
 
-    assert launchctl_calls.read_text(encoding="utf-8") == (
-        "remove org.openclinai.llama-router\n"
+
+def test_local_router_down_retains_ownership_when_launchctl_remove_fails(tmp_path):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    _write_executable(fake_bin / "uname", "#!/bin/sh\nprintf 'Darwin\\n'\n")
+    _write_executable(
+        fake_bin / "launchctl",
+        "#!/bin/sh\n"
+        '[ "$1" = print ] && { printf "pid = 123\\n"; exit 0; }\n'
+        '[ "$1" = remove ] && exit 1\n'
+        "exit 1\n",
     )
+    runtime_dir = tmp_path / "runtime"
+    runtime_dir.mkdir()
+    (runtime_dir / "router.label").write_text("org.openclinai.test\n", encoding="utf-8")
+    (runtime_dir / "router.port").write_text("8077\n", encoding="utf-8")
+    env = os.environ.copy()
+    env.update(
+        {
+            "LLAMA_ROUTER_RUNTIME_DIR": str(runtime_dir),
+            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
+        }
+    )
+
+    result = subprocess.run(
+        ["bash", str(ROOT / "scripts/llama-router-down.sh")],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 1
+    assert "ownership files were retained" in result.stderr
+    assert "stopped" not in result.stdout
+    assert (runtime_dir / "router.label").exists()
+    assert (runtime_dir / "router.port").exists()
+
+
+def test_local_router_down_never_calls_launchctl_without_recorded_label(tmp_path):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    launchctl_calls = tmp_path / "launchctl-calls"
+    _write_executable(fake_bin / "uname", "#!/bin/sh\nprintf 'Darwin\\n'\n")
+    _write_executable(
+        fake_bin / "launchctl",
+        '#!/bin/sh\nprintf "%s\\n" "$*" >> "$LAUNCHCTL_CALLS"\n',
+    )
+    runtime_dir = tmp_path / "runtime"
+    runtime_dir.mkdir()
+    (runtime_dir / "router.port").write_text("8077\n", encoding="utf-8")
+    env = os.environ.copy()
+    env.update(
+        {
+            "LAUNCHCTL_CALLS": str(launchctl_calls),
+            "LLAMA_ROUTER_RUNTIME_DIR": str(runtime_dir),
+            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
+        }
+    )
+
+    result = subprocess.run(
+        ["bash", str(ROOT / "scripts/llama-router-down.sh")],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 1
+    assert "ownership is incomplete" in result.stderr
+    assert not launchctl_calls.exists()
+    assert (runtime_dir / "router.port").exists()
+
+
+def test_local_router_down_escalates_verified_non_macos_process(tmp_path):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    ready = tmp_path / "router-ready"
+    for name, body in {
+        "uname": "#!/bin/sh\nprintf 'Linux\\n'\n",
+        "curl": "#!/bin/sh\n[ -f \"$ROUTER_READY\" ]\n",
+        "llama-server": (
+            "#!/bin/sh\n"
+            'touch "$ROUTER_READY"\n'
+            "trap '' TERM\n"
+            "while :; do sleep 1; done\n"
+        ),
+        "ps": (
+            "#!/bin/sh\n"
+            'printf "llama-server --models-preset %s/scripts/llama-router.ini '
+            '--models-max 4 --port 18077 --host 0.0.0.0\\n" "$PROJECT_ROOT"\n'
+        ),
+    }.items():
+        _write_executable(fake_bin / name, body)
+    model_dir = tmp_path / "models"
+    model_dir.mkdir()
+    runtime_dir = tmp_path / "runtime"
+    env = os.environ.copy()
+    env.update(
+        {
+            "HOME": str(tmp_path / "home"),
+            "LLAMA_MODEL_DIR": str(model_dir),
+            "LLAMA_ROUTER_PORT": "18077",
+            "LLAMA_ROUTER_RUNTIME_DIR": str(runtime_dir),
+            "LLAMA_ROUTER_SHUTDOWN_TIMEOUT_SECONDS": "1",
+            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
+            "PROJECT_ROOT": str(ROOT),
+            "ROUTER_READY": str(ready),
+        }
+    )
+    pid = None
+    try:
+        subprocess.run(
+            ["bash", str(ROOT / "scripts/llama-router-up.sh"), "--daemon"],
+            cwd=ROOT,
+            env=env,
+            check=True,
+        )
+        pid = int((runtime_dir / "router.pid").read_text(encoding="utf-8"))
+        result = subprocess.run(
+            ["bash", str(ROOT / "scripts/llama-router-down.sh")],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+        assert "sending SIGKILL" in result.stderr
+        assert "stopped on :18077" in result.stdout
+        assert not (runtime_dir / "router.pid").exists()
+        assert not (runtime_dir / "router.port").exists()
+    finally:
+        if pid is not None:
+            try:
+                os.kill(pid, 9)
+            except ProcessLookupError:
+                pass
+
+
+def test_chartsearch_and_local_stack_share_managed_router_lifecycle():
+    chartsearch = _read("scripts/chartsearchai-local.sh")
+    local_up = _read("scripts/local-stack-up.sh")
+    local_down = _read("scripts/local-stack-down.sh")
+
+    assert "./scripts/llama-router-up.sh --daemon" in chartsearch
+    assert '"${ROOT}/scripts/llama-router-up.sh" --daemon' in local_up
+    assert '"${ROOT}/scripts/llama-router-down.sh"' in local_down
+    assert "stop_managed_router()" not in local_down
+    daemon_call = chartsearch.split("./scripts/llama-router-up.sh --daemon", 1)[1]
+    assert 'wait_http "llama.cpp router"' not in daemon_call.split("fi", 1)[0]
+
+
+def test_chartsearch_managed_router_is_stopped_by_local_stack_down(tmp_path):
+    project = tmp_path / "project"
+    scripts = project / "scripts"
+    scripts.mkdir(parents=True)
+    for name in (
+        "llama-router-up.sh",
+        "llama-router-down.sh",
+        "local-stack-down.sh",
+        "llama-router.ini",
+    ):
+        shutil.copy2(ROOT / "scripts" / name, scripts / name)
+    _write_executable(scripts / "stack-down.sh", "#!/bin/sh\nexit 0\n")
+
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    active = tmp_path / "launchd-active"
+    ready = tmp_path / "router-ready"
+    _write_executable(fake_bin / "uname", "#!/bin/sh\nprintf 'Darwin\\n'\n")
+    _write_executable(fake_bin / "llama-server", "#!/bin/sh\nexit 0\n")
+    _write_executable(fake_bin / "curl", '#!/bin/sh\n[ -f "$ROUTER_READY" ]\n')
+    _write_executable(
+        fake_bin / "launchctl",
+        "#!/bin/sh\n"
+        'if [ "$1" = submit ]; then\n'
+        '  touch "$LAUNCHD_ACTIVE" "$ROUTER_READY"\n'
+        'elif [ "$1" = print ]; then\n'
+        '  [ -f "$LAUNCHD_ACTIVE" ] || exit 1\n'
+        "  printf 'pid = 999999\\n'\n"
+        'elif [ "$1" = remove ]; then\n'
+        '  rm -f "$LAUNCHD_ACTIVE" "$ROUTER_READY"\n'
+        "fi\n",
+    )
+
+    model_dir = tmp_path / "models"
+    model_dir.mkdir()
+    runtime_dir = tmp_path / "runtime"
+    (project / ".env.chartsearch").write_text(
+        f"LLAMA_ROUTER_PORT=18077\nLLAMA_ROUTER_RUNTIME_DIR={runtime_dir}\n",
+        encoding="utf-8",
+    )
+    env = os.environ.copy()
+    env.update(
+        {
+            "HOME": str(tmp_path / "home"),
+            "LAUNCHD_ACTIVE": str(active),
+            "LLAMA_MODEL_DIR": str(model_dir),
+            "LLAMA_ROUTER_PORT": "18077",
+            "LLAMA_ROUTER_RUNTIME_DIR": str(runtime_dir),
+            "PATH": f"{fake_bin}{os.pathsep}{env['PATH']}",
+            "ROUTER_READY": str(ready),
+        }
+    )
+
+    subprocess.run(
+        ["bash", str(scripts / "llama-router-up.sh"), "--daemon"],
+        cwd=project,
+        env=env,
+        check=True,
+    )
+    assert active.exists()
+    result = subprocess.run(
+        ["bash", str(scripts / "local-stack-down.sh")],
+        cwd=project,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    assert "Stopping llama-router" in result.stdout
+    assert "stopped on :18077" in result.stdout
+    assert not active.exists()
+    assert not (runtime_dir / "router.label").exists()
+    assert not (runtime_dir / "router.port").exists()
     assert not (runtime_dir / "router.pid").exists()
-    assert "llama-router-down:" in _read("Makefile")
+
+
+def test_readme_documents_managed_router_ownership_and_operations():
+    readme = _read("README.md")
+
+    assert "make llama-router-down" in readme
+    assert "router.port" in readme
+    assert "router.label" in readme
+    assert "router.pid" in readme
+    assert "LLAMA_ROUTER_RUNTIME_DIR" in readme
+    assert "LLAMA_ROUTER_LAUNCHD_LABEL" in readme
+    assert "LLAMA_ROUTER_READY_TIMEOUT_SECONDS" in readme
+    assert "LLAMA_ROUTER_SHUTDOWN_TIMEOUT_SECONDS" in readme
+    assert "router.stdout.log" in readme
 
 
 def test_local_router_down_does_not_kill_unrelated_non_macos_pid(tmp_path):
@@ -321,6 +807,7 @@ def test_local_router_down_does_not_kill_unrelated_non_macos_pid(tmp_path):
         (runtime_dir / "router.pid").write_text(
             f"{unrelated.pid}\n", encoding="utf-8"
         )
+        (runtime_dir / "router.port").write_text("8077\n", encoding="utf-8")
         env = os.environ.copy()
         env.update(
             {
@@ -335,12 +822,14 @@ def test_local_router_down_does_not_kill_unrelated_non_macos_pid(tmp_path):
             env=env,
             capture_output=True,
             text=True,
-            check=True,
         )
 
+        assert result.returncode == 1
         assert unrelated.poll() is None
         assert f"refusing to stop unverified PID {unrelated.pid}" in result.stderr
-        assert not (runtime_dir / "router.pid").exists()
+        assert (runtime_dir / "router.pid").exists()
+        assert (runtime_dir / "router.port").exists()
+        assert "stopped" not in result.stdout
     finally:
         unrelated.terminate()
         unrelated.wait(timeout=5)

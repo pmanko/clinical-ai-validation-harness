@@ -17,8 +17,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${ROOT}/.env.chartsearch"
 COMPOSE_FILE="${ROOT}/compose/openmrs-2.8-refapp.yml"
-ROUTER_URL="http://127.0.0.1:8077/v1/models"
-STARTED_ROUTER_PID=""
+STARTED_ROUTER=0
 
 cd "${ROOT}"
 
@@ -37,40 +36,13 @@ validate_timeout() {
   [[ "${value}" =~ ^[1-9][0-9]*$ ]] || fail "${name} must be a positive integer (got: ${value})"
 }
 
-wait_http() {
-  local url="$1"
-  local timeout="$2"
-  local elapsed=0
-  while ! curl --fail --silent --show-error --max-time 3 "${url}" >/dev/null 2>&1; do
-    if (( elapsed >= timeout )); then
-      return 1
-    fi
-    sleep 2
-    elapsed=$((elapsed + 2))
-  done
-}
-
 stop_started_router() {
-  local elapsed=0
-
-  if [[ -z "${STARTED_ROUTER_PID}" ]]; then
+  if [[ "${STARTED_ROUTER}" != 1 ]]; then
     return
   fi
-  if kill -0 "${STARTED_ROUTER_PID}" 2>/dev/null; then
-    kill "${STARTED_ROUTER_PID}" 2>/dev/null || true
-    while kill -0 "${STARTED_ROUTER_PID}" 2>/dev/null; do
-      if (( elapsed >= 10 )); then
-        kill -KILL "${STARTED_ROUTER_PID}" 2>/dev/null || true
-        break
-      fi
-      sleep 1
-      elapsed=$((elapsed + 1))
-    done
-  fi
-  if [[ -f "${ROUTER_PID_FILE}" ]] \
-    && [[ "$(<"${ROUTER_PID_FILE}")" == "${STARTED_ROUTER_PID}" ]]; then
-    rm -f "${ROUTER_PID_FILE}"
-  fi
+  LLAMA_ROUTER_RUNTIME_DIR="${ROUTER_RUNTIME_DIR}" \
+    "${ROOT}/scripts/llama-router-down.sh" >/dev/null 2>&1 || true
+  STARTED_ROUTER=0
 }
 
 handle_signal() {
@@ -90,8 +62,9 @@ set -a
 set +a
 
 ROUTER_RUNTIME_DIR="${LLAMA_ROUTER_RUNTIME_DIR:-${ROOT}/artifacts/llama-router}"
-ROUTER_PID_FILE="${ROUTER_RUNTIME_DIR}/router.pid"
 ROUTER_LOG_FILE="${ROUTER_RUNTIME_DIR}/router.log"
+ROUTER_PORT="${LLAMA_ROUTER_PORT:-8077}"
+ROUTER_URL="http://127.0.0.1:${ROUTER_PORT}/v1/models"
 DOCKER_TIMEOUT_SECONDS="${LOCAL_STACK_DOCKER_TIMEOUT_SECONDS:-180}"
 ROUTER_TIMEOUT_SECONDS="${LOCAL_STACK_ROUTER_TIMEOUT_SECONDS:-60}"
 
@@ -149,27 +122,25 @@ export COMPOSE_FILE
 echo "==> Validating the resolved Docker Compose configuration"
 docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" config --quiet
 
-echo "==> Checking llama-router (:8077)"
+echo "==> Checking llama-router (:${ROUTER_PORT})"
 if curl --fail --silent --show-error --max-time 3 "${ROUTER_URL}" >/dev/null 2>&1; then
   echo "    already running"
 else
   require_command llama-server
   mkdir -p "${ROUTER_RUNTIME_DIR}"
-  echo "    starting in background (log: ${ROUTER_LOG_FILE})"
-  nohup env \
-    LLAMA_MODEL_DIR="${LLAMA_MODEL_DIR:-}" \
-    LLAMA_ROUTER_MODELS_MAX="${LLAMA_ROUTER_MODELS_MAX:-2}" \
-    LLAMA_ROUTER_RUNTIME_DIR="${ROUTER_RUNTIME_DIR}" \
-    "${ROOT}/scripts/llama-router-up.sh" \
-    >"${ROUTER_LOG_FILE}" 2>&1 </dev/null &
-  STARTED_ROUTER_PID="$!"
-  printf '%s\n' "${STARTED_ROUTER_PID}" >"${ROUTER_PID_FILE}"
-  if ! wait_http "${ROUTER_URL}" "${ROUTER_TIMEOUT_SECONDS}"; then
+  echo "    starting managed router (log: ${ROUTER_LOG_FILE})"
+  STARTED_ROUTER=1
+  if ! env \
+      LLAMA_MODEL_DIR="${LLAMA_MODEL_DIR:-}" \
+      LLAMA_ROUTER_MODELS_MAX="${LLAMA_ROUTER_MODELS_MAX:-2}" \
+      LLAMA_ROUTER_PORT="${ROUTER_PORT}" \
+      LLAMA_ROUTER_RUNTIME_DIR="${ROUTER_RUNTIME_DIR}" \
+      LLAMA_ROUTER_READY_TIMEOUT_SECONDS="${ROUTER_TIMEOUT_SECONDS}" \
+      "${ROOT}/scripts/llama-router-up.sh" --daemon; then
     stop_started_router
-    tail -n 20 "${ROUTER_LOG_FILE}" >&2 || true
-    fail "llama-router did not become ready within ${ROUTER_TIMEOUT_SECONDS}s; see ${ROUTER_LOG_FILE}"
+    fail "managed llama-router startup failed; inspect ${ROUTER_LOG_FILE}"
   fi
-  echo "    ready (pid ${STARTED_ROUTER_PID})"
+  echo "    ready"
 fi
 
 echo "==> Bringing up the existing Docker Compose stack (builds disabled)"
@@ -184,7 +155,7 @@ cat <<EOF
 
 Stack is up:
   OpenMRS SPA:   http://localhost:${HARNESS_PROXY_HTTP_PORT:-8088}/openmrs/spa
-  llama-router:  http://localhost:8077/v1/models
+  llama-router:  http://localhost:${ROUTER_PORT}/v1/models
   Elasticsearch: http://localhost:${QUERYSTORE_ES_PORT:-9200}/_cat/indices?v
 
 Stop everything with: make local-stack-down

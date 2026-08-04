@@ -16,14 +16,52 @@ ROUTER_PORT="${LLAMA_ROUTER_PORT:-8077}"
 MODEL_DIR="${LLAMA_MODEL_DIR:-${HOME}/.cache/llama-router-models}"
 RUNTIME_DIR="${LLAMA_ROUTER_RUNTIME_DIR:-${ROOT}/artifacts/llama-router}"
 RUNTIME_MODELS="${RUNTIME_DIR}/models"
+PID_FILE="${RUNTIME_DIR}/router.pid"
+PORT_FILE="${RUNTIME_DIR}/router.port"
+LABEL_FILE="${RUNTIME_DIR}/router.label"
 READY_TIMEOUT_SECONDS="${LLAMA_ROUTER_READY_TIMEOUT_SECONDS:-60}"
 DAEMON=0
+
+fail() {
+  echo "ERROR: $*" >&2
+  exit 1
+}
+
+validate_positive_integer() {
+  local name="$1" value="$2"
+  [[ "${value}" =~ ^[1-9][0-9]*$ ]] \
+    || fail "${name} must be a positive integer (got: ${value})"
+}
+
+validate_port() {
+  validate_positive_integer LLAMA_ROUTER_PORT "${ROUTER_PORT}"
+  (( 10#${ROUTER_PORT} <= 65535 )) \
+    || fail "LLAMA_ROUTER_PORT must be at most 65535 (got: ${ROUTER_PORT})"
+}
+
+launchd_label() {
+  local configured="${LLAMA_ROUTER_LAUNCHD_LABEL:-}" identity checksum
+  if [ -n "${configured}" ]; then
+    [[ "${configured}" =~ ^[A-Za-z0-9._-]+$ ]] \
+      || fail "LLAMA_ROUTER_LAUNCHD_LABEL contains unsupported characters"
+    printf '%s\n' "${configured}"
+    return
+  fi
+  identity="${ROOT}:${RUNTIME_DIR}:${ROUTER_PORT}"
+  checksum="$(printf '%s' "${identity}" | cksum | awk '{print $1}')"
+  printf 'org.openclinai.llama-router.%s.%s\n' "${ROUTER_PORT}" "${checksum}"
+}
 
 if [ "${1:-}" = "--daemon" ]; then
   DAEMON=1
 elif [ "$#" -gt 0 ]; then
   echo "usage: $0 [--daemon]" >&2
   exit 2
+fi
+
+validate_port
+if [ "${DAEMON}" = "1" ]; then
+  validate_positive_integer LLAMA_ROUTER_READY_TIMEOUT_SECONDS "${READY_TIMEOUT_SECONDS}"
 fi
 
 if [ ! -d "${MODEL_DIR}" ]; then
@@ -42,71 +80,90 @@ ln -sfn "${MODEL_DIR}" "${RUNTIME_MODELS}"
 cd "${ROOT}"
 
 if [ "${DAEMON}" = "1" ]; then
-  if curl -fsS --max-time 3 http://127.0.0.1:8077/v1/models >/dev/null 2>&1; then
-    echo "llama.cpp router already reachable on :8077"
+  command -v curl >/dev/null 2>&1 || fail "curl is not on PATH"
+  if curl -fsS --max-time 3 "http://127.0.0.1:${ROUTER_PORT}/v1/models" >/dev/null 2>&1; then
+    echo "llama.cpp router already reachable on :${ROUTER_PORT}"
     exit 0
   fi
 
-  command -v llama-server >/dev/null 2>&1 || {
-    echo "ERROR: llama-server is not on PATH" >&2
-    exit 1
-  }
+  command -v llama-server >/dev/null 2>&1 || fail "llama-server is not on PATH"
   mkdir -p "${RUNTIME_DIR}"
+
+  if [ -e "${PID_FILE}" ] || [ -e "${PORT_FILE}" ] || [ -e "${LABEL_FILE}" ]; then
+    LLAMA_ROUTER_RUNTIME_DIR="${RUNTIME_DIR}" \
+      "${ROOT}/scripts/llama-router-down.sh" \
+      || fail "could not stop the router already recorded in ${RUNTIME_DIR}"
+  fi
 
   PLATFORM="$(uname -s)"
   if [ "${PLATFORM}" = "Darwin" ]; then
-    LABEL="org.openclinai.llama-router"
+    LABEL="$(launchd_label)"
     command -v launchctl >/dev/null 2>&1 || {
       echo "ERROR: launchctl is required for managed macOS startup" >&2
       exit 1
     }
-    launchctl remove "${LABEL}" >/dev/null 2>&1 || true
-    launchctl submit \
-      -l "${LABEL}" \
-      -o "${RUNTIME_DIR}/router.stdout.log" \
-      -e "${RUNTIME_DIR}/router.log" \
-      -- /usr/bin/env \
-      HOME="${HOME}" \
-      PATH="${PATH}" \
-      LLAMA_MODEL_DIR="${MODEL_DIR}" \
-      LLAMA_ROUTER_RUNTIME_DIR="${RUNTIME_DIR}" \
-      LLAMA_ROUTER_MODELS_MAX="${LLAMA_ROUTER_MODELS_MAX:-4}" \
-      "${ROOT}/scripts/llama-router-up.sh"
+    printf '%s\n' "${ROUTER_PORT}" >"${PORT_FILE}"
+    printf '%s\n' "${LABEL}" >"${LABEL_FILE}"
+    if ! launchctl submit \
+        -l "${LABEL}" \
+        -o "${RUNTIME_DIR}/router.stdout.log" \
+        -e "${RUNTIME_DIR}/router.log" \
+        -- /usr/bin/env \
+        HOME="${HOME}" \
+        PATH="${PATH}" \
+        LLAMA_MODEL_DIR="${MODEL_DIR}" \
+        LLAMA_ROUTER_RUNTIME_DIR="${RUNTIME_DIR}" \
+        LLAMA_ROUTER_MODELS_MAX="${LLAMA_ROUTER_MODELS_MAX:-4}" \
+        LLAMA_ROUTER_PORT="${ROUTER_PORT}" \
+        "${ROOT}/scripts/llama-router-up.sh"; then
+      rm -f "${PORT_FILE}" "${LABEL_FILE}"
+      fail "launchctl could not submit ${LABEL}"
+    fi
   else
+    printf '%s\n' "${ROUTER_PORT}" >"${PORT_FILE}"
     nohup env \
       LLAMA_MODEL_DIR="${MODEL_DIR}" \
       LLAMA_ROUTER_RUNTIME_DIR="${RUNTIME_DIR}" \
       LLAMA_ROUTER_MODELS_MAX="${LLAMA_ROUTER_MODELS_MAX:-4}" \
+      LLAMA_ROUTER_PORT="${ROUTER_PORT}" \
       "${ROOT}/scripts/llama-router-up.sh" \
       >"${RUNTIME_DIR}/router.log" 2>&1 &
-    echo "$!" >"${RUNTIME_DIR}/router.pid"
+    echo "$!" >"${PID_FILE}"
   fi
 
-  for _ in $(seq 1 "${READY_TIMEOUT_SECONDS}"); do
-    if curl -fsS --max-time 3 http://127.0.0.1:8077/v1/models >/dev/null 2>&1; then
+  READY_DEADLINE=$((SECONDS + READY_TIMEOUT_SECONDS))
+  while (( SECONDS < READY_DEADLINE )); do
+    READY_REMAINING=$((READY_DEADLINE - SECONDS))
+    CURL_TIMEOUT=3
+    if (( READY_REMAINING < CURL_TIMEOUT )); then
+      CURL_TIMEOUT="${READY_REMAINING}"
+    fi
+    if curl -fsS --max-time "${CURL_TIMEOUT}" \
+        "http://127.0.0.1:${ROUTER_PORT}/v1/models" >/dev/null 2>&1; then
       if [ "${PLATFORM}" = "Darwin" ]; then
         ROUTER_PID="$(launchctl print "gui/$(id -u)/${LABEL}" 2>/dev/null \
           | awk '/pid =/ {print $3; exit}' || true)"
-        [ -z "${ROUTER_PID}" ] || printf '%s\n' "${ROUTER_PID}" >"${RUNTIME_DIR}/router.pid"
+        [ -z "${ROUTER_PID}" ] || printf '%s\n' "${ROUTER_PID}" >"${PID_FILE}"
       fi
-      echo "llama.cpp router ready on :8077"
+      echo "llama.cpp router ready on :${ROUTER_PORT}"
       exit 0
     fi
+    (( SECONDS >= READY_DEADLINE )) && break
     sleep 1
   done
 
-  if [ "${PLATFORM}" = "Darwin" ]; then
-    launchctl remove "${LABEL}" >/dev/null 2>&1 || true
-  elif [ -f "${RUNTIME_DIR}/router.pid" ]; then
-    ROUTER_PID="$(cat "${RUNTIME_DIR}/router.pid")"
-    case "${ROUTER_PID}" in
-      ''|*[!0-9]*) ;;
-      *) kill "${ROUTER_PID}" >/dev/null 2>&1 || true ;;
-    esac
+  echo "ERROR: llama.cpp router was not ready within ${READY_TIMEOUT_SECONDS}s on :${ROUTER_PORT}" >&2
+  if [ -f "${RUNTIME_DIR}/router.stdout.log" ]; then
+    echo "--- ${RUNTIME_DIR}/router.stdout.log" >&2
+    tail -n 40 "${RUNTIME_DIR}/router.stdout.log" >&2 || true
   fi
-  rm -f "${RUNTIME_DIR}/router.pid"
-  echo "ERROR: llama.cpp router was not ready after ${READY_TIMEOUT_SECONDS}s" >&2
+  if [ -f "${RUNTIME_DIR}/router.log" ]; then
+    echo "--- ${RUNTIME_DIR}/router.log" >&2
+  fi
   tail -n 40 "${RUNTIME_DIR}/router.log" >&2 2>/dev/null || true
+  LLAMA_ROUTER_RUNTIME_DIR="${RUNTIME_DIR}" \
+    "${ROOT}/scripts/llama-router-down.sh" \
+    || echo "WARN: failed to clean up the unready managed router; ownership files were retained" >&2
   exit 1
 fi
 

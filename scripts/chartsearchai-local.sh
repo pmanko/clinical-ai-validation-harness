@@ -22,9 +22,11 @@ load_config_value() {
   for file in .env.chartsearch .env.chartsearch.example; do
     [ -f "${file}" ] || continue
     grep -q "^${name}=" "${file}" || continue
+    # The operator selects this local environment file.
+    # shellcheck disable=SC1090
     value="$(set -a; . "./${file}"; printenv "${name}")"
     printf -v "${name}" '%s' "${value}"
-    export "${name}"
+    export "${name?}"
     return
   done
 }
@@ -33,6 +35,8 @@ for config_name in \
   OMRS_DB_NAME OPENMRS_REFAPP_TAG HARNESS_PROXY_HTTP_PORT HARNESS_PROXY_HTTPS_PORT \
   CHARTSEARCH_HUB_ENDPOINT_URL CHARTSEARCH_HUB_API_KEY \
   MED_AGENT_HUB_PORT MED_AGENT_LLM_BASE_URL LLAMA_MODEL_DIR LLAMA_ROUTER_MODELS_MAX \
+  LLAMA_ROUTER_PORT LLAMA_ROUTER_RUNTIME_DIR LLAMA_ROUTER_LAUNCHD_LABEL \
+  LLAMA_ROUTER_READY_TIMEOUT_SECONDS \
   HUB_TIMEZONE \
   CHARTSEARCH_LOCAL_BUILD CHARTSEARCH_LOCAL_WARM CHARTSEARCH_LOCAL_WARM_QUESTION \
   CHARTSEARCH_LOCAL_PATIENT_UUID CHARTSEARCH_ADMIN_USER \
@@ -53,7 +57,8 @@ export HUB_TIMEZONE
 COMPOSE=(docker compose -f compose/openmrs-2.8-refapp.yml)
 OPENMRS_URL="http://127.0.0.1:${HARNESS_PROXY_HTTP_PORT:-8088}/openmrs"
 HUB_URL="http://127.0.0.1:${MED_AGENT_HUB_PORT:-18081}"
-ROUTER_URL="http://127.0.0.1:8077"
+ROUTER_PORT="${LLAMA_ROUTER_PORT:-8077}"
+ROUTER_URL="http://127.0.0.1:${ROUTER_PORT}"
 MODEL_DIR="${LLAMA_MODEL_DIR:-${HOME}/.cache/llama-router-models}"
 BUILD_MODE="${CHARTSEARCH_LOCAL_BUILD:-auto}"
 WARM_MODE="${CHARTSEARCH_LOCAL_WARM:-off}"
@@ -261,8 +266,8 @@ else
   env \
     LLAMA_MODEL_DIR="${MODEL_DIR}" \
     LLAMA_ROUTER_MODELS_MAX="${LLAMA_ROUTER_MODELS_MAX:-2}" \
+    LLAMA_ROUTER_PORT="${ROUTER_PORT}" \
     ./scripts/llama-router-up.sh --daemon
-  wait_http "llama.cpp router" "${ROUTER_URL}/v1/models" 60
 fi
 curl -fsS "${ROUTER_URL}/v1/models" \
   | python3 -c "import json,sys; ids={x.get('id') for x in json.load(sys.stdin).get('data',[])}; assert 'gemma-e4b' in ids, 'router does not advertise gemma-e4b'"

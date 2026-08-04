@@ -230,6 +230,7 @@ chartsearch-esm-dev:
 #   high             -> models-max 1 (the big benchmark GGUFs can't co-reside)
 # Requires the `llama-server` binary (llama.cpp build 9430+) on the host PATH.
 LLAMA_ROUTER_TIER ?= med
+LLAMA_ROUTER_PORT ?= 8077
 llama-router-up:
 	@case "$(LLAMA_ROUTER_TIER)" in \
 	  low|med) MAX=4;; \
@@ -238,18 +239,18 @@ llama-router-up:
 	esac; \
 	command -v llama-server >/dev/null 2>&1 || { \
 	  echo "ERROR: 'llama-server' not on PATH — install llama.cpp (build 9430+) first."; exit 1; }; \
-	echo "==> llama-router on :8077 (tier=$(LLAMA_ROUTER_TIER), models-max=$$MAX) — Ctrl-C to stop"; \
-	LLAMA_ROUTER_MODELS_MAX=$$MAX ./scripts/llama-router-up.sh
+	echo "==> llama-router on :$(LLAMA_ROUTER_PORT) (tier=$(LLAMA_ROUTER_TIER), models-max=$$MAX) — Ctrl-C to stop"; \
+	LLAMA_ROUTER_PORT=$(LLAMA_ROUTER_PORT) LLAMA_ROUTER_MODELS_MAX=$$MAX ./scripts/llama-router-up.sh
 
 llama-router-down:
-	@./scripts/llama-router-down.sh
+	@LLAMA_ROUTER_PORT=$(LLAMA_ROUTER_PORT) ./scripts/llama-router-down.sh
 
 # Probe what the router is serving (the picker's llama-server section + the tiers
 # med-agent-hub maps onto). Fails clearly when :8077 is down.
 llama-router-models:
-	@curl -fsS -m 5 http://localhost:8077/v1/models \
-	  | python3 -c "import sys,json; d=json.load(sys.stdin); ms=d.get('data',[]); print('models on :8077:' if ms else 'no models loaded'); [print(f'  - {m[\"id\"]}') for m in ms]" \
-	  || { echo "llama-router not reachable on :8077 — start it: make llama-router-up"; exit 1; }
+	@curl -fsS -m 5 http://localhost:$(LLAMA_ROUTER_PORT)/v1/models \
+	  | python3 -c "import sys,json; d=json.load(sys.stdin); ms=d.get('data',[]); print('models on :$(LLAMA_ROUTER_PORT):' if ms else 'no models loaded'); [print(f'  - {m[\"id\"]}') for m in ms]" \
+	  || { echo "llama-router not reachable on :$(LLAMA_ROUTER_PORT) — start it: make llama-router-up"; exit 1; }
 
 # Explicit test/demo proof that the E2B writer and E4B checking model remain
 # loaded together. This is deliberately separate from normal local startup.
@@ -420,7 +421,7 @@ parity-engine-probe:
 chartsearch-doctor:
 	@set -a; . ./.env.chartsearch.example; [ ! -f .env.chartsearch ] || . ./.env.chartsearch; set +a; \
 	echo "Raw llama.cpp models:"; \
-	curl -fsS -m 5 http://127.0.0.1:8077/v1/models \
+	curl -fsS -m 5 "http://127.0.0.1:$${LLAMA_ROUTER_PORT:-8077}/v1/models" \
 	  | python3 -c "import sys,json; [print(f'  - {m[\"id\"]}') for m in json.load(sys.stdin).get('data',[])]"; \
 	echo "Hub product profiles:"; \
 	curl -fsS -m 5 "http://127.0.0.1:$${MED_AGENT_HUB_PORT:-18081}/v1/models" \

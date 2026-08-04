@@ -214,6 +214,7 @@ make chartsearchai-local
 ./scripts/chartsearchai-local.sh --check  # validate prerequisites without starting services
 make local-stack-up                  # fast resume: no builds; waits for the existing stack
 make local-stack-down                # stop Compose + its managed router; keep named volumes
+make llama-router-down               # stop only this checkout's managed background router
 make openmrs-source-pair-build        # build/stage current Querystore, then ChartSearchAI
 make openmrs-source-pair-test         # install pinned Querystore, then test/build pinned ChartSearchAI
 make llama-router-models             # inspect raw models behind the hub
@@ -232,6 +233,29 @@ The `local-stack-*` targets are intentionally narrower daily helpers. They requi
 `.env.chartsearch` and already-built images/artifacts, start Docker Desktop when supported, and
 fail rather than silently rebuilding or reporting an unready stack as healthy. Teardown preserves
 the Compose named volumes and only stops a llama-router recorded as managed by this checkout.
+
+When either local workflow needs to start llama-router, it uses the managed daemon launcher and
+waits for readiness before continuing. On macOS the launcher uses `launchctl submit`; on other
+platforms it uses `nohup`. Ownership is recorded under
+`LLAMA_ROUTER_RUNTIME_DIR` (default: `artifacts/llama-router`) as `router.port`,
+`router.label` on macOS, and `router.pid` when available. The default macOS label is derived from
+the checkout, runtime directory, and port, so isolated worktrees do not replace one another.
+`make local-stack-down` is the full-stack teardown; `make llama-router-down` is the authoritative
+router-only teardown. Both leave an externally managed router alone. `make llama-router-up` remains
+the foreground operator command and is stopped with Ctrl-C.
+
+The router defaults to port `8077`. Set `LLAMA_ROUTER_PORT` for an isolated instance and give it a
+separate `LLAMA_ROUTER_RUNTIME_DIR`; `LLAMA_ROUTER_LAUNCHD_LABEL` is an optional explicit macOS
+label override. `LLAMA_ROUTER_READY_TIMEOUT_SECONDS` and
+`LLAMA_ROUTER_SHUTDOWN_TIMEOUT_SECONDS` control the bounded startup and shutdown waits. Managed
+stderr is written to `router.log` and macOS stdout to `router.stdout.log` in the runtime directory.
+For example:
+
+```bash
+LLAMA_ROUTER_PORT=18077 \
+LLAMA_ROUTER_RUNTIME_DIR=artifacts/llama-router-18077 \
+make chartsearchai-local
+```
 
 **Provider and profile selection.** The final ESM shows no picker with bundled-only configuration.
 With hub configured, it shows a provider choice first and the provider's supported profile/mode choices

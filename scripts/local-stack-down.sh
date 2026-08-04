@@ -12,49 +12,6 @@ ENV_FILE="${ROOT}/.env.chartsearch"
 COMPOSE_FILE="${ROOT}/compose/openmrs-2.8-refapp.yml"
 cd "${ROOT}"
 
-stop_managed_router() {
-  local pid command_line elapsed
-
-  if [[ ! -s "${ROUTER_PID_FILE}" ]]; then
-    echo "    no managed router PID; leaving any externally managed router running"
-    return 0
-  fi
-
-  pid="$(<"${ROUTER_PID_FILE}")"
-  if ! [[ "${pid}" =~ ^[1-9][0-9]*$ ]]; then
-    echo "WARNING: removing invalid router PID file: ${ROUTER_PID_FILE}" >&2
-    rm -f "${ROUTER_PID_FILE}"
-    return 0
-  fi
-
-  command_line="$(ps -ww -p "${pid}" -o command= 2>/dev/null || true)"
-  if [[ -z "${command_line}" ]]; then
-    echo "    removing stale router PID file (${pid})"
-    rm -f "${ROUTER_PID_FILE}"
-    return 0
-  fi
-  if [[ "${command_line}" != *llama-server* ]] \
-    || [[ "${command_line}" != *"${ROOT}/scripts/llama-router.ini"* ]]; then
-    echo "WARNING: PID ${pid} is not this project's llama-router; leaving it running" >&2
-    rm -f "${ROUTER_PID_FILE}"
-    return 0
-  fi
-
-  kill "${pid}" 2>/dev/null || true
-  elapsed=0
-  while kill -0 "${pid}" 2>/dev/null; do
-    if (( elapsed >= 10 )); then
-      echo "WARNING: router PID ${pid} did not stop after 10s; sending SIGKILL" >&2
-      kill -KILL "${pid}" 2>/dev/null || true
-      break
-    fi
-    sleep 1
-    elapsed=$((elapsed + 1))
-  done
-  rm -f "${ROUTER_PID_FILE}"
-  echo "    stopped managed router PID ${pid}"
-}
-
 echo "==> Loading local configuration when available"
 if [[ -f "${ENV_FILE}" ]]; then
   set -a
@@ -65,7 +22,6 @@ else
   echo "WARNING: .env.chartsearch is missing; Compose teardown may lack required interpolation values" >&2
 fi
 ROUTER_RUNTIME_DIR="${LLAMA_ROUTER_RUNTIME_DIR:-${ROOT}/artifacts/llama-router}"
-ROUTER_PID_FILE="${ROUTER_RUNTIME_DIR}/router.pid"
 
 if ! command -v docker >/dev/null 2>&1 || ! command -v git >/dev/null 2>&1; then
   for brew_path in /opt/homebrew/bin/brew /usr/local/bin/brew; do
@@ -93,7 +49,9 @@ if ! "${ROOT}/scripts/stack-down.sh"; then
 fi
 
 echo "==> Stopping llama-router"
-if ! stop_managed_router; then
+if ! LLAMA_ROUTER_RUNTIME_DIR="${ROUTER_RUNTIME_DIR}" \
+    "${ROOT}/scripts/llama-router-down.sh"; then
+  echo "WARNING: managed llama-router teardown failed; ownership files were retained" >&2
   result=1
 fi
 

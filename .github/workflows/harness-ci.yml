@@ -14,7 +14,7 @@ on:
     branches: [main]
 
 jobs:
-  # ShellCheck is scoped to the compose-lifecycle scripts this PR touches, not all
+  # ShellCheck is scoped to the local lifecycle scripts this PR touches, not all
   # of scripts/ — the rest of the directory isn't ShellCheck-clean yet and cleaning
   # it up is out of scope here. Extend this list as more scripts get verified clean.
   shellcheck:
@@ -29,7 +29,10 @@ jobs:
             scripts/stack-up.sh \
             scripts/stack-down.sh \
             scripts/local-stack-up.sh \
-            scripts/local-stack-down.sh
+            scripts/local-stack-down.sh \
+            scripts/llama-router-up.sh \
+            scripts/llama-router-down.sh \
+            scripts/chartsearchai-local.sh
 
   pytest-and-diff-coverage:
     runs-on: ubuntu-latest
