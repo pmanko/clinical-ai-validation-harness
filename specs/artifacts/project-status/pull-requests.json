@@ -1,6 +1,6 @@
 {
   "schemaVersion": "project-status.pull-requests.v1",
-  "asOf": "2026-09-06T17:27:00Z",
+  "asOf": "2026-09-06T20:54:00Z",
   "dateWindowStart": "2026-08-01T00:00:00Z",
   "scope": {
     "maintainedRepositories": [
@@ -2284,21 +2284,36 @@
       "inclusionReason": "updated_since_2026_08_01",
       "effortGroup": "openmrs-dual-provider",
       "effort": "OpenMRS dual-provider integration",
-      "currentSignal": "Current main is merged into the branch and GitHub reports it mergeable. Local lint, type checking, all 245 tests, and the production build pass; GitHub CI is running.",
-      "nextAction": "Wait for current-head CI, obtain upstream review, and rerun paired UI acceptance.",
+      "currentSignal": "Current main is merged into the branch, GitHub reports it cleanly mergeable, and the current-head OpenMRS CI build passed. Local lint, type checking, all 245 tests, and the production build also pass.",
+      "nextAction": "Obtain upstream review and rerun paired UI acceptance.",
       "mergeability": {
         "mergeable": true,
-        "reportedState": "unstable_checks_running",
-        "checkedAt": "2026-09-06T20:34:00Z"
+        "reportedState": "clean",
+        "checkedAt": "2026-09-06T20:51:00Z"
       },
       "checks": {
         "checkedCommitSha": "40d5525a4f1f631f89fdd85443552f0fa1fb42fc",
         "sourceKind": "pull_request_head",
         "repository": "openmrs/openmrs-esm-chartsearchai",
-        "checkRuns": [],
-        "checkedAt": "2026-09-06T20:34:00Z",
+        "checkRuns": [
+          {
+            "name": "build",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:35:35Z",
+            "url": "https://github.com/openmrs/openmrs-esm-chartsearchai/actions/runs/34058379997/job/101554361930"
+          },
+          {
+            "name": "release",
+            "status": "completed",
+            "conclusion": "skipped",
+            "completedAt": "2026-09-06T20:35:35Z",
+            "url": "https://github.com/openmrs/openmrs-esm-chartsearchai/actions/runs/34058379997/job/101554613479"
+          }
+        ],
+        "checkedAt": "2026-09-06T20:51:00Z",
         "commitStatuses": [],
-        "coverage": "checks_in_progress_at_current_head"
+        "coverage": "current_head_build_success"
       },
       "reviews": {
         "submissions": [
@@ -2335,7 +2350,7 @@
         "gitHubMergeable": true,
         "currentMainMergeable": true,
         "assessment": "Lockfile reconciliation is complete. Local lint, type checking, 245 tests, and production build pass; GitHub reports the branch mergeable.",
-        "nextAction": "Wait for current-head CI, obtain upstream review, and rerun paired UI acceptance.",
+        "nextAction": "Obtain upstream review and rerun paired UI acceptance.",
         "approvalCount": 0,
         "requestedReviewers": [],
         "report": "reviews/2026-09-06.md"
@@ -2662,33 +2677,77 @@
       "author": "pmanko",
       "head": "harness-integration",
       "headRepository": "pmanko/openmrs-module-chartsearchai",
-      "headSha": "fcf95b514928a9badc5cd2e5dab7dde33546f0cd",
+      "headSha": "f14d2cbd16bf6a0317c25a56ff4434d95f6a0c10",
       "base": "main",
       "baseRepository": "openmrs/openmrs-module-chartsearchai",
       "baseSha": "f8191183dbe72c690af7f80a8620ca345633672c",
       "mergeCommitSha": null,
       "createdAt": "2026-08-05T18:22:37Z",
-      "updatedAt": "2026-09-06T20:33:29Z",
+      "updatedAt": "2026-09-06T20:50:45Z",
       "closedAt": null,
       "mergedAt": null,
       "inclusionReason": "updated_since_2026_08_01",
       "effortGroup": "openmrs-dual-provider",
       "effort": "OpenMRS dual-provider integration",
-      "currentSignal": "Current main is merged into the branch, the duplicate terminal-event defect is fixed, and GitHub reports it mergeable. The full local Maven reactor passes; paired GitHub checks are running.",
-      "nextAction": "Wait for current-head paired CI, reconcile review threads, and obtain upstream review and live paired acceptance.",
+      "currentSignal": "Current main is merged into the branch, the duplicate terminal-event defect and XML safety-envelope failure are fixed, and GitHub reports it mergeable. Paired Java 11, 17, and 21 checks, evaluation selftests, and entrypoint lint pass. The advisory QueryStore-HEAD check fails because upstream main does not yet contain QueryStore PR #68's API.",
+      "nextAction": "Reconcile review threads, obtain upstream review, and run live paired acceptance. Merge QueryStore #68 before expecting the advisory upstream-HEAD compatibility check to pass.",
       "mergeability": {
         "mergeable": true,
-        "reportedState": "unstable_checks_running",
-        "checkedAt": "2026-09-06T20:34:00Z"
+        "reportedState": "unstable_advisory_dependency_check",
+        "checkedAt": "2026-09-06T20:54:00Z"
       },
       "checks": {
-        "checkedCommitSha": "fcf95b514928a9badc5cd2e5dab7dde33546f0cd",
+        "checkedCommitSha": "f14d2cbd16bf6a0317c25a56ff4434d95f6a0c10",
         "sourceKind": "pull_request_head",
         "repository": "openmrs/openmrs-module-chartsearchai",
-        "checkRuns": [],
-        "checkedAt": "2026-09-06T20:34:00Z",
+        "checkRuns": [
+          {
+            "name": "Paired build with Java 11",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:53:14Z",
+            "url": "https://github.com/openmrs/openmrs-module-chartsearchai/actions/runs/34059243489/job/101556678180"
+          },
+          {
+            "name": "Paired build with Java 17",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:52:57Z",
+            "url": "https://github.com/openmrs/openmrs-module-chartsearchai/actions/runs/34059243489/job/101556678255"
+          },
+          {
+            "name": "Paired build with Java 21",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:53:20Z",
+            "url": "https://github.com/openmrs/openmrs-module-chartsearchai/actions/runs/34059243489/job/101556678126"
+          },
+          {
+            "name": "eval harness selftests",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:51:01Z",
+            "url": "https://github.com/openmrs/openmrs-module-chartsearchai/actions/runs/34059243489/job/101556678156"
+          },
+          {
+            "name": "backend-init.sh lint",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:51:01Z",
+            "url": "https://github.com/openmrs/openmrs-module-chartsearchai/actions/runs/34059243489/job/101556678142"
+          },
+          {
+            "name": "build against querystore HEAD (not a required check)",
+            "status": "completed",
+            "conclusion": "failure",
+            "completedAt": "2026-09-06T20:53:51Z",
+            "url": "https://github.com/openmrs/openmrs-module-chartsearchai/actions/runs/34059243489/job/101556678036",
+            "note": "Expected stacked-dependency signal: upstream QueryStore main lacks the API proposed in QueryStore #68."
+          }
+        ],
+        "checkedAt": "2026-09-06T20:54:00Z",
         "commitStatuses": [],
-        "coverage": "checks_in_progress_at_current_head"
+        "coverage": "paired_java_11_17_21_and_local_reactor_success; advisory_upstream_dependency_check_failed"
       },
       "reviews": {
         "submissions": [
@@ -2710,22 +2769,22 @@
       },
       "upstreamDivergence": {
         "upstreamMainSha": "f8191183dbe72c690af7f80a8620ca345633672c",
-        "aheadBy": 40,
+        "aheadBy": 41,
         "behindBy": 0,
         "mergeBaseSha": "f8191183dbe72c690af7f80a8620ca345633672c",
-        "sourceUrl": "https://api.github.com/repos/openmrs/openmrs-module-chartsearchai/compare/main...fcf95b514928a9badc5cd2e5dab7dde33546f0cd"
+        "sourceUrl": "https://api.github.com/repos/openmrs/openmrs-module-chartsearchai/compare/main...f14d2cbd16bf6a0317c25a56ff4434d95f6a0c10"
       },
       "relatedEffortIds": [
         "clinical.dual_provider"
       ],
       "mergeReview": {
         "reviewedAt": "2026-09-06",
-        "headSha": "fcf95b514928a9badc5cd2e5dab7dde33546f0cd",
+        "headSha": "f14d2cbd16bf6a0317c25a56ff4434d95f6a0c10",
         "base": "main",
         "gitHubMergeable": true,
         "currentMainMergeable": true,
-        "assessment": "Current main is reconciled without rewriting the PR, the terminal-event defect has regression coverage, and the full local Maven reactor passes.",
-        "nextAction": "Wait for current-head paired CI, reconcile review threads, and obtain upstream review and live paired acceptance.",
+        "assessment": "Current main is reconciled without rewriting the PR. The terminal-event and XML safety-envelope defects have regression coverage; the full local Maven reactor and paired Java 11, 17, and 21 GitHub checks pass. The separate advisory QueryStore-HEAD job correctly remains red until QueryStore #68 reaches upstream main.",
+        "nextAction": "Reconcile review threads, obtain upstream review, and run live paired acceptance. Merge QueryStore #68 before expecting the advisory upstream-HEAD compatibility check to pass.",
         "approvalCount": 0,
         "requestedReviewers": [],
         "report": "reviews/2026-09-06.md"
@@ -3401,21 +3460,57 @@
       "inclusionReason": "updated_since_2026_08_01",
       "effortGroup": "openmrs-context",
       "effort": "OpenMRS chart context and QueryStore integration",
-      "currentSignal": "Current main is merged into the branch and GitHub reports it mergeable. The 56-test focused local suite passes; four Java-version CI jobs are running.",
-      "nextAction": "Wait for current-head CI, reconcile addressed review threads, and obtain upstream review and paired validation.",
+      "currentSignal": "Current main is merged into the branch, GitHub reports it cleanly mergeable, and the current-head Java 8, 11, 17, and 21 jobs all passed. The 56-test focused local suite also passes.",
+      "nextAction": "Reconcile addressed review threads and obtain upstream review and paired validation.",
       "mergeability": {
         "mergeable": true,
-        "reportedState": "unstable_checks_running",
-        "checkedAt": "2026-09-06T20:34:00Z"
+        "reportedState": "clean",
+        "checkedAt": "2026-09-06T20:51:00Z"
       },
       "checks": {
         "checkedCommitSha": "6436ab6e02eba6464066605d8f3ba81645cf7693",
         "sourceKind": "pull_request_head",
         "repository": "openmrs/openmrs-module-querystore",
-        "checkRuns": [],
-        "checkedAt": "2026-09-06T20:34:00Z",
+        "checkRuns": [
+          {
+            "name": "build / Prepare",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:33:58Z",
+            "url": "https://github.com/openmrs/openmrs-module-querystore/actions/runs/34058356945/job/101554303836"
+          },
+          {
+            "name": "build / Build with Java 8",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:37:35Z",
+            "url": "https://github.com/openmrs/openmrs-module-querystore/actions/runs/34058356945/job/101554392805"
+          },
+          {
+            "name": "build / Build with Java 11",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:37:39Z",
+            "url": "https://github.com/openmrs/openmrs-module-querystore/actions/runs/34058356945/job/101554392806"
+          },
+          {
+            "name": "build / Build with Java 17",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:37:02Z",
+            "url": "https://github.com/openmrs/openmrs-module-querystore/actions/runs/34058356945/job/101554392836"
+          },
+          {
+            "name": "build / Build with Java 21",
+            "status": "completed",
+            "conclusion": "success",
+            "completedAt": "2026-09-06T20:38:34Z",
+            "url": "https://github.com/openmrs/openmrs-module-querystore/actions/runs/34058356945/job/101554392777"
+          }
+        ],
+        "checkedAt": "2026-09-06T20:51:00Z",
         "commitStatuses": [],
-        "coverage": "checks_in_progress_at_current_head"
+        "coverage": "current_head_java_8_11_17_21_success"
       },
       "reviews": {
         "submissions": [
@@ -3467,8 +3562,8 @@
         "base": "main",
         "gitHubMergeable": true,
         "currentMainMergeable": true,
-        "assessment": "Current main is merged into the branch, GitHub reports it mergeable, and the 56-test focused local suite passes.",
-        "nextAction": "Wait for current-head CI, reconcile addressed review threads, and obtain upstream review and paired validation.",
+        "assessment": "Current main is merged into the branch, GitHub reports it cleanly mergeable, current-head Java 8, 11, 17, and 21 jobs pass, and the 56-test focused local suite passes.",
+        "nextAction": "Reconcile addressed review threads and obtain upstream review and paired validation.",
         "approvalCount": 0,
         "requestedReviewers": [],
         "report": "reviews/2026-09-06.md"

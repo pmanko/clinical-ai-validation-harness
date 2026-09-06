@@ -81,10 +81,10 @@
         "Historical July-Aug5 real-path proof across providers.",
         "Aug6 source-test checkpoint recovered by root: paired Java passed, frontend245 tests, hub684 tests; final exact-head live and independent review remained open.",
     "Preserved Aug6 03:19UTC hub relay probe covers Chart25a098e,Query56b49cf,ESMc9416c6,Hubcb4e05f, not final Aug6 source heads.",
-    "September 6 merge-readiness heads are QueryStore 6436ab6, ChartSearchAI fcf95b51, and ESM 40d5525. GitHub reports all three mergeable; current-head checks are running."
+    "September 6 merge-readiness heads are QueryStore 6436ab6, ChartSearchAI f14d2cbd, and ESM 40d5525. GitHub reports all three mergeable. QueryStore's Java 8, 11, 17 and 21 jobs, ChartSearchAI's paired Java 11, 17 and 21 jobs, and the ESM build pass. ChartSearchAI's advisory QueryStore-HEAD job remains red until #68 reaches upstream main."
       ],
       "acceptance": "Owner Signoff2 and Signoff3 remain pending in canonical record.",
-  "next_deliverable": "Complete current-head GitHub checks and upstream review, then run a fresh artifact-bound dual-provider product proof and obtain explicit owner acceptance.",
+  "next_deliverable": "Complete upstream review, then run a fresh artifact-bound dual-provider product proof and obtain explicit owner acceptance.",
       "dependencies": [
         "harness.foundation",
         "harness.corpus",

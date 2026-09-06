@@ -54,9 +54,9 @@
     {
       "id": "clinical-terminal-exception",
       "title": "Preserve terminal outcome after a Hub transport exception",
-      "state": "Reproduced defect",
-      "next_action": "Fix PR #157 so a failure after terminal success/error cannot emit another terminal or convert an error to success.",
-      "source": "https://github.com/openmrs/openmrs-module-chartsearchai/blob/6441a13cf30b3bec0166227a1c6ea887733c70c4/api/src/main/java/org/openmrs/module/chartsearchai/api/provider/HubClinicalAnswerProvider.java#L121",
+      "state": "Resolved on PR head",
+      "next_action": "Complete upstream review and live paired acceptance for PR #157.",
+      "source": "https://github.com/openmrs/openmrs-module-chartsearchai/pull/157",
       "effort": "clinical.dual_provider"
     },
     {

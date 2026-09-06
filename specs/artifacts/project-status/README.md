@@ -37,7 +37,7 @@ The [CSV exports](exports/) provide the same rows for sorting or spreadsheet use
 
 Within the inventory's stated scope, 101 pull requests are merged, 32 closed without merge, and 12 open. The scope includes all maintained-repository pull requests updated since August 1, all current open upstream contributions authored by `pmanko`, and relevant closed predecessors. It is not an all-time export of every repository.
 
-The 12 open upstream contributions include the three active integration pull requests and nine older contributions requiring disposition review. Nine currently conflict with their base; three are mergeable. Old checks and unresolved comment markers are dated evidence, not automatic readiness or defect verdicts.
+The 12 open upstream contributions include the three active integration pull requests and nine older contributions requiring disposition review. Nine currently conflict with their base; three are mergeable. QueryStore #68 is clean with Java 8, 11, 17 and 21 passing, ESM #23 is clean with its OpenMRS CI build passing, and ChartSearchAI #157 has paired Java 11, 17 and 21 passing after a focused XML response fix. ChartSearchAI's separate advisory QueryStore-HEAD job remains red because upstream main does not yet contain QueryStore #68's API. Old checks and unresolved comment markers are dated evidence, not automatic readiness or defect verdicts.
 
 The maintained harness, Catalyst and Hub repositories have no open pull requests. The latest Spark implementation is nevertheless 30 harness commits and 24 Catalyst commits ahead of main, with no pull requests or checks on those branch tips. Current pinned OpenMRS code passed the harness's paired-source/frontend checks on August 27. Fresh browser acceptance remains separate.
 
