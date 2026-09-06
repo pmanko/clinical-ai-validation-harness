@@ -7,7 +7,7 @@
       "title": "ChartSearchAI",
       "status": "Final acceptance open",
       "summary": "QueryStore, ChartSearchAI, and the UI now include current upstream main and GitHub reports all three mergeable. Their current-head build checks pass. ChartSearchAI's terminal-event and XML response defects are fixed.",
-      "evidence": "QueryStore 6436ab6 passes Java 8, 11, 17 and 21. ESM 40d5525 passes OpenMRS CI. ChartSearchAI f14d2cbd passes paired Java 11, 17 and 21 plus 1,987 API and 156 OMOD tests locally. Its advisory QueryStore-HEAD job stays red until #68 reaches upstream main. Fresh live acceptance remains open.",
+      "evidence": "QueryStore 6436ab6 passes Java 8, 11, 17 and 21. ESM 40d5525 passes OpenMRS CI. ChartSearchAI 31a8c162 passes paired Java 11, 17 and 21 plus 2,007 API and 162 OMOD tests locally after upstream main was merged again. Its advisory QueryStore-HEAD job stays red until #68 reaches upstream main. Fresh live acceptance remains open.",
       "actions": [
         [
           "Reconcile upstream & verify both providers",
@@ -22,9 +22,9 @@
     {
       "project": "catalyst",
       "title": "Catalyst",
-      "status": "Integration & comparison open",
-      "summary": "Spark was committed, pushed and demonstrated. The three review findings are fixed in local Catalyst c02484f and harness 075030c candidates; publishing Catalyst upstream is awaiting explicit approval.",
-      "evidence": "Affected Catalyst tests pass 62 checks; the harness Catalyst suite passes 271 plus 21 run-configuration checks. Live acceptance remains open.",
+      "status": "Published; merge and live acceptance open",
+      "summary": "Spark was committed, pushed and demonstrated. The three review findings are fixed and published as Catalyst #79 (6bf1cd2) and harness #100 (5050be6); GitHub reports both clean with every CI job passing.",
+      "evidence": "Catalyst: 325 gateway and 242 UI tests, Ruff, lint and production build pass; five GitHub jobs green. Harness: shellcheck with docs checks, pytest with diff coverage, openmrs-integration-source and GitGuardian green at 5050be6. Live acceptance remains open.",
       "actions": [
         [
           "Review the Spark work on GitHub",

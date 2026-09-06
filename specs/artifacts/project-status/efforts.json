@@ -72,7 +72,7 @@
     {
       "id": "clinical.dual_provider",
       "title": "ChartSearchAI dual-provider completion",
-  "status": "Mergeable candidates published; acceptance open",
+      "status": "Mergeable candidates published; acceptance open",
       "intent": "Bundled and Hub inference behind one OpenMRS conversation and evidence experience.",
       "implemented": [
         "Provider selection and truthful readiness; bundled default; no fallback; conversation persistence; final answer and evidence lifecycle; cancellation; browser rendering."
@@ -80,11 +80,11 @@
       "evidence": [
         "Historical July-Aug5 real-path proof across providers.",
         "Aug6 source-test checkpoint recovered by root: paired Java passed, frontend245 tests, hub684 tests; final exact-head live and independent review remained open.",
-    "Preserved Aug6 03:19UTC hub relay probe covers Chart25a098e,Query56b49cf,ESMc9416c6,Hubcb4e05f, not final Aug6 source heads.",
-    "September 6 merge-readiness heads are QueryStore 6436ab6, ChartSearchAI f14d2cbd, and ESM 40d5525. GitHub reports all three mergeable. QueryStore's Java 8, 11, 17 and 21 jobs, ChartSearchAI's paired Java 11, 17 and 21 jobs, and the ESM build pass. ChartSearchAI's advisory QueryStore-HEAD job remains red until #68 reaches upstream main."
+        "Preserved Aug6 03:19UTC hub relay probe covers Chart25a098e,Query56b49cf,ESMc9416c6,Hubcb4e05f, not final Aug6 source heads.",
+        "September 6 merge-readiness heads are QueryStore 6436ab6, ChartSearchAI f14d2cbd, and ESM 40d5525. GitHub reports all three mergeable. QueryStore's Java 8, 11, 17 and 21 jobs, ChartSearchAI's paired Java 11, 17 and 21 jobs, and the ESM build pass. ChartSearchAI's advisory QueryStore-HEAD job remains red until #68 reaches upstream main."
       ],
       "acceptance": "Owner Signoff2 and Signoff3 remain pending in canonical record.",
-  "next_deliverable": "Complete upstream review, then run a fresh artifact-bound dual-provider product proof and obtain explicit owner acceptance.",
+      "next_deliverable": "Complete upstream review, then run a fresh artifact-bound dual-provider product proof and obtain explicit owner acceptance.",
       "dependencies": [
         "harness.foundation",
         "harness.corpus",
@@ -130,7 +130,7 @@
         "Clinical vs administrative dates, snapshot/ETag, completeness, mixed-page rejection and no stale-on-error cache behavior."
       ],
       "evidence": [
-    "Published QueryStore candidate 6436ab6 includes current upstream main and adds deterministic context snapshots.",
+        "Published QueryStore candidate 6436ab6 includes current upstream main and adds deterministic context snapshots.",
         "July22 context selection and July23 freshness proof recorded; source-level tests cover later fixes."
       ],
       "acceptance": "Current exact-head full-chart, context-slice and cache evidence remains part of provider completion.",
@@ -674,22 +674,24 @@
     {
       "id": "CAT-E01",
       "title": "Review and integrate the latest Spark work",
-  "status": "Fixes committed; upstream publication approval needed",
-  "next_deliverable": "Publish Catalyst c02484f to feat/spark-connection, then publish harness 075030c to feat/spark-remediation and open the paired pull requests.",
+      "status": "Published as Catalyst #79 and harness #100; both clean with all CI jobs passing; live Spark acceptance open",
+      "next_deliverable": "Owner review and merge of Catalyst #79, then harness #100 (pins Catalyst 6bf1cd2 and ChartSearchAI 31a8c162); then live Spark acceptance through scripts/catalyst-mvp.sh: materialized data, the manual Spark fact query, schema discovery, one browser success and one database error, the Dataset-to-Superset path and a write refusal.",
       "acceptance": "Preserve merged baseline separately from branch implementation, tests, historical live evidence and owner acceptance; retain established Catalyst-then-harness pin sequence.",
       "dependencies": [],
       "sources": [
         "https://github.com/pmanko/clinical-ai-validation-harness/blob/2cf3de8/specs/catalyst-program-roadmap.md",
         "https://github.com/pmanko/clinical-ai-validation-harness/blob/2cf3de8/specs/catalyst-implementation-plan.md",
         "https://github.com/pmanko/clinical-ai-validation-harness/blob/2cf3de8/specs/008-catalyst-query-workbench/tasks.md",
-        "https://github.com/DIGI-UW/openelis-catalyst/tree/ce07504",
-        "https://github.com/pmanko/clinical-ai-validation-harness/tree/2cf3de8",
+        "https://github.com/DIGI-UW/openelis-catalyst/pull/79",
+        "https://github.com/pmanko/clinical-ai-validation-harness/pull/100",
         "/Users/pmanko/.claude/projects/-Users-pmanko-code-worktrees-harness-spark-remediation/4f5a9e47-72c2-4f5b-a027-501cb7174bd6.jsonl"
       ],
-  "evidence": "The published branches remain Catalyst ce07504 and harness 2cf3de8, with no pull requests. Local candidate c02484f fixes Spark literal rendering and separates the OpenELIS catalog; local harness candidate 075030c repairs comparison startup, uses a separate openmrs_hiv catalog, updates the roadmap, and pins c02484f. Catalyst affected tests passed 62 checks; the harness Catalyst suite passed 271 plus 21 run-configuration checks.",
+      "evidence": "Catalyst feat/spark-connection is published as PR #79 at 6bf1cd2 (Spark literal fix with regression coverage, openelis catalog isolation, Ruff formatting and UI lint corrections); GitHub reports it clean with Gateway, Agents, MCP, UI and MVP assembly passing, and 325 gateway plus 242 UI tests pass locally. Harness feat/spark-remediation is published as PR #100 at 5050be6 (comparison launcher repaired, openmrs_hiv catalog isolated, roadmap aligned, engine-agnostic Phase 1 report wording; pins Catalyst 6bf1cd2 and ChartSearchAI 31a8c162); shellcheck with docs checks, pytest with diff coverage, openmrs-integration-source and GitGuardian pass, and both Copilot threads are resolved. Merge-ready code does not establish live acceptance.",
       "last_checked": "2026-09-06",
       "implementation_owner": null,
       "related_pull_requests": [
+        "https://github.com/DIGI-UW/openelis-catalyst/pull/79",
+        "https://github.com/pmanko/clinical-ai-validation-harness/pull/100",
         "https://github.com/DIGI-UW/openelis-catalyst/pull/78",
         "https://github.com/pmanko/clinical-ai-validation-harness/pull/99",
         "https://github.com/pmanko/clinical-ai-validation-harness/pull/98"
@@ -697,11 +699,11 @@
       "mergeReview": {
         "reviewedAt": "2026-09-06",
         "report": "reviews/2026-09-06.md",
-    "result": "Both remote branches merge cleanly into current main. All three review findings now have committed local fixes with focused regression coverage; publication and live acceptance remain open.",
+        "result": "Both Spark branches are published as pull requests and GitHub reports each clean with all CI jobs passing. The three review findings are fixed on the published heads; live acceptance remains open.",
         "findings": [
-      "Fixed in harness 075030c: comparison launcher uses the generic configuration resolver.",
-      "Fixed across c02484f and 075030c: OpenELIS uses openelis and OpenMRS uses openmrs_hiv.",
-      "Fixed in Catalyst c02484f: Spark timestamp and backslash literals have focused regression coverage."
+          "Fixed in harness 5050be6 (PR #100): comparison launcher uses the generic configuration resolver.",
+          "Fixed across Catalyst 6bf1cd2 and harness 5050be6: OpenELIS uses openelis and OpenMRS uses openmrs_hiv.",
+          "Fixed in Catalyst 6bf1cd2 (PR #79): Spark timestamp and backslash literals have focused regression coverage."
         ]
       }
     },
@@ -832,7 +834,7 @@
         "https://github.com/pmanko/clinical-ai-validation-harness/blob/2cf3de8/datasets/validation/catalyst/catalyst-notebook-t094-v1.json",
         "https://github.com/pmanko/clinical-ai-validation-harness/blob/2cf3de8/specs/008-catalyst-query-workbench/contracts/README.md"
       ],
-      "evidence": "Branch deletes database checker classes but retains gold-check schema/rationale; comparison wrapper imports removed helper; report retains older matching presentation. Exact remote source also shows catalyst-comparison.sh importing removed postgres_dsn at startup; repair the wrapper before attempting a comparison.",
+      "evidence": "Branch deletes database checker classes but retains gold-check schema/rationale; comparison wrapper imports removed helper; report retains older matching presentation. Exact remote source also shows catalyst-comparison.sh importing removed postgres_dsn at startup; repair the wrapper before attempting a comparison. The postgres_dsn import is removed on harness PR #100 (5050be6); the comparison has not been rerun.",
       "last_checked": "2026-09-06",
       "implementation_owner": null,
       "related_pull_requests": [
@@ -898,7 +900,7 @@
     {
       "id": "CAT-E06",
       "title": "Run and review the fresh Phase 1 model-team comparison",
-      "status": "Blocked by launcher and source configuration",
+      "status": "Launcher and source configuration fixed on harness #100; comparison not yet rerun",
       "next_deliverable": "Repair launcher and selected-source configuration, then run the complete suite per selected team and produce the existing reader/report deliverables.",
       "acceptance": "Same suite/rubric/configuration across selected teams; wrong SQL/errors remain observations; one full-context reader by default; frontier-model interpretation labelled as such; no automatic winner; owner accepts product path/report.",
       "dependencies": [
@@ -960,7 +962,7 @@
       "mergeReview": {
         "reviewedAt": "2026-09-06",
         "report": "reviews/2026-09-06.md",
-        "result": "Obsolete import reproduced; 196 configuration/notebook tests pass but do not exercise the shell entry point."
+        "result": "Obsolete import reproduced; 196 configuration/notebook tests pass but do not exercise the shell entry point. Fixed on harness 5050be6 (PR #100); a fresh comparison still has to run."
       }
     },
     {
