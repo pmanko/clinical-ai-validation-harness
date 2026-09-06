@@ -1,0 +1,108 @@
+{
+  "as_of": "2026-09-06",
+  "description": "Curated overview copy and navigation groups. Update with the effort inventory; these groups do not define completion or product requirements.",
+  "cards": [
+    {
+      "project": "chartsearch",
+      "title": "ChartSearchAI",
+      "status": "Final acceptance open",
+      "summary": "QueryStore, ChartSearchAI, and the UI now include current upstream main and GitHub reports all three mergeable. The terminal-event defect is fixed with regression coverage; current-head CI and review are still open.",
+      "evidence": "Local suites pass at 6436ab6, fcf95b51, and 40d5525; GitHub checks are running. Fresh live acceptance remains open.",
+      "actions": [
+        [
+          "Reconcile upstream & verify both providers",
+          "clinical.dual_provider"
+        ],
+        [
+          "Review nine older contributions",
+          "upstream.older_prs"
+        ]
+      ]
+    },
+    {
+      "project": "catalyst",
+      "title": "Catalyst",
+      "status": "Integration & comparison open",
+      "summary": "Spark was committed, pushed and demonstrated. The three review findings are fixed in local Catalyst c02484f and harness 075030c candidates; publishing Catalyst upstream is awaiting explicit approval.",
+      "evidence": "Affected Catalyst tests pass 62 checks; the harness Catalyst suite passes 271 plus 21 run-configuration checks. Live acceptance remains open.",
+      "actions": [
+        [
+          "Review the Spark work on GitHub",
+          "CAT-E01"
+        ],
+        [
+          "Prepare the fresh comparison",
+          "CAT-E06"
+        ]
+      ]
+    }
+  ],
+  "resumeIds": [
+    "CAT-E01",
+    "clinical.dual_provider",
+    "CAT-E03",
+    "CAT-E04",
+    "upstream.older_prs",
+    "harness.public_surfaces"
+  ],
+  "laterIds": [
+    "CAT-E07",
+    "CAT-E08",
+    "clinical.controlled_comparison",
+    "harness.retrieval_eval",
+    "harness.red_team",
+    "harness.clinician_governance",
+    "harness.management_research",
+    "harness.chatbot_expansion",
+    "harness.retired_routes",
+    "querystore.old_migration_testbed",
+    "clinical.cache_efficiency"
+  ],
+  "projectAssociations": {
+    "spark-video": [
+      "catalyst"
+    ],
+    "superset-local": [
+      "catalyst"
+    ],
+    "pipes-local": [
+      "catalyst"
+    ],
+    "comparison-wrapper": [
+      "catalyst"
+    ],
+    "execution-guarantees": [
+      "catalyst"
+    ],
+    "source-separation": [
+      "catalyst"
+    ],
+    "clinical-acceptance": [
+      "chartsearch"
+    ],
+    "old-pr-disposition": [
+      "chartsearch"
+    ],
+    "prefix-reuse": [
+      "chartsearch"
+    ],
+    "tool-clinical_runner": [
+      "chartsearch"
+    ],
+    "tool-judge_pipeline": [
+      "chartsearch"
+    ],
+    "tool-human_adjudication": [
+      "chartsearch"
+    ],
+    "tool-report_generator": [
+      "chartsearch"
+    ],
+    "tool-provider_parity": [
+      "chartsearch"
+    ],
+    "tool-acceptance_gates": [
+      "chartsearch"
+    ]
+  }
+}
