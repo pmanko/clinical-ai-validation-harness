@@ -23,8 +23,8 @@
       "project": "catalyst",
       "title": "Catalyst",
       "status": "Published; merge and live acceptance open",
-      "summary": "Spark was committed, pushed and demonstrated. The three review findings are fixed and published as Catalyst #79 (6bf1cd2) and harness #100 (5050be6); GitHub reports both clean with every CI job passing.",
-      "evidence": "Catalyst: 325 gateway and 242 UI tests, Ruff, lint and production build pass; five GitHub jobs green. Harness: shellcheck with docs checks, pytest with diff coverage, openmrs-integration-source and GitGuardian green at 5050be6. Live acceptance remains open.",
+      "summary": "Spark was committed, pushed and demonstrated. The published current heads are Catalyst #79 (d4a2368) and harness #100 (9d67fbb); GitHub reports both clean with every CI job passing.",
+      "evidence": "Catalyst: 325 gateway and 242 UI tests, Ruff, lint and production build pass; five GitHub jobs green at d4a2368. Harness: shellcheck with docs checks, pytest with diff coverage, openmrs-integration-source and GitGuardian green at 9d67fbb. Live acceptance remains open.",
       "actions": [
         [
           "Review the Spark work on GitHub",

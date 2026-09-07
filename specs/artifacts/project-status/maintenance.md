@@ -6,7 +6,7 @@ This hub records the state of work and links to its evidence. The approved produ
 
 Use the dashboard overview for the current project summaries and restart list. Choose a project, search the inventory, and open an item for its next deliverable, acceptance limits, related work, and sources. The full report is readable inside the dashboard. Bookmark a filtered view or an open item to return to it directly.
 
-To update it, ask Codex to refresh a named effort with the new evidence, or edit its repository record. The dashboard is a dated view of these files; it does not automatically poll GitHub or save edits in the browser. The overview copy and navigation groups live in `dashboard.json`. After an update, rebuild the dashboard and refresh its private publication. This keeps one editable source and makes changes reviewable.
+To update it, edit its repository record from any editor or agent. The dashboard is a dated view of these files; it does not automatically poll GitHub or save edits in the browser. The overview copy and navigation groups live in `dashboard.json`. After an update, run `scripts/project-status.sh refresh`. This keeps one editable source and makes changes reviewable.
 
 **Use each existing surface for one purpose.**
 
@@ -19,13 +19,13 @@ To update it, ask Codex to refresh a named effort with the new evidence, or edit
 | openclinai.org | Brief public explanation of each product and a representative current demonstration | Internal task lists and historical benchmark claims presented as current acceptance |
 | reports.openclinai.org | Curated links to dated reports and their case-level evidence, with the evaluation method and limitations visible | The current work backlog |
 | GitHub Pages documentation | Public architecture, research background, diagrams and navigation | A second independently edited implementation roadmap |
-| Codex and Claude tasks | Working conversation, investigation and implementation context | The only surviving copy of a result, decision, branch or acceptance record |
+| Coding-agent tasks and conversations | Working conversation, investigation and implementation context | The only surviving copy of a result, decision, branch or acceptance record |
 
 **Update at meaningful events.**
 
 At the end of a substantial working session, update the relevant effort's current state, next deliverable, source revision, evidence link and date. After a merge, refresh the GitHub snapshot and pin references. After a deployment, record the actual deployed revision and configuration. After a validation run, link its durable artifacts and separate source tests from browser proof. After owner review, record the explicit acceptance or remaining findings with its source.
 
-A new conversation starts by reading this hub, then the named product authority and relevant current effort. It should refresh volatile GitHub/deployment facts rather than replay every old conversation. A session ends by leaving a concrete next action and links in the inventory; its title and identifier remain useful supporting references.
+A new work session starts by reading this hub, then the named product authority and relevant current effort. Run `scripts/project-status.sh github` when pull-request facts may have changed, reconcile the recorded snapshot, then run `scripts/project-status.sh refresh`. A session ends by leaving a concrete next action and links in the inventory; its title and identifier remain useful supporting references.
 
 There is no scheduled automation in this change. A short weekly reconciliation is a suggested habit: compare open work against GitHub, inspect stale evidence dates, and identify public pages whose status no longer matches the accepted deployment. More frequent automatic polling can be added only if it provides useful changes to review.
 
@@ -40,16 +40,16 @@ Each active effort should point to one next deliverable and one actual acceptanc
 The JSON files beside this guide are the editable inventory. The Markdown tables and CSV exports are generated views. Change the relevant JSON row, then run from the repository root:
 
 ```bash
-python3 specs/artifacts/project-status/render.py
+scripts/project-status.sh refresh
 ```
 
-Use `--check` to verify that the generated tables match their inputs. The renderer performs no network requests, publication, Git changes, or model calls.
+`refresh` regenerates the tables, verifies they match their inputs, and runs the dashboard model test and production build. Its GitHub collection command is separate and explicit; the renderer performs no network requests, publication, Git changes, or model calls.
 
 `pull-requests.json` is a dated GitHub snapshot. Refresh it from GitHub rather than manually marking a pull request merged. Preserve scope and retrieval date. Review-thread counts describe GitHub markers, not verified defects. Public-surface checks establish HTTP availability only, not functional acceptance.
 
 **Use the existing publication paths.**
 
-For report publication, use the family-aware staging/publishing flow in `scripts/publish-report.sh` and its curated `reports-index.json`. For the main landing page, use `scripts/publish-landing.sh`. The public documentation site is built from the selected README/canvas/research surface and deploys from main. These flows remain separate; none is invoked by the status renderer.
+For report publication, use the family-aware staging/publishing flow in `scripts/publish-report.sh` and its curated `reports-index.json`. For the main landing page, use `scripts/publish-landing.sh`. The public documentation site is built from the selected README/canvas/research surface and deploys from main. Its GitHub Pages build also publishes the status dashboard at `/status/`. These flows remain separate; none is invoked by the status renderer.
 
 Before the next publication, reconcile the three deployed Catalyst report entries missing from main's report manifest, correct the two Catalyst entries carrying the default ChartSearchAI family, and make the older comparison's method/date clear. Preserve historical evidence and describe why it no longer represents the current Spark comparison. Publish only the reviewed public summary, not this internal inventory by default.
 

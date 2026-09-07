@@ -1,6 +1,6 @@
 # Project status hub
 
-[Open the private project dashboard](https://openclinai-project-status.piotr-mankowsk486268.chatgpt.site) for the visual overview, searchable inventories, report reader, and linked detail panels. The dashboard uses the source files in this directory. [Local preview and maintenance instructions](../../../site/status/README.md).
+[Open the project dashboard](https://pmanko.github.io/clinical-ai-validation-harness/status/) for the visual overview, searchable inventories, report reader, and linked detail panels. The dashboard uses the source files in this directory. [Local preview and maintenance instructions](../../../site/status/README.md).
 
 **Checked 6 September 2026.** Start here to resume ChartSearchAI, Catalyst, and the supporting validation work. This hub joins current work, source changes, requirements, evidence, and public outputs. Product scope and acceptance remain in the existing approved authorities.
 
@@ -26,7 +26,7 @@ The [CSV exports](exports/) provide the same rows for sorting or spreadsheet use
 
 | Priority | Work | Concrete next deliverable |
 |---|---|---|
-| First | Review and integrate the latest Spark branch pair | Review harness `2cf3de8` with Catalyst `ce07504`; include the later browser/demo work already pushed to those branches |
+| First | Review and integrate the latest Spark branch pair | Review Catalyst `d4a2368` (PR #79), then harness `9d67fbb` (PR #100); include the recorded browser/demo evidence separately from merge review |
 | First, in parallel | Reconcile the three active OpenMRS integration pull requests | Review current upstream changes, resolve backend/frontend conflicts bottom-up, then rerun paired source checks |
 | Before source ingestion | Separate Spark source databases | OpenELIS and OpenMRS must not replace each other's same-named table/view registrations |
 | Before a new comparison | Repair the Catalyst comparison command and finish scenario/report cleanup | A command that starts correctly, reviewed Spark references, and reader-led evidence without the retired database/scoring path |
@@ -39,7 +39,7 @@ Within the inventory's stated scope, 101 pull requests are merged, 32 closed wit
 
 The 12 open upstream contributions include the three active integration pull requests and nine older contributions requiring disposition review. Nine currently conflict with their base; three are mergeable. QueryStore #68 is clean with Java 8, 11, 17 and 21 passing, ESM #23 is clean with its OpenMRS CI build passing, and ChartSearchAI #157 has paired Java 11, 17 and 21 passing at 31a8c162 after upstream main was merged again and the ChartAnswer constructor reconciled. ChartSearchAI's separate advisory QueryStore-HEAD job remains red because upstream main does not yet contain QueryStore #68's API. Old checks and unresolved comment markers are dated evidence, not automatic readiness or defect verdicts.
 
-The maintained harness and Catalyst repositories each have one open pull request: Catalyst #79 (feat/spark-connection at 6bf1cd2, 27 commits ahead of main) and harness #100 (feat/spark-remediation at 5050be6, 36 commits ahead, pinning Catalyst 6bf1cd2 and ChartSearchAI 31a8c162). GitHub reports both clean with every CI job passing; the Hub has none. The harness's paired-source/frontend check passed at 5050be6 on September 6. Fresh browser acceptance remains separate.
+The maintained harness and Catalyst repositories each have one open pull request: Catalyst #79 (feat/spark-connection at d4a2368) and harness #100 (feat/spark-remediation at 9d67fbb, pinning Catalyst d4a2368 and ChartSearchAI 31a8c162). GitHub reports both clean with every CI job passing; the Hub has none. Harness #100's focused relay and router compatibility tests also pass locally. Fresh browser acceptance remains separate.
 
 **How the evidence and public surfaces fit**
 

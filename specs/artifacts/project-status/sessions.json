@@ -40,7 +40,7 @@
       "system": "Claude",
       "last_work": "2026-08-27",
       "state": "Implemented, browser-demonstrated and published; unmerged branch pair",
-      "source": "/Users/pmanko/.claude/projects/-Users-pmanko-code-worktrees-harness-spark-remediation/4f5a9e47-72c2-4f5b-a027-501cb7174bd6.jsonl"
+      "source": "Claude transcript 4f5a9e47-72c2-4f5b-a027-501cb7174bd6 (supporting evidence; durable results are linked from PR #100 and CAT-E01)"
     },
     {
       "id": "67bcd3e3-9400-4f37-a288-efbf5da0bbad",
@@ -48,7 +48,7 @@
       "system": "Claude",
       "last_work": "2026-08-27",
       "state": "Handoff prepared and main plan merged into remediation checkout",
-      "source": "/Users/pmanko/.claude/projects/-Users-pmanko-code-worktrees-clinical-ai-validation-harness-pr37/67bcd3e3-9400-4f37-a288-efbf5da0bbad.jsonl"
+      "source": "Claude transcript 67bcd3e3-9400-4f37-a288-efbf5da0bbad (supporting evidence; the branch was merged as harness PR #37)"
     }
   ]
 }

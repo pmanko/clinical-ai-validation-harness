@@ -75,11 +75,10 @@ export function sourceHref(value: string): string | null {
   if (inventories[internal]) return `#view=${internal}`;
   if (internal === 'maintenance') return '#view=guide';
   if (internal === 'reviews/2026-09-06' || internal === 'specs/artifacts/project-status/reviews/2026-09-06') return '#view=review';
-  const normalized = value.replace(/^\/Users\/pmanko\/\.codex\/worktrees\/f369\/clinical-ai-validation-harness\//, '');
-  const [, path, line] = normalized.match(/^(.*?)(?::(\d+))?$/) || [];
+  const [, path, line] = value.match(/^(.*?)(?::(\d+))?$/) || [];
   const reference = inventories.sources.rows.find(r => r.path === path || r.repository_relative_path === path);
   if (reference?.url) return line ? reference.url.replace(/#.*$/, '') + `#L${line}` : reference.url;
-  if (/^(specs|harness|scripts|datasets|landing|site|\.specify)\/[^\s]+$/.test(path) || path === 'README.md') return `https://github.com/pmanko/clinical-ai-validation-harness/blob/4053352dba3c57a10fcaa41f2f987bd9a14c6d40/${path}${line ? `#L${line}` : ''}`;
+  if (/^(specs|harness|scripts|datasets|landing|site|\.specify)\/[^\s]+$/.test(path) || path === 'README.md' || path === 'WORKSPACE.md') return `https://github.com/pmanko/clinical-ai-validation-harness/blob/main/${path}${line ? `#L${line}` : ''}`;
   return null;
 }
 export function relatedRecords(row: Row, kind: string) {

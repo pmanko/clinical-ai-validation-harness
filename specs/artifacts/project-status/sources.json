@@ -225,13 +225,13 @@
       }
     },
     {
-      "path": "/Users/pmanko/code/clinical-ai-validation-harness/artifacts/demo-data/refapp_28_demo.sql.gz.provenance.json",
-      "exists": true,
+      "path": "artifacts/demo-data/refapp_28_demo.sql.gz.provenance.json",
+      "exists": false,
       "role": "evidence"
     },
     {
-      "path": "/Users/pmanko/code/clinical-ai-validation-harness/artifacts/chartsearchai-local/relay-probe.json",
-      "exists": true,
+      "path": "artifacts/chartsearchai-local/relay-probe.json",
+      "exists": false,
       "role": "evidence"
     },
     {
@@ -273,13 +273,13 @@
       "note": "Early ReAct/endpoint-override narrative is superseded."
     },
     {
-      "path": "/Users/pmanko/code/worktrees/harness-judge-review/targets/med-agent-hub/server/engine.py",
-      "exists": true,
+      "path": "targets/med-agent-hub/server/engine.py",
+      "exists": false,
       "role": "evidence"
     },
     {
-      "path": "/Users/pmanko/code/worktrees/harness-judge-review/targets/med-agent-hub/server/generic_role.py",
-      "exists": true,
+      "path": "targets/med-agent-hub/server/generic_role.py",
+      "exists": false,
       "role": "evidence"
     },
     {
@@ -472,8 +472,8 @@
       "line": 1
     },
     {
-      "path": "/Users/pmanko/code/worktrees/harness-judge-review/targets/med-agent-hub/server/drug_safety.py",
-      "exists": true,
+      "path": "targets/med-agent-hub/server/drug_safety.py",
+      "exists": false,
       "role": "evidence"
     },
     {
@@ -504,8 +504,8 @@
       "note": "Its prose-only KB attribution claim is superseded by numbered KnowledgeReference records."
     },
     {
-      "path": "/Users/pmanko/code/worktrees/harness-judge-review/targets/med-agent-hub/server/kb.py",
-      "exists": true,
+      "path": "targets/med-agent-hub/server/kb.py",
+      "exists": false,
       "role": "evidence",
       "line": 1
     },
@@ -647,8 +647,8 @@
       }
     },
     {
-      "path": "/Users/pmanko/code/worktrees/harness-judge-review/targets/med-agent-hub/server/patient_ledger_cache.py",
-      "exists": true,
+      "path": "targets/med-agent-hub/server/patient_ledger_cache.py",
+      "exists": false,
       "role": "evidence"
     },
     {
@@ -873,23 +873,23 @@
       }
     },
     {
-      "path": "/Users/pmanko/code/clinical-ai-validation-harness/artifacts/chartsearchai-local/deployed-chartsearchai-omod.json",
-      "exists": true,
+      "path": "artifacts/chartsearchai-local/deployed-chartsearchai-omod.json",
+      "exists": false,
       "role": "evidence"
     },
     {
-      "path": "/Users/pmanko/code/clinical-ai-validation-harness/artifacts/chartsearchai-local/deployed-querystore-omod.json",
-      "exists": true,
+      "path": "artifacts/chartsearchai-local/deployed-querystore-omod.json",
+      "exists": false,
       "role": "evidence"
     },
     {
-      "path": "/Users/pmanko/code/clinical-ai-validation-harness/artifacts/code-qa/staged-answer-validation-evidence/manifest.json",
-      "exists": true,
+      "path": "artifacts/code-qa/staged-answer-validation-evidence/manifest.json",
+      "exists": false,
       "role": "evidence"
     },
     {
-      "path": "/Users/pmanko/code/clinical-ai-validation-harness/artifacts/roadmap/code-qa/evidence-bundle-artifact/manifest.json",
-      "exists": true,
+      "path": "artifacts/roadmap/code-qa/evidence-bundle-artifact/manifest.json",
+      "exists": false,
       "role": "evidence"
     },
     {

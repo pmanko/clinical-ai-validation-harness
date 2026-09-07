@@ -21,13 +21,13 @@ describe('project status browsing', () => {
     expect(new Set(linked.map(r => r.id)).size).toBe(linked.length);
     expect(effort.acceptance).toBeTruthy();
   });
-  it('uses recorded source revisions and leaves unsupported local paths as references', () => {
-    expect(sourceHref('README.md')).toContain('/blob/4053352dba3c57a10fcaa41f2f987bd9a14c6d40/README.md');
+  it('uses portable repository paths and leaves unversioned artifacts as references', () => {
+    expect(sourceHref('README.md')).toMatch(/\/blob\/(?:main|[0-9a-f]{40})\/README\.md/);
     expect(sourceHref('javascript:alert(1)')).toBeNull();
-    expect(sourceHref('/Users/pmanko/local-evidence.json')).toBeNull();
+    expect(sourceHref('artifacts/chartsearchai-local/relay-probe.json')).toBeNull();
     expect(sourceHref('../pull-requests.md')).toBe('#view=pull-requests');
     expect(sourceHref('maintenance.md')).toBe('#view=guide');
-    expect(sourceHref('/Users/pmanko/.codex/worktrees/f369/clinical-ai-validation-harness/specs/catalyst-program-roadmap.md:11')).toMatch(/catalyst-program-roadmap.md#L11$/);
+    expect(sourceHref('specs/catalyst-program-roadmap.md:11')).toMatch(/catalyst-program-roadmap.md#L11$/);
   });
   it('keeps Catalyst demo surfaces and the comparison blocker in its project view', () => {
     const surfaces = filterRows('public-surfaces', 'catalyst', '').map(r => r.id);
