@@ -44,6 +44,11 @@ def _dry_run(tmp_path: pathlib.Path) -> tuple[list[str], list[str]]:
     for rel in ("harness/pkg/data/model.py", "evals/logs/parser.py"):
         (src / rel).parent.mkdir(parents=True, exist_ok=True)
         (src / rel).write_text("code")
+    # the checkout carries tracked comparison sets, so the directory exists on both sides and only
+    # the VM-only file inside it is at stake
+    for d in (src, dst):
+        (d / "datasets" / "validation" / "comparison_sets").mkdir(parents=True, exist_ok=True)
+        (d / "datasets" / "validation" / "comparison_sets" / "tracked.json").write_text("{}")
     (dst / "stale.py").write_text("removed from the checkout, must go")
     for rel in VM_CANONICAL:
         p = dst / rel
@@ -66,6 +71,14 @@ def test_rules_are_anchored_so_code_dirs_named_data_or_logs_still_sync(tmp_path)
     _, transferred = _dry_run(tmp_path)
     assert "harness/pkg/data/model.py" in transferred, transferred
     assert "evals/logs/parser.py" in transferred, transferred
+
+
+def test_nothing_under_datasets_is_deleted_when_only_a_vm_only_set_differs(tmp_path):
+    """The directory holds tracked sets on both sides and one VM-only set; neither the file nor
+    the directory may be deleted (GNU rsync reports the directory itself as a deletion when only
+    its contents are protected)."""
+    deleted, _ = _dry_run(tmp_path)
+    assert not any(d.startswith("datasets/") for d in deleted), deleted
 
 
 def _rsync_args(root="/repo", dest="user@vm:repo/", key="/key"):

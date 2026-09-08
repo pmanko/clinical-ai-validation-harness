@@ -10,7 +10,9 @@
 - /artifacts/validate/
 - /data/
 - /logs/
-# Tracked comparison sets still sync; ones that exist only on the VM are protected from deletion.
+# Tracked comparison sets still sync; ones that exist only on the VM, and the directory holding
+# them, are protected from deletion.
+P /datasets/validation/comparison_sets/
 P /datasets/validation/comparison_sets/**
 #
 # Notes on the rules below:
