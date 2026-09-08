@@ -34,12 +34,16 @@ PROTECTED_PREFIXES = (
 )
 
 
-def _deletions(tmp_path: pathlib.Path) -> list[str]:
-    """What `rsync --delete` would remove from a VM-shaped dst when src lacks the VM-only files."""
+def _dry_run(tmp_path: pathlib.Path) -> tuple[list[str], list[str]]:
+    """(deleted, transferred) for `rsync --delete` from a checkout-shaped src into a VM-shaped dst."""
     src, dst = tmp_path / "src", tmp_path / "dst"
     for d in (src, dst):
         (d / "scripts").mkdir(parents=True)
         (d / "scripts" / "keep.sh").write_text("x")
+    # code that happens to live in a directory called data/ or logs/ is NOT VM data and must sync
+    for rel in ("harness/pkg/data/model.py", "evals/logs/parser.py"):
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / rel).write_text("code")
     (dst / "stale.py").write_text("removed from the checkout, must go")
     for rel in VM_CANONICAL:
         p = dst / rel
@@ -48,15 +52,35 @@ def _deletions(tmp_path: pathlib.Path) -> list[str]:
     out = subprocess.run(
         ["rsync", "-a", "--delete", "--dry-run", "-v", f"--filter=merge {FILTER}", f"{src}/", f"{dst}/"],
         capture_output=True, text=True, check=True,
-    ).stdout
-    return [line[len("deleting "):] for line in out.splitlines() if line.startswith("deleting ")]
+    ).stdout.splitlines()
+    deleted = [line[len("deleting "):] for line in out if line.startswith("deleting ")]
+    transferred = [line for line in out if line and not line.startswith(("deleting ", "sending ", "sent ", "total "))]
+    return deleted, transferred
 
 
-def test_filter_file_is_the_one_cloud_sync_reads():
-    assert FILTER.is_file()
-    script = (ROOT / "scripts" / "cloud-sync.sh").read_text()
-    assert "merge" in script and "cloud-sync.filter" in script, (
-        "cloud-sync.sh must read scripts/cloud-sync.filter, or this test guards a file nothing uses")
+def _deletions(tmp_path):
+    return _dry_run(tmp_path)[0]
+
+
+def test_rules_are_anchored_so_code_dirs_named_data_or_logs_still_sync(tmp_path):
+    _, transferred = _dry_run(tmp_path)
+    assert "harness/pkg/data/model.py" in transferred, transferred
+    assert "evals/logs/parser.py" in transferred, transferred
+
+
+def _rsync_args(root="/repo", dest="user@vm:repo/", key="/key"):
+    r = subprocess.run(["bash", "-c", f". '{LIB}' && cloud_sync_rsync_args '{root}' '{dest}' '{key}'"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.splitlines()
+
+
+def test_cloud_sync_rsync_argv_carries_delete_and_the_shared_filter():
+    """cloud-sync.sh builds its rsync argv from this one function, so the filter cannot fall off."""
+    args = _rsync_args()
+    assert "--delete" in args
+    assert "--filter=merge /repo/scripts/cloud-sync.filter" in args
+    assert args[-2:] == ["/repo/", "user@vm:repo/"]
 
 
 def test_delete_never_reaches_vm_canonical_paths(tmp_path):

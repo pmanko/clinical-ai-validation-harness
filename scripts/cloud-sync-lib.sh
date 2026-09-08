@@ -43,3 +43,14 @@ rsync_delete_gate() {
   fi
   return 0
 }
+
+# cloud_sync_rsync_args ROOT DEST SSH_KEY: print, one per line, the rsync arguments cloud-sync uses.
+# The script and tests/test_cloud_sync_guard.py both read this, so the shared filter file cannot
+# silently fall off the command line.
+cloud_sync_rsync_args() {
+  local root="$1" dest="$2" key="$3"
+  printf '%s\n' -avz --delete \
+    "--filter=merge ${root}/scripts/cloud-sync.filter" \
+    -e "ssh -i ${key} -o StrictHostKeyChecking=accept-new" \
+    "${root}/" "${dest}"
+}

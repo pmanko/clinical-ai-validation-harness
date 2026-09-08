@@ -30,11 +30,10 @@ echo "==> rsync to ${GCP_SSH_USER}@${IP}:${GCP_REMOTE_REPO}/"
 gcp_ssh_keygen_once
 gcp_ssh "mkdir -p ${GCP_REMOTE_REPO}"
 
-RSYNC_ARGS=(-avz --delete
-  --filter="merge ${ROOT}/scripts/cloud-sync.filter"
-  -e "ssh -i ${GCP_SSH_KEY} -o StrictHostKeyChecking=accept-new"
-  "${ROOT}/"
-  "${GCP_SSH_USER}@${IP}:${GCP_REMOTE_REPO}/")
+# One shared definition of the argv (scripts/cloud-sync-lib.sh), read here and by the tests.
+RSYNC_ARGS=()
+while IFS= read -r arg; do RSYNC_ARGS+=("${arg}"); done \
+  < <(cloud_sync_rsync_args "${ROOT}" "${GCP_SSH_USER}@${IP}:${GCP_REMOTE_REPO}/" "${GCP_SSH_KEY}")
 
 # Say what is being shipped from where: a worktree missing gitignored artifacts is the shape that
 # mirrors an empty directory onto the VM.
