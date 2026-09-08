@@ -79,3 +79,6 @@ gcp_ssh "chmod -R a+rX ${GCP_REMOTE_REPO}/artifacts/reports"
 SITE="$(awk -F= '/^CADDY_SITE_REPORTS=/{print $2}' "${ROOT}/.env.chartsearch.cloud" 2>/dev/null || true)"
 SITE="${SITE:-reports.openclinai.org}"
 echo "==> published: https://${SITE}/${SLUG}/"
+
+# The VM is a serving copy, not the archive: every publish also lands in the versioned bucket.
+"${ROOT}/scripts/reports-backup.sh"
