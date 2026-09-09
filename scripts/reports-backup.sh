@@ -30,4 +30,8 @@ fi
 
 echo "==> backing up ${SRC} -> ${BUCKET}/artifacts/reports (additive, versioned)"
 gcloud storage rsync --recursive "${SRC}" "${BUCKET}/artifacts/reports"
-echo "==> objects in ${BUCKET}/artifacts/reports: $(gcloud storage ls -r "${BUCKET}/artifacts/reports/**" | wc -l | tr -d ' ')"
+if OBJECT_COUNT="$(gcloud storage ls -r "${BUCKET}/artifacts/reports/**" | wc -l | tr -d ' ')"; then
+  echo "==> objects in ${BUCKET}/artifacts/reports: ${OBJECT_COUNT}"
+else
+  echo "warn: backup completed, but object count unavailable for ${BUCKET}/artifacts/reports." >&2
+fi
