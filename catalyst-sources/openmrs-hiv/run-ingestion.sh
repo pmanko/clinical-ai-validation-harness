@@ -14,7 +14,11 @@ set -euo pipefail
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NETWORK="${NETWORK:-catalyst-mvp-isolated-network}"
-IMAGE="${IMAGE:-catalyst/fhir-data-pipes:3ea890884d674e2f31257a2da421601f2d75b5e9}"
+# Same digest-pinned controller the MVP compose runs. It carries
+# DIGI-UW/ohs-fhir-data-pipes#9, without which HiveTableManager hardcodes `default.`
+# and this source's tables land there instead of the openmrs_hiv namespace that
+# config/thriftserver-hive-config.json asks for -- overwriting OpenELIS's views.
+IMAGE="${IMAGE:-itechuw/ohs-fhir-data-pipes-controller:sha-3d3656e@sha256:2f9caef7c3c940f8a0e1241551213954c1ea205371166eb8f1d40bd0311fda1a}"
 CONTROLLER_PORT="${CONTROLLER_PORT:-18091}"
 # The controller and the thriftserver must share one warehouse volume mounted
 # at the same path: the controller registers absolute Parquet locations into
