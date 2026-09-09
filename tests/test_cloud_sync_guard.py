@@ -34,6 +34,23 @@ PROTECTED_PREFIXES = (
 )
 
 
+@pytest.mark.parametrize("entrypoint", [
+    "scripts/cloud-sync.sh",
+    "scripts/publish-report.sh",
+])
+def test_cloud_entrypoints_are_executable_in_a_fresh_checkout(tmp_path, entrypoint):
+    """Verify executable packaging from Git's index, not a local chmod; no cloud call runs."""
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    subprocess.run(
+        ["git", "-C", str(ROOT), "checkout-index", f"--prefix={checkout}/", "--", entrypoint],
+        capture_output=True, text=True, check=True,
+    )
+    assert os.access(checkout / entrypoint, os.X_OK), (
+        f"{entrypoint} is not recorded executable in Git; stage its executable mode"
+    )
+
+
 def _dry_run(tmp_path: pathlib.Path) -> tuple[list[str], list[str]]:
     """(deleted, transferred) for `rsync --delete` from a checkout-shaped src into a VM-shaped dst."""
     src, dst = tmp_path / "src", tmp_path / "dst"
