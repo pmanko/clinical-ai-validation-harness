@@ -45,6 +45,15 @@ scripts/project-status.sh refresh
 
 `refresh` regenerates the tables, verifies they match their inputs, and runs the dashboard model test and production build. Its GitHub collection command is separate and explicit; the renderer performs no network requests, publication, Git changes, or model calls.
 
+Local Markdown links target files in the repository's committed tree. Runtime
+artifacts, uncommitted files and external machine paths remain readable references,
+even if they exist on the machine running the renderer. Use an explicit published
+HTTP(S) URL when evidence should be accessible outside the checkout. Paths are
+repository-relative except the status hub's own views and `reports/`, `reviews/`,
+`evidence/`, `exports/`, `./` and `../` references, which are relative to this
+directory. A `:123` line suffix becomes `#L123`. After committing a new local target,
+regenerate the views to make its link available.
+
 `pull-requests.json` is a dated GitHub snapshot. Refresh it from GitHub rather than manually marking a pull request merged. Preserve scope and retrieval date. Review-thread counts describe GitHub markers, not verified defects. Public-surface checks establish HTTP availability only, not functional acceptance.
 
 **Use the existing publication paths.**

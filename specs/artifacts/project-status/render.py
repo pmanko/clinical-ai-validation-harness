@@ -9,7 +9,9 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -100,34 +102,91 @@ def escape(value: Any) -> str:
     return str(value).replace("|", "\\|").replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>")
 
 
-def link(target: str, label: str = "Source") -> str:
-    """Make repository paths portable relative to the generated Markdown pages."""
+@lru_cache(maxsize=8)
+def committed_files(repository: Path) -> frozenset[str]:
+    """Cache one committed file inventory; runtime files never create links."""
+    result = subprocess.run(
+        ["git", "-C", str(repository), "ls-tree", "-r", "-z", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return frozenset(
+        name
+        for record in result.stdout.split("\0")
+        for metadata, separator, name in [record.partition("\t")]
+        if separator and metadata.startswith(("100644 blob ", "100755 blob "))
+    )
+
+
+def portable_target(target: str) -> str | None:
+    """Resolve and check the same path for string and labeled references."""
     target = target.strip()
-    if not URL.match(target) and not target.startswith("#"):
-        path, separator, fragment = target.partition("#")
-        local = Path(path)
-        if local.is_absolute():
-            try:
-                local = local.relative_to(REPOSITORY)
-            except ValueError:
-                pass
-            else:
-                path = os.path.relpath(REPOSITORY / local, DIRECTORY)
-        elif path in {f"{name}.md" for name in VIEWS} or path.startswith("exports/"):
-            pass
-        elif not path.startswith(("./", "../")):
-            path = os.path.relpath(REPOSITORY / local, DIRECTORY)
-        target = path + (separator + fragment if separator else "")
+    if re.match(r"^https?://", target, re.I) or target.startswith("#"):
+        return target
+    if URL.match(target):
+        return None
+    path, separator, fragment = target.partition("#")
+    if not separator:
+        line_reference = re.fullmatch(r"(.+):(\d+)", path)
+        if line_reference:
+            path, separator, fragment = (
+                line_reference.group(1),
+                "#",
+                f"L{line_reference.group(2)}",
+            )
+    status_relative = path.startswith(
+        ("./", "../", "exports/", "reports/", "reviews/", "evidence/")
+    ) or path in {
+        f"{name}.{extension}" for name in VIEWS for extension in ("md", "json")
+    }
+    # Normalize lexically: following a machine-local symlink would make output
+    # depend on the checkout's filesystem rather than its committed contents.
+    local = Path(os.path.abspath((DIRECTORY if status_relative else REPOSITORY) / path))
+    try:
+        relative = local.relative_to(REPOSITORY)
+    except ValueError:
+        return None
+    if relative.as_posix() not in committed_files(REPOSITORY):
+        return None
+    return os.path.relpath(local, DIRECTORY) + (
+        separator + fragment if separator else ""
+    )
+
+
+def link(target: str, label: str = "Source") -> str:
+    """Keep unavailable references readable without emitting a broken link."""
+    destination = portable_target(target)
+    if destination is None:
+        reference = f"`{escape(target)}`"
+        return (
+            reference
+            if label in ("Source", target)
+            else f"{escape(label)} ({reference})"
+        )
     # Angle-bracket destinations preserve spaces and parentheses in file names.
-    target = target.replace("|", "%7C").replace("<", "%3C").replace(">", "%3E").replace("\n", "%0A").replace("\r", "%0D")
+    target = (
+        destination.replace("|", "%7C")
+        .replace("<", "%3C")
+        .replace(">", "%3E")
+        .replace("\n", "%0A")
+        .replace("\r", "%0D")
+    )
     label = escape(label).replace("[", "\\[").replace("]", "\\]")
     return f"[{label}](<{target}>)"
 
 
 def looks_like_path(value: str) -> bool:
-    return value.startswith(("/", "./", "../")) or (
-        "/" in value and "\n" not in value and " " not in value
-    ) or bool(re.fullmatch(r"[^\s]+\.(?:md|json|jsonl|ya?ml|py|sh|toml|csv|html|sql)(?:#.*)?", value))
+    return (
+        value.startswith(("/", "./", "../"))
+        or ("/" in value and "\n" not in value and " " not in value)
+        or bool(
+            re.fullmatch(
+                r"[^\s]+\.(?:md|json|jsonl|ya?ml|py|sh|toml|csv|html|sql)(?:#.*|:\d+)?",
+                value,
+            )
+        )
+    )
 
 
 def cell(value: Any, field: str = "") -> str:
