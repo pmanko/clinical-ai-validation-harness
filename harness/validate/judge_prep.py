@@ -6,7 +6,7 @@ splits the team Answer/In-Depth sections, runs the deterministic citation resolu
 question(s) + patient demographics. Writes:
 
   <run>/judge-cells.jsonl        one cell per (scenario, backend) — the fan-out work-list
-  <run>/charts/<slug>.snapshot.txt   the chart_snapshot text each judge agent reads
+  <run>/charts/<sha256>.snapshot.txt   the chart_snapshot text each judge agent reads
 
 With --blind the same cells are also written as one bundle per scenario under
 <run>/judge-bundles/, the arms replaced by letters, with judge-blind-map.json beside them for
@@ -15,10 +15,12 @@ judge-finalize to map the letters back. judge-cells.jsonl is unchanged either wa
 
 from __future__ import annotations
 
+import hashlib
 import json
 import pathlib
 import re
 import sys
+import tempfile
 
 from .blinding import write_bundles
 from .bundle import frozen_arm_cards, review_results, run_chart
@@ -186,6 +188,23 @@ def render_blocks(blocks: list, sources_v1: dict | None = None) -> str:
     return "\n\n".join(out)
 
 
+def _store_snapshot(directory: pathlib.Path, text: str) -> pathlib.Path:
+    data = text.encode("utf-8")
+    path = directory / f"{hashlib.sha256(data).hexdigest()}.snapshot.txt"
+    if path.is_symlink() or directory.is_symlink():
+        raise SystemExit(f"Refusing symlinked snapshot path: {path}")
+    if not path.exists():
+        with tempfile.NamedTemporaryFile(dir=directory, delete=False) as pending:
+            tmp = pathlib.Path(pending.name)
+            try:
+                pending.write(data)
+                pending.flush()
+                tmp.replace(path)
+            finally:
+                tmp.unlink(missing_ok=True)
+    return path
+
+
 def main(argv: list[str] | None = None) -> None:
     raw_argv = sys.argv[1:] if argv is None else list(argv)
     args = [a for a in raw_argv if a != "--blind"]
@@ -219,9 +238,7 @@ def main(argv: list[str] | None = None) -> None:
             print(f"  WARN: no chart fixture for {scenario_id} (patient {uuid})", file=sys.stderr)
             continue
         valid = set(chart.get("valid_uuids") or [])
-        slug = pathlib.Path(str((chart.get("patient") or {}).get("slug") or scenario_id)).name
-        snapshot_path = snap_dir / f"{slug}.snapshot.txt"
-        snapshot_path.write_text(chart.get("chart_snapshot") or "", encoding="utf-8")
+        snapshot_path = _store_snapshot(snap_dir, chart.get("chart_snapshot") or "")
 
         turns = []
         for r in rows:

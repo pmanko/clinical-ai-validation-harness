@@ -100,35 +100,6 @@ def _is_within(child: Path, parent: Path) -> bool:
         return False
 
 
-def _copy_contained_dir(src_dir: Path, dst_dir: Path, root_dir: Path) -> None:
-    """Copy a directory tree into staged judge inputs, rejecting symlinks and paths outside `root_dir`."""
-    root_resolved = root_dir.resolve()
-    if src_dir.is_symlink():
-        raise SystemExit(f"Refusing symlinked directory in judge input: {src_dir}")
-    src_resolved = src_dir.resolve()
-    if not _is_within(src_resolved, root_resolved):
-        raise SystemExit(f"Refusing directory outside run_dir ({root_resolved}): {src_dir}")
-
-    dst_dir.mkdir(parents=True, exist_ok=True)
-    for dirpath, dirnames, filenames in os.walk(src_dir, followlinks=False):
-        dp = Path(dirpath)
-        if dp.is_symlink() or not _is_within(dp.resolve(), root_resolved):
-            raise SystemExit(f"Refusing symlink or escaped directory in judge input: {dp}")
-        rel_dir = dp.relative_to(src_dir)
-        target_dp = dst_dir / rel_dir
-        target_dp.mkdir(parents=True, exist_ok=True)
-        for dn in dirnames:
-            sub = dp / dn
-            if sub.is_symlink() or not _is_within(sub.resolve(), root_resolved):
-                raise SystemExit(f"Refusing symlinked subdirectory in judge input: {sub}")
-        for fn in filenames:
-            fp = dp / fn
-            if fp.is_symlink() or not _is_within(fp.resolve(), root_resolved):
-                raise SystemExit(f"Refusing symlinked file in judge input: {fp}")
-            if fp.is_file():
-                shutil.copy2(fp, target_dp / fn)
-
-
 def _chmod_tree_writable(root: Path) -> None:
     """Restore owner write permissions before cleaning up a read-only staged tree."""
     if not root.exists():
@@ -585,19 +556,12 @@ def _copy_maybe_wrapped_chart_file(src: Path, dst: Path, limit: int = 1600) -> N
     shutil.copy2(src, dst)
 
 
-def _wrap_txt_files_in_dir(root: Path, limit: int = 1600) -> None:
-    """Wrap overly long single lines in staged `.txt` chart files in place."""
-    if not root.exists():
-        return
-    for dirpath, _dirnames, filenames in os.walk(root, followlinks=False):
-        dp = Path(dirpath)
-        for fn in filenames:
-            fp = dp / fn
-            if fp.suffix.lower() != ".txt" or not fp.is_file() or fp.is_symlink():
-                continue
-            raw = fp.read_text(encoding="utf-8", errors="replace")
-            if any(len(line) > limit for line in raw.replace("\r\n", "\n").split("\n")):
-                fp.write_text(_wrap_long_lines(raw, limit=limit), encoding="utf-8")
+def _remove_session_inputs(session_dir: Path) -> None:
+    if session_dir.is_symlink():
+        raise SystemExit(f"Refusing symlinked judge session directory: {session_dir}")
+    if session_dir.exists():
+        _chmod_tree_writable(session_dir)
+        shutil.rmtree(session_dir)
 
 
 def _prepare_blind_session_dir(
@@ -617,9 +581,24 @@ def _prepare_blind_session_dir(
     ]
 
     session_dir = out_dir / f"{tag}-input-{bundle.stem}"
-    if session_dir.exists():
-        _chmod_tree_writable(session_dir)
-        shutil.rmtree(session_dir)
+    snapshots: set[Path] = set()
+    for cell in parsed_cells:
+        reference = cell.get("snapshot_file")
+        if not isinstance(reference, str) or not reference.strip():
+            raise SystemExit(f"{bundle}: missing snapshot_file for {cell.get('scenario_id')}")
+        relative = Path(reference)
+        if not relative.parts or relative.parts[0] != "charts" or ".." in relative.parts:
+            raise SystemExit(f"Refusing chart snapshot outside charts directory: {reference}")
+        path = run_dir
+        for part in relative.parts:
+            path = path / part
+            if path.is_symlink():
+                raise SystemExit(f"Refusing symlinked chart snapshot in judge input: {path}")
+        if not path.is_file():
+            raise SystemExit(f"{bundle}: missing chart snapshot: {reference}")
+        snapshots.add(relative)
+
+    _remove_session_inputs(session_dir)
     session_dir.mkdir(parents=True, exist_ok=True)
     staged_bundle = session_dir / bundle.name
     shutil.copy2(bundle, staged_bundle)
@@ -641,45 +620,8 @@ def _prepare_blind_session_dir(
         )
     (cells_dir / "INDEX.md").write_text("\n".join(index_lines).rstrip() + "\n", encoding="utf-8")
 
-    if charts_src.exists():
-        if not charts_src.is_dir():
-            raise SystemExit(f"Expected charts to be a real directory inside {run_dir}: {charts_src}")
-        targeted_sources: list[tuple[Path, Path]] = []
-        can_target = bool(parsed_cells) and all(
-            isinstance(c.get("snapshot_file"), str) and str(c.get("snapshot_file")).strip()
-            for c in parsed_cells
-        )
-        if can_target:
-            charts_resolved = charts_src.resolve()
-            rel_snapshots = list(
-                dict.fromkeys(str(c["snapshot_file"]).strip() for c in parsed_cells)
-            )
-            for rel_str in rel_snapshots:
-                rel_path = Path(rel_str)
-                if rel_path.is_absolute():
-                    raise SystemExit(f"Refusing chart snapshot outside charts directory: {rel_str}")
-                cur = run_dir
-                for part in rel_path.parts:
-                    cur = cur / part
-                    if cur.is_symlink():
-                        raise SystemExit(f"Refusing symlinked chart snapshot in judge input: {cur}")
-                cand = run_dir / rel_path
-                if not cand.exists() or not cand.is_file():
-                    can_target = False
-                    break
-                cand_resolved = cand.resolve()
-                if not _is_within(cand_resolved, charts_resolved):
-                    raise SystemExit(f"Refusing chart snapshot outside {charts_src}: {rel_str}")
-                targeted_sources.append((cand, cand_resolved.relative_to(charts_resolved)))
-
-        if can_target and targeted_sources:
-            staged_charts = session_dir / "charts"
-            staged_charts.mkdir(parents=True, exist_ok=True)
-            for src_file, rel_inside_charts in targeted_sources:
-                _copy_maybe_wrapped_chart_file(src_file, staged_charts / rel_inside_charts)
-        else:
-            _copy_contained_dir(charts_src, session_dir / "charts", run_dir)
-            _wrap_txt_files_in_dir(session_dir / "charts")
+    for relative in sorted(snapshots):
+        _copy_maybe_wrapped_chart_file(run_dir / relative, session_dir / relative)
     _chmod_tree_readonly(session_dir)
     return session_dir, staged_bundle
 
@@ -916,9 +858,10 @@ def judge_sessions(
         for b in bundles:
             if b.is_symlink() or not _is_within(b.resolve(), run_resolved):
                 raise SystemExit(f"Refusing symlinked or escaped bundle file: {b}")
-            s_dir, s_bundle = _prepare_blind_session_dir(run_dir, out_dir, tag, b)
+            s_dir = out_dir / f"{tag}-input-{b.stem}"
+            s_bundle = s_dir / b.name
             rubric_staged = s_dir / "rubric.md"
-            expected_arms = list(dict.fromkeys(bid for _, bid in _expected_session_cells(s_bundle)))
+            expected_arms = list(dict.fromkeys(bid for _, bid in _expected_session_cells(b)))
             arm_list = ", ".join(expected_arms)
             s_inputs = (
                 f"\n## Inputs\n\n- Session directory (bounded read-only input containing only this scenario's "
@@ -930,7 +873,7 @@ def judge_sessions(
                 f"- Cells bundle for this session: {s_bundle} (one scenario; its arms are lettered, so score each "
                 "answer on its own against the chart and keep the letter as backend_id)\n"
             )
-            sessions.append((out_dir / f"{tag}-{b.stem}.md", brief + s_inputs, s_dir, s_bundle))
+            sessions.append((out_dir / f"{tag}-{b.stem}.md", brief + s_inputs, s_dir, b))
     else:
         cells_src = run_dir / "judge-cells.jsonl"
         if cells_src.is_symlink() or (
@@ -939,9 +882,10 @@ def judge_sessions(
             raise SystemExit(f"Refusing symlinked or escaped judge-cells.jsonl: {cells_src}")
         if not cells_src.is_file():
             raise SystemExit(f"{run_dir}: missing judge-cells.jsonl; run judge_prep first")
-        s_dir, s_cells = _prepare_blind_session_dir(run_dir, out_dir, tag, cells_src)
+        s_dir = out_dir / f"{tag}-input-{cells_src.stem}"
+        s_cells = s_dir / cells_src.name
         rubric_staged = s_dir / "rubric.md"
-        expected_arms = list(dict.fromkeys(bid for _, bid in _expected_session_cells(s_cells)))
+        expected_arms = list(dict.fromkeys(bid for _, bid in _expected_session_cells(cells_src)))
         arm_list = ", ".join(expected_arms)
         inputs = (
             f"\n## Inputs\n\n- Session directory (bounded read-only input): {s_dir}\n"
@@ -951,7 +895,7 @@ def judge_sessions(
             f"backend_id [{arm_list}]): {s_dir / 'cells'}\n"
             f"- Cells bundle for this session: {s_cells}\n"
         )
-        sessions = [(base, brief + inputs, s_dir, s_cells)]
+        sessions = [(base, brief + inputs, s_dir, cells_src)]
 
     attempts = max(1, int(os.environ.get("JUDGE_ATTEMPTS", "4")))
     retry_delay = int(os.environ.get("JUDGE_RETRY_DELAY", "60"))
@@ -960,9 +904,11 @@ def judge_sessions(
     def one(session: tuple[Path, str, Path, Path]) -> list[dict[str, Any]]:
         out, prompt, workdir, cells_path = session
         expected = _expected_session_cells(cells_path)
+        _prepare_blind_session_dir(run_dir, out_dir, tag, cells_path)
         if can_resume_cached:
             cached = _try_reuse_session(out, expected, judge, env)
             if cached is not None:
+                _remove_session_inputs(workdir)
                 return cached
         last_error: str | None = None
         for attempt in range(1, attempts + 1):
@@ -976,7 +922,9 @@ def judge_sessions(
                 )
             try:
                 answer = run_judge_role(args, workdir, attempt_prompt, out, agent=str(judge["agent"]), env=env)
-                return _validate_session_rows(last_json(answer), expected)
+                rows = _validate_session_rows(last_json(answer), expected)
+                _remove_session_inputs(workdir)
+                return rows
             except SystemExit as e:
                 if e.code == 3 or attempt == attempts:
                     raise
