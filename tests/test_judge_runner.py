@@ -131,7 +131,7 @@ def test_prepare_blind_session_dir_stages_readonly_inputs_and_overwrites_cleanly
     (run_dir / "charts" / "patient-1.txt").write_text("Chart text", encoding="utf-8")
     (run_dir / "results.jsonl").write_text("unblinded results", encoding="utf-8")
     bundle = tmp_path / "bundle-s1.jsonl"
-    bundle.write_text(json.dumps({"scenario_id": "s1", "backend_id": "arm_a"}) + "\n", encoding="utf-8")
+    bundle.write_text(json.dumps({"scenario_id": "s1", "backend_id": "arm_a", "snapshot_file": "charts/patient-1.txt"}) + "\n", encoding="utf-8")
 
     out_dir = tmp_path / "judge_work"
     session_dir, staged_bundle = _prepare_blind_session_dir(run_dir, out_dir, "judge-p1", bundle)
@@ -448,7 +448,7 @@ def test_prepare_blind_session_dir_rejects_symlinked_charts_and_nested_symlinks(
     (secret_dir / "id_rsa").write_text("PRIVATE_KEY_MARKER", encoding="utf-8")
 
     bundle = tmp_path / "bundle.jsonl"
-    bundle.write_text(json.dumps({"scenario_id": "S1", "backend_id": "arm-a"}) + "\n", encoding="utf-8")
+    bundle.write_text(json.dumps({"scenario_id": "S1", "backend_id": "arm-a", "snapshot_file": "charts/leak.txt"}) + "\n", encoding="utf-8")
 
     # Case 1: charts directory itself is a symlink to secret_dir
     run_symlink_dir = tmp_path / "run_sym_dir"
@@ -464,7 +464,7 @@ def test_prepare_blind_session_dir_rejects_symlinked_charts_and_nested_symlinks(
     (run_nested / "charts").mkdir(parents=True)
     (run_nested / "charts" / "leak.txt").symlink_to(secret_dir / "id_rsa")
     out_dir2 = tmp_path / "out2"
-    with pytest.raises(SystemExit, match="symlinked file"):
+    with pytest.raises(SystemExit, match="symlinked chart snapshot"):
         _prepare_blind_session_dir(run_nested, out_dir2, "judge", bundle)
     assert not list(out_dir2.rglob("leak.txt"))
 
@@ -472,7 +472,8 @@ def test_prepare_blind_session_dir_rejects_symlinked_charts_and_nested_symlinks(
     run_subdir_sym = tmp_path / "run_subdir_sym"
     (run_subdir_sym / "charts").mkdir(parents=True)
     (run_subdir_sym / "charts" / "sub").symlink_to(secret_dir, target_is_directory=True)
-    with pytest.raises(SystemExit, match="symlinked subdirectory"):
+    bundle.write_text(json.dumps({"snapshot_file": "charts/sub/id_rsa"}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="symlinked chart snapshot"):
         _prepare_blind_session_dir(run_subdir_sym, tmp_path / "out_sub", "judge", bundle)
 
     # Case 4: bundle itself is a symlink
@@ -513,6 +514,7 @@ def test_human_judge_workflow_persists_and_resumes_pending_pass(
     assert pending_file.is_file()
     pending_data = json.loads(pending_file.read_text(encoding="utf-8"))
     saved_out_dir = Path(pending_data["out_dir"])
+    assert list(saved_out_dir.glob("*-input-*/charts/*.snapshot.txt"))
     answer_path = saved_out_dir / "judge.md"
     assert (saved_out_dir / "judge.prompt.md").is_file()
 
@@ -541,6 +543,7 @@ def test_human_judge_workflow_persists_and_resumes_pending_pass(
     answer_path.write_text("Manual review complete.\n```json\n" + json.dumps(verdict, indent=2) + "\n```\n", encoding="utf-8")
     assert run_judge_command(make_args()) == 0
     assert not pending_file.exists()
+    assert not list(saved_out_dir.glob("*-input-*"))
     assert (run_dir / "judge.jsonl").is_file()
     assert (run_dir / "report-data.json").is_file()
     manifests = list((run_dir / "judges").glob("*/manifest.json"))
@@ -826,6 +829,7 @@ def test_judge_sessions_resumes_valid_work_dir_outputs_and_injects_retry_feedbac
         tag="judge",
     )
     assert len(calls) == 2
+    assert not list(work_dir.glob("*-input-*"))
     rows = json.loads(rows_path.read_text(encoding="utf-8"))
     assert {(r["scenario_id"], r["backend_id"]) for r in rows} == {
         ("s1", "A"),
@@ -926,3 +930,15 @@ def test_judge_passes_rolls_back_reservation_on_aborted_pass(
 
 
 
+
+@pytest.mark.parametrize("reference", [None, "charts/missing.snapshot.txt", "../charts/other"])
+def test_missing_or_invalid_chart_never_stages_other_charts(tmp_path: Path, reference: str | None) -> None:
+    run = tmp_path / "run"
+    (run / "charts").mkdir(parents=True)
+    (run / "charts" / "unrelated.snapshot.txt").write_text("other chart")
+    bundle = run / "case.jsonl"
+    bundle.write_text(json.dumps({"scenario_id": "case", "snapshot_file": reference}))
+    out = tmp_path / "work"
+    with pytest.raises(SystemExit, match="missing|outside charts"):
+        _prepare_blind_session_dir(run, out, "judge", bundle)
+    assert not out.exists()

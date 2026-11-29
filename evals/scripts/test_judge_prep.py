@@ -11,6 +11,7 @@ fixture run's inputs/ directory so review needs no authored dataset location.
 from __future__ import annotations
 
 import importlib.util
+import re
 import json
 from pathlib import Path
 
@@ -135,7 +136,7 @@ def test_main_promotes_nested_indepth_into_in_depth_section(tmp_path, monkeypatc
     # expectations.should_abstain is read from the nested expectations block
     assert cell["should_abstain"] is True
     # The portable reference points to the snapshot dumped under <run>/charts/.
-    assert cell["snapshot_file"] == "charts/p.snapshot.txt"
+    assert re.fullmatch(r"charts/[0-9a-f]{64}\.snapshot\.txt", cell["snapshot_file"])
     assert (run_dir / cell["snapshot_file"]).read_text(encoding="utf-8").startswith("Patient: 40F")
 
 

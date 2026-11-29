@@ -143,3 +143,30 @@ def test_reference_date_comes_from_the_run_meta_then_the_run_event_never_a_guess
     bundle_present = json.loads((run / "judge-bundles" / "s1.jsonl").read_text())
     assert cell_present["reference_date"] == "2026-07-01"
     assert bundle_present["reference_date"] == "2026-07-01"
+
+
+def test_different_cases_share_one_chart_and_runs_remain_portable(tmp_path):
+    import json
+    import shutil
+
+    run = tmp_path / "packet"
+    cases = run / "inputs" / "scenarios"
+    charts = run / "inputs" / "charts"
+    cases.mkdir(parents=True)
+    charts.mkdir()
+    rows = []
+    for idx, text in enumerate(("same captured text", "same captured text", "different text")):
+        key = f"case-{idx}"
+        (cases / f"{key}.json").write_text(json.dumps({"id": key, "patient_ref": key}))
+        (charts / f"{key}.json").write_text(json.dumps({
+            "patient": {"uuid": key, "slug": key}, "chart_snapshot": text,
+        }))
+        rows.append({"scenario_id": key, "backend_id": "arm", "turn": 1, "response": {"answer": "answer"}})
+    (run / "results.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+    judge_prep.main([str(run), "--blind"])
+    moved = tmp_path / "relocated"
+    shutil.move(run, moved)
+    refs = [json.loads(line)["snapshot_file"] for line in (moved / "judge-cells.jsonl").read_text().splitlines()]
+    assert len(list((moved / "charts").iterdir())) == 2
+    assert refs[0] == refs[1] != refs[2]
+    assert [(moved / ref).read_text() for ref in refs] == ["same captured text", "same captured text", "different text"]
