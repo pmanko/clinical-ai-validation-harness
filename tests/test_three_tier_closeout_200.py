@@ -10,10 +10,11 @@ from typing import Any
 import pytest
 
 from harness import cli
+from harness.validate import judge_prep
+from harness.validate.blinding import load_map
 from harness.validate.client import ChatResult
 from harness.validate.dataset_provenance import build_dataset_provenance
 from harness.validate.execution import validate_execution_contract
-from harness.validate.judge_prep import prepare_judge_cells
 from harness.validate.models import load_comparison_set, load_scenario
 from harness.validate.resolver import resolve_backends
 from harness.validate.runner import run_comparison
@@ -36,9 +37,16 @@ def _load_seed_script():
 class _FakeTierClient:
     """Fake ChartSearchAI client recording every call made during a tier pass."""
 
-    def __init__(self, tier_tag: str, *, fail_scenario: str | None = None) -> None:
+    def __init__(
+        self,
+        tier_tag: str,
+        *,
+        fail_scenario: str | None = None,
+        fail_provider: str | None = None,
+    ) -> None:
         self.tier_tag = tier_tag
         self.fail_scenario = fail_scenario
+        self.fail_provider = fail_provider
         self.calls: list[tuple[str, str | None, str | None, str]] = []
         self._seq = 0
 
@@ -57,7 +65,11 @@ class _FakeTierClient:
         request_id: str | None = None,
     ) -> ChatResult:
         self.calls.append((patient, provider, profile, question))
-        if self.fail_scenario and self.fail_scenario in question:
+        if (
+            self.fail_scenario
+            and self.fail_scenario in question
+            and (self.fail_provider is None or provider == self.fail_provider)
+        ):
             return ChatResult(status=502, envelope=None, latency_ms=15, raw_text="upstream blip")
         return ChatResult(
             status=200,
@@ -167,7 +179,7 @@ def test_multi_tier_sequential_resume_unifies_three_tiers_into_single_run_dir(
 
     # Tier 1: UW CIRG GPU (simulate one transient error on d631-tb-hiv-ddi-dtg for bundled
     # to prove Tier 2 & Tier 3 passes NEVER invoke their local client on unselected Tier 1 arms!)
-    tier1_client = _FakeTierClient("gpu", fail_scenario="rifampicin-based")
+    tier1_client = _FakeTierClient("gpu", fail_scenario="rifampicin-based", fail_provider="bundled")
     res1 = run_comparison(
         comparison_set_id="three-tier-closeout-200",
         client=tier1_client,
@@ -179,7 +191,13 @@ def test_multi_tier_sequential_resume_unifies_three_tiers_into_single_run_dir(
         reference_date="2026-11-26",
         arm_metadata=arm_meta,
         hardware_metadata={"tier": "cirg-gpu", "gpu": "RTX A6000", "vram_gb": 48},
-        target_provenance=[{"service": "gpu-ollama", "revision": "sha-gpu"}],
+        target_provenance=[
+            {
+                "target_id": "gpu-ollama",
+                "target_source": "supplied",
+                "target_actual_sha": "sha-gpu",
+            }
+        ],
     )
     assert res1.run_dir == unified_dir
     assert len(tier1_client.calls) == 6  # 3 GPU arms × 2 scenarios
@@ -198,7 +216,13 @@ def test_multi_tier_sequential_resume_unifies_three_tiers_into_single_run_dir(
         reference_date="2026-11-26",
         arm_metadata=arm_meta,
         hardware_metadata={"tier": "local-mac", "gpu": "Apple M-series 64GB", "vram_gb": 64},
-        target_provenance=[{"service": "mac-llama-router", "revision": "sha-mac"}],
+        target_provenance=[
+            {
+                "target_id": "mac-llama-router",
+                "target_source": "supplied",
+                "target_actual_sha": "sha-mac",
+            }
+        ],
     )
     assert res2.run_dir == unified_dir
     assert res2.run_id == res1.run_id
@@ -219,7 +243,13 @@ def test_multi_tier_sequential_resume_unifies_three_tiers_into_single_run_dir(
         reference_date="2026-11-26",
         arm_metadata=arm_meta,
         hardware_metadata={"tier": "cloud-api", "serving_engine": "openrouter"},
-        target_provenance=[{"service": "openrouter", "model": "google/gemma-4-26b-a4b-it"}],
+        target_provenance=[
+            {
+                "target_id": "openrouter",
+                "target_source": "supplied",
+                "target_actual_sha": "google/gemma-4-26b-a4b-it",
+            }
+        ],
     )
     assert res3.run_dir == unified_dir
     assert len(tier3_client.calls) == 2
@@ -255,7 +285,7 @@ def test_multi_tier_sequential_resume_unifies_three_tiers_into_single_run_dir(
     assert meta["hardware_by_arm"]["api-hub-gemma4-26b"]["tier"] == "cloud-api"
 
     manifest = json.loads((unified_dir / "run_manifest.json").read_text(encoding="utf-8"))
-    services = {tp.get("service") for tp in manifest["target_provenance"]}
+    services = {tp.get("target_id") for tp in manifest["target_provenance"]}
     assert services == {"gpu-ollama", "mac-llama-router", "openrouter"}
 
     report_data = json.loads((unified_dir / "report-data.json").read_text(encoding="utf-8"))
@@ -268,13 +298,19 @@ def test_multi_tier_sequential_resume_unifies_three_tiers_into_single_run_dir(
         "api-hub-gemma4-26b",
     ]
 
-    # Blind judge preparation letters all 6 arms (A..F) per scenario in one unified session set!
-    prep = prepare_judge_cells(unified_dir, blind=True)
-    assert prep["n_cells"] == 12
-    assert len(prep["bundle_paths"]) == 2
-    blind_map = json.loads((unified_dir / "blind-map.json").read_text(encoding="utf-8"))
-    for sid in subset_scenarios:
-        assert sorted(blind_map["scenarios"][sid].keys()) == ["A", "B", "C", "D", "E", "F"]
+    # Blind judge preparation letters all 6 non-errored arms (A..F) on date-aloice-last-visit-exact
+    # and all 5 non-errored arms (A..E) on d631-tb-hiv-ddi-dtg into unified scenario bundles!
+    judge_prep.main([str(unified_dir), "--blind"])
+    judge_cells = [
+        json.loads(line)
+        for line in (unified_dir / "judge-cells.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert len(judge_cells) == 11
+    assert all(c["reference_date"] == "2026-11-26" for c in judge_cells)
+    blind_map = load_map(unified_dir)
+    assert sorted(blind_map["date-aloice-last-visit-exact"].keys()) == ["A", "B", "C", "D", "E", "F"]
+    assert sorted(blind_map["d631-tb-hiv-ddi-dtg"].keys()) == ["A", "B", "C", "D", "E"]
 
 
 def test_per_scenario_reference_date_overrides_unset_run_reference_date(
