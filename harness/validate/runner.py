@@ -27,14 +27,14 @@ from uuid import uuid4
 from harness.common.jsonl import read_jsonl
 
 from ..metadata import RunManifest, append_event, copy_target_provenance, utc_now_iso, write_manifest
-from .bundle import capture_traces, freeze_inputs
+from .bundle import capture_traces, freeze_inputs, load_run_meta
 from .context_store import rehydrate_response_envelope
 from .hub_trace import load_traces
 from .client import ChatResult
 from .dataset_provenance import build_dataset_provenance
 from .metrics import compute_metrics
 from .model_registry import arm_card
-from .models import load_comparison_set, load_scenario
+from .models import Backend, load_backends, load_comparison_set, load_scenario
 from .report import build_report
 from .repository import JsonlRepository
 from .resolver import resolve_backends
@@ -78,38 +78,79 @@ def write_run_meta(
     backends: list[Any] | None = None,
     arm_metadata: dict[str, dict[str, Any]] | None = None,
     hardware_metadata: dict[str, Any] | None = None,
+    prior_meta: dict[str, Any] | None = None,
+    active_backend_ids: set[str] | None = None,
 ) -> Path:
     """Freeze configured labels/models and optional supplied arm metadata for reports.
 
     Model internals, prompts and retrieval settings stay unknown unless supplied.
     Resolved connection settings are captured separately under ``backends``.
+    When resuming a multi-tier run with ``prior_meta``, frozen cards, backend
+    entries, and per-arm hardware metadata for previously completed arms are
+    preserved alongside newly executed arms.
     """
     resolved = {backend.id: backend for backend in backends or []}
-    cards = {
-        bid: arm_card(bid, backend=resolved.get(bid), metadata=(arm_metadata or {}).get(bid))
-        for bid in backend_ids
-    }
+    prior_cards = (prior_meta or {}).get("arm_cards") or {}
+    prior_backends = (prior_meta or {}).get("backends") or {}
+    supplied = arm_metadata or {}
+    cards: dict[str, Any] = {}
+    for bid in backend_ids:
+        if (
+            active_backend_ids is not None
+            and bid not in active_backend_ids
+            and bid not in supplied
+            and isinstance(prior_cards.get(bid), dict)
+        ):
+            cards[bid] = dict(prior_cards[bid])
+        else:
+            cards[bid] = arm_card(
+                bid, backend=resolved.get(bid), metadata=supplied.get(bid)
+            )
     frozen_backends: dict[str, Any] = {}
-    for backend in backends or []:
-        entry: dict[str, Any] = {
-            "endpointUrl": backend.endpoint_url,
-            "modelName": backend.model_name,
-            "provider": backend.provider,
-            "kind": backend.kind,
-        }
-        if backend.execution is not None:
-            entry["execution"] = dict(backend.execution)
-        frozen_backends[backend.id] = entry
+    for bid in backend_ids:
+        if (
+            active_backend_ids is not None
+            and bid not in active_backend_ids
+            and isinstance(prior_backends.get(bid), dict)
+        ):
+            frozen_backends[bid] = dict(prior_backends[bid])
+            continue
+        backend = resolved.get(bid)
+        if backend is not None:
+            entry: dict[str, Any] = {
+                "endpointUrl": backend.endpoint_url,
+                "modelName": backend.model_name,
+                "provider": backend.provider,
+                "kind": backend.kind,
+            }
+            if backend.execution is not None:
+                entry["execution"] = dict(backend.execution)
+            frozen_backends[bid] = entry
+        elif isinstance(prior_backends.get(bid), dict):
+            frozen_backends[bid] = dict(prior_backends[bid])
     meta: dict[str, Any] = {
         "run_id": run_id,
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "reference_date": reference_date,
+        "reference_date": (
+            reference_date
+            if reference_date is not None
+            else (prior_meta or {}).get("reference_date")
+        ),
         "backends": frozen_backends,
         "arm_cards": cards,
     }
     hw = resolve_hardware_metadata(hardware_metadata)
+    prior_hw_by_arm = dict((prior_meta or {}).get("hardware_by_arm") or {})
     if hw:
         meta["hardware"] = hw
+        target_arms = active_backend_ids if active_backend_ids is not None else set(backend_ids)
+        for bid in backend_ids:
+            if bid in target_arms:
+                prior_hw_by_arm[bid] = dict(hw)
+    elif isinstance((prior_meta or {}).get("hardware"), dict):
+        meta["hardware"] = dict(prior_meta["hardware"])
+    if prior_hw_by_arm:
+        meta["hardware_by_arm"] = prior_hw_by_arm
     path = Path(run_dir) / "run_meta.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -131,12 +172,10 @@ def _row_is_good(row: dict[str, Any]) -> bool:
     return "could not produce a complete answer" not in ans
 
 
-def _load_completed(
-    resume_from: Path | str, expected_turns: dict[str, set[int]]
+def _load_prior_by_pair(
+    resume_from: Path | str,
 ) -> dict[tuple[str, str], list[dict[str, Any]]]:
-    """Read a prior run dir and return {(backend_id, scenario_id): good_rows} for every
-    scenario×backend whose *every* expected turn has a good row — those are carried over
-    on resume. Anything partial/empty/missing is left out, so it gets re-run."""
+    """Load and rehydrate all prior rows grouped by ``(backend_id, scenario_id)``."""
     resume_dir = Path(resume_from)
     path = resume_dir / "results.jsonl"
     if not path.exists():
@@ -145,11 +184,24 @@ def _load_completed(
     ctx_cache: dict[str, dict[str, Any]] = {}
     by_pair: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for r in rows:
-        if isinstance(r.get("response"), dict) and "context_ref" in r["response"]:
-            r["response"] = rehydrate_response_envelope(
-                resume_dir, r["response"], cache=ctx_cache
+        if not isinstance(r, dict):
+            continue
+        row = dict(r)
+        if isinstance(row.get("response"), dict) and "context_ref" in row["response"]:
+            row["response"] = rehydrate_response_envelope(
+                resume_dir, row["response"], cache=ctx_cache
             )
-        by_pair.setdefault((r.get("backend_id"), r.get("scenario_id")), []).append(r)
+        by_pair.setdefault((str(row.get("backend_id")), str(row.get("scenario_id"))), []).append(row)
+    return by_pair
+
+
+def _load_completed(
+    resume_from: Path | str, expected_turns: dict[str, set[int]]
+) -> dict[tuple[str, str], list[dict[str, Any]]]:
+    """Read a prior run dir and return {(backend_id, scenario_id): good_rows} for every
+    scenario×backend whose *every* expected turn has a good row — those are carried over
+    on resume. Anything partial/empty/missing is left out, so it gets re-run."""
+    by_pair = _load_prior_by_pair(resume_from)
     completed: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for (bid, sid), rs in by_pair.items():
         want = expected_turns.get(sid)
@@ -311,6 +363,25 @@ def _provider_name(backends: list[Any]) -> str:
     return "mixed" if providers else "unknown"
 
 
+def _ordered_unique_strs(items: list[str]) -> list[str]:
+    return list(dict.fromkeys(s for s in items if s))
+
+
+def _merge_target_provenance(
+    prior: list[dict[str, Any]] | None, current: list[dict[str, Any]] | None
+) -> list[dict[str, Any]]:
+    merged: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in [*(prior or []), *(current or [])]:
+        if not isinstance(item, dict):
+            continue
+        key = json.dumps(item, sort_keys=True)
+        if key not in seen:
+            seen.add(key)
+            merged.append(dict(item))
+    return copy_target_provenance(merged)
+
+
 def run_comparison(
     *,
     comparison_set_id: str,
@@ -328,12 +399,18 @@ def run_comparison(
     gen_ai_provider_name: str | None = None,
     resume_from: Path | str | None = None,
     reference_date: str | None = None,
+    backend_ids: list[str] | None = None,
+    scenario_ids: list[str] | None = None,
+    in_place: bool = False,
+    run_dir: Path | str | None = None,
+    hardware_metadata: dict[str, Any] | None = None,
 ) -> RunResult:
     # An explicit "now" for temporal scoring. Unset -> None, so every recorded row's
     # reference_date is absent and downstream falls back to the data era (today's
-    # behavior). When set it is recorded on every result row, and passed to the
-    # client's chat() ONLY if that client accepts a reference_date kwarg — the stock
-    # ChartSearchAiClient does not, so plumbing degrades gracefully to record-only.
+    # behavior). When set (either per-scenario or run-wide) it is recorded on every
+    # result row, and passed to the client's chat() ONLY if that client accepts a
+    # reference_date kwarg — the stock ChartSearchAiClient does not, so plumbing
+    # degrades gracefully to record-only.
     data_root = Path(data_root)
     try:
         client_chat_parameters = inspect.signature(client.chat).parameters
@@ -355,17 +432,111 @@ def run_comparison(
     except (ValueError, TypeError):
         session_takes_provider = False
     cset = load_comparison_set(data_root / "comparison_sets" / f"{comparison_set_id}.json")
-    scenarios = [load_scenario(data_root / "scenarios" / f"{sid}.json") for sid in cset.scenario_ids]
-    backends = resolve_backends(cset.backend_ids, data_root / "backends.json")
+    active_scenario_ids = (
+        _ordered_unique_strs(list(scenario_ids))
+        if scenario_ids is not None
+        else list(cset.scenario_ids)
+    )
+    active_scenario_set = set(active_scenario_ids)
+    all_scenario_ids = _ordered_unique_strs([*cset.scenario_ids, *active_scenario_ids])
+    scenarios_by_id = {
+        sid: load_scenario(data_root / "scenarios" / f"{sid}.json")
+        for sid in all_scenario_ids
+    }
+
+    active_backend_ids = (
+        _ordered_unique_strs(list(backend_ids))
+        if backend_ids is not None
+        else list(cset.backend_ids)
+    )
+    active_backend_set = set(active_backend_ids)
+    active_backends = resolve_backends(active_backend_ids, data_root / "backends.json")
+
     # Provider arms are routing REQUIREMENTS, not preferences: a client that cannot
     # pin the provider would silently run every arm on the server default — refuse
     # before any artifact is created (no silent fallback).
-    provider_arms = [b.id for b in backends if b.provider]
+    provider_arms = [b.id for b in active_backends if b.provider]
     if provider_arms and not (client_takes_provider and session_takes_provider):
         raise ValueError(
             f"backend(s) {', '.join(provider_arms)} pin a provider but the client "
             "cannot route providers (chat/new_session lack a provider kwarg)"
         )
+
+    # Read all prior state BEFORE creating/mutating the target run directory so
+    # `--resume <dir> --in-place` (or `--run-dir <dir>`) safely reads before writing.
+    effective_resume: Path | None = Path(resume_from) if resume_from else None
+    if effective_resume is None and run_dir is not None and (Path(run_dir) / "results.jsonl").is_file():
+        effective_resume = Path(run_dir)
+
+    expected_turns_all = {
+        sid: {t.n for t in sc.turns} for sid, sc in scenarios_by_id.items()
+    }
+    prior_manifest: dict[str, Any] = {}
+    prior_meta: dict[str, Any] = {}
+    prior_traces: list[dict[str, Any]] = []
+    prior_by_pair: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    completed: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    if effective_resume is not None:
+        if (effective_resume / "run_manifest.json").is_file():
+            try:
+                prior_manifest = json.loads(
+                    (effective_resume / "run_manifest.json").read_text(encoding="utf-8")
+                )
+            except (OSError, json.JSONDecodeError):
+                prior_manifest = {}
+        prior_meta = load_run_meta(effective_resume)
+        prior_traces = load_traces(effective_resume / "trace.jsonl")
+        prior_by_pair = _load_prior_by_pair(effective_resume)
+        completed = _load_completed(effective_resume, expected_turns_all)
+
+    prior_backend_ids = _ordered_unique_strs(
+        [
+            *[bid for (bid, _sid) in prior_by_pair.keys()],
+            *list((prior_meta.get("backends") or {}).keys()),
+        ]
+    )
+    prior_scenario_ids = _ordered_unique_strs(
+        [sid for (_bid, sid) in prior_by_pair.keys() if sid in scenarios_by_id]
+    )
+    included_scenario_ids = (
+        [sid for sid in all_scenario_ids if sid in active_scenario_set or sid in set(prior_scenario_ids)]
+        if scenario_ids is not None
+        else list(cset.scenario_ids)
+    )
+    scenarios = [scenarios_by_id[sid] for sid in included_scenario_ids]
+
+    prior_backend_set = set(prior_backend_ids)
+    included_backend_ids = _ordered_unique_strs(
+        [
+            *[b for b in cset.backend_ids if b in active_backend_set or b in prior_backend_set],
+            *[b for b in prior_backend_ids if b not in cset.backend_ids],
+            *[b for b in active_backend_ids if b not in cset.backend_ids],
+        ]
+    )
+    registry = load_backends(data_root / "backends.json")
+    prior_backends_meta = prior_meta.get("backends") or {}
+    prior_cards_meta = prior_meta.get("arm_cards") or {}
+    backends: list[Backend] = []
+    for bid in included_backend_ids:
+        if bid in registry:
+            backends.append(registry[bid])
+        elif isinstance(prior_backends_meta.get(bid), dict):
+            pb = prior_backends_meta[bid]
+            pc = prior_cards_meta.get(bid) or {}
+            backends.append(
+                Backend(
+                    id=bid,
+                    label=str(pc.get("label") or pc.get("title") or bid),
+                    endpoint_url=str(pb.get("endpointUrl") or ""),
+                    model_name=str(pb.get("modelName") or ""),
+                    kind=str(pb.get("kind") or ""),
+                    provider=str(pb.get("provider") or ""),
+                    execution=dict(pb["execution"]) if isinstance(pb.get("execution"), dict) else None,
+                )
+            )
+        else:
+            raise ValueError(f"backend id {bid!r} not found in {data_root / 'backends.json'}")
+
     dataset_provenance = build_dataset_provenance(
         data_root, comparison_set_id, corpus_provenance=corpus_provenance
     )
@@ -373,10 +544,12 @@ def run_comparison(
     # Capture a rich patient profile (demographics + clinical snapshot) for each unique
     # patient the run touches, so the report grounds the comparison in the real chart.
     # Best-effort + optional: only if the client exposes get_patient_profile; never fatal.
-    patients: dict[str, Any] = {}
+    patients: dict[str, Any] = dict(prior_manifest.get("patients") or {})
     get_profile = getattr(client, "get_patient_profile", None)
     if get_profile is not None:
         for patient_uuid in dict.fromkeys(s.patient_ref for s in scenarios):
+            if patient_uuid in patients and patients[patient_uuid]:
+                continue
             try:
                 profile = get_profile(patient_uuid)
                 if profile:
@@ -384,14 +557,25 @@ def run_comparison(
             except Exception:
                 pass
 
-    run_id = str(uuid4())
-    run_dir = Path(output_dir) / run_id
+    if run_dir is not None:
+        target_run_dir = Path(run_dir)
+        run_id = str(prior_manifest.get("run_id") or target_run_dir.name)
+    elif in_place and effective_resume is not None:
+        target_run_dir = effective_resume
+        run_id = str(prior_manifest.get("run_id") or target_run_dir.name)
+    else:
+        run_id = str(uuid4())
+        target_run_dir = Path(output_dir) / run_id
+
+    merged_provenance = _merge_target_provenance(
+        prior_manifest.get("target_provenance"), target_provenance
+    )
     manifest = RunManifest(
         run_id=run_id,
         project="clinical-ai-validation-harness",
         component="validate",
-        git_sha=git_sha,
-        target_provenance=copy_target_provenance(target_provenance),
+        git_sha=git_sha or prior_manifest.get("git_sha"),
+        target_provenance=merged_provenance,
         dataset_id=dataset_id,
         dataset_version=dataset_version,
         schema_mapping_version=schema_mapping_version,
@@ -399,17 +583,33 @@ def run_comparison(
         patients=patients,
         dataset_provenance=dataset_provenance,
     )
-    manifest_path = run_dir / "run_manifest.json"
-    events_path = run_dir / "events.jsonl"
+    manifest_path = target_run_dir / "run_manifest.json"
+    events_path = target_run_dir / "events.jsonl"
+    results_path = target_run_dir / "results.jsonl"
+    target_run_dir.mkdir(parents=True, exist_ok=True)
+    # When updating an existing run_dir in place, reset events.jsonl and results.jsonl
+    # after loading prior rows into memory so unified rows are written cleanly once.
+    if effective_resume is not None and target_run_dir.resolve() == effective_resume.resolve():
+        events_path.unlink(missing_ok=True)
+        results_path.unlink(missing_ok=True)
+
     write_manifest(manifest_path, manifest)
-    freeze_inputs(data_root, run_dir, comparison_set_id)
+    freeze_inputs(
+        data_root,
+        target_run_dir,
+        comparison_set_id,
+        scenario_ids=[s.id for s in scenarios],
+    )
     write_run_meta(
-        run_dir,
+        target_run_dir,
         run_id=run_id,
         backend_ids=[b.id for b in backends],
         reference_date=reference_date,
         backends=backends,
         arm_metadata=arm_metadata,
+        hardware_metadata=hardware_metadata,
+        prior_meta=prior_meta if effective_resume is not None else None,
+        active_backend_ids=active_backend_set if effective_resume is not None else None,
     )
     append_event(
         events_path,
@@ -419,29 +619,26 @@ def run_comparison(
             "component": "validate",
             "comparison_set": comparison_set_id,
             "transport": cset.transport,
-            "scenario_ids": cset.scenario_ids,
-            "backend_ids": cset.backend_ids,
+            "scenario_ids": [s.id for s in scenarios],
+            "backend_ids": [b.id for b in backends],
+            "active_backend_ids": active_backend_ids,
             "reference_date": reference_date,
         },
     )
 
     from .live_dashboard import ensure_live_dashboard
 
-    ensure_live_dashboard(run_dir=run_dir, output_dir=Path(output_dir))
+    ensure_live_dashboard(run_dir=target_run_dir, output_dir=Path(output_dir))
 
-    repo = JsonlRepository(authored_root=data_root, run_dir=run_dir)
+    repo = JsonlRepository(authored_root=data_root, run_dir=target_run_dir)
     result_count = 0
-
-    # On resume, carry over every scenario×backend that already completed cleanly in a
-    # prior run dir; only the missing/partial cells are re-run below.
-    expected_turns = {s.id: {t.n for t in s.turns} for s in scenarios}
-    completed = _load_completed(resume_from, expected_turns) if resume_from else {}
 
     # Backends run sequentially because a chat session is per (patient, user) and
     # opening a new one closes the prior — NOT because of any global backend state.
     # The backend is selected per /chat request (a per-request override), so a run
     # never mutates chartsearchai's config-controlled global default.
     for backend in backends:
+        backend_is_active = backend.id in active_backend_set
         append_event(
             events_path,
             {
@@ -457,11 +654,50 @@ def run_comparison(
         )
         for scenario in scenarios:
             pair = (backend.id, scenario.id)
+            effective_ref_date = scenario.reference_date if scenario.reference_date is not None else reference_date
+            scenario_is_active = scenario.id in active_scenario_set
+
+            # Unselected arms/scenarios in a multi-tier `--backends` / `--scenarios` pass
+            # NEVER invoke the live client (which points at a different tier's hardware);
+            # carry over their prior recorded rows verbatim if present.
+            if not backend_is_active or not scenario_is_active:
+                carried_rows = completed.get(pair) or prior_by_pair.get(pair) or []
+                for prior in carried_rows:
+                    preserved_ref = prior.get("reference_date")
+                    row = {
+                        **prior,
+                        "run_id": run_id,
+                        "reference_date": (
+                            preserved_ref if preserved_ref is not None else effective_ref_date
+                        ),
+                    }
+                    repo.save("results", row)
+                    m = row.get("metrics") or {}
+                    append_event(events_path, {
+                        "event_type": "evaluation", "check": "chat_turn", "run_id": run_id,
+                        "scenario_id": scenario.id, "backend_id": backend.id,
+                        "turn": row.get("turn"), "http_status": m.get("http_status"),
+                        "latency_ms": m.get("latency_ms"),
+                        "citation_count": m.get("citation_count", 0), "resumed": True,
+                    })
+                    result_count += 1
+                continue
+
             if pair in completed:
-                # Carry over the prior good rows, re-stamped with this run_id (and this
-                # run's reference_date, since temporal scoring is a property of THIS run).
+                # Carry over the prior good rows, re-stamped with this run_id. Preserve an
+                # existing row-level reference_date when resuming across cohorts unless an
+                # explicit override was passed without a prior date.
                 for prior in completed[pair]:
-                    row = {**prior, "run_id": run_id, "reference_date": reference_date}
+                    preserved_ref = prior.get("reference_date")
+                    row = {
+                        **prior,
+                        "run_id": run_id,
+                        "reference_date": (
+                            effective_ref_date
+                            if effective_ref_date is not None
+                            else preserved_ref
+                        ),
+                    }
                     repo.save("results", row)
                     m = row.get("metrics") or {}
                     append_event(events_path, {
@@ -496,7 +732,7 @@ def run_comparison(
                         "response": None, "metrics": metrics,
                         "error": f"new_session failed: {type(exc).__name__}: {exc}"[:500],
                         "started_at": now, "ended_at": now,
-                        "reference_date": reference_date,
+                        "reference_date": effective_ref_date,
                     })
                     result_count += 1
                 continue
@@ -513,7 +749,7 @@ def run_comparison(
                 if backend.provider:
                     chat_kwargs["provider"] = backend.provider
                 if client_takes_ref_date:
-                    chat_kwargs["reference_date"] = reference_date
+                    chat_kwargs["reference_date"] = effective_ref_date
                 if client_takes_request_id:
                     chat_kwargs["request_id"] = request_id
                 if client_takes_endpoint_url and backend.endpoint_url:
@@ -604,7 +840,7 @@ def run_comparison(
                     "error": None if res.status == 200 else (res.raw_text or "")[:500],
                     "started_at": started,
                     "ended_at": ended,
-                    "reference_date": reference_date,
+                    "reference_date": effective_ref_date,
                 }
                 if indepth_artifact is not None:
                     row["indepth"] = indepth_artifact
@@ -626,17 +862,17 @@ def run_comparison(
                 result_count += 1
                 first_turn = False
 
-    candidates = load_traces(Path(resume_from) / "trace.jsonl") if resume_from else []
+    candidates = list(prior_traces)
     if trace_file is not None:
         candidates.extend(load_traces(Path(trace_file)))
-    capture_traces(run_dir, candidates)
-    report_path = build_report(run_dir)
+    capture_traces(target_run_dir, candidates)
+    report_path = build_report(target_run_dir)
 
     return RunResult(
         run_id=run_id,
-        run_dir=run_dir,
+        run_dir=target_run_dir,
         manifest_path=manifest_path,
-        results_path=run_dir / "results.jsonl",
+        results_path=results_path,
         report_path=report_path,
         result_count=result_count,
     )

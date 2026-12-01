@@ -1,0 +1,39 @@
+{
+  "id": "d631-ckd-art-switch",
+  "patient_ref": "dd8c2a6e-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "Why was this patient's antiretroviral regimen changed in January 2025, which regimen ended, and which antiretroviral regimen is she currently taking?",
+      "checks": {
+        "cite_types": [
+          "obs",
+          "drug_order"
+        ],
+        "answer_includes": [
+          "96\\.8",
+          "alafenamide|TAF"
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "patient:edda-kesho",
+    "cohort:demo-631",
+    "cardiometabolic-ckd",
+    "regimen-switch",
+    "stopped-orders",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "Condition",
+      "Observation",
+      "MedicationRequest"
+    ],
+    "should_abstain": false,
+    "notes": "On 2025-01-05, serum creatinine rose to 96.8 umol/L (up from 86.6 umol/L on 2024-03-31) with estimated creatinine clearance <60 mL/min on TDF and Condition Chronic Kidney Disease (ACTIVE, onset 2025-01-05). Her prior Tenofovir/lamivudine/dolutegravir (TLD) 300/300/50 mg order (started 2019-07-03, duration 2013 days) ended and she was switched on 2025-01-05 to ongoing Tenofovir alafenamide/lamivudine/dolutegravir (TAF/3TC/DTG) 25/300/50 mg once daily."
+  }
+}

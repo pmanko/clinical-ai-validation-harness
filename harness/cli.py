@@ -91,6 +91,34 @@ def _build_parser() -> argparse.ArgumentParser:
         "are carried over; only missing/partial cells are re-run.",
     )
     val_run.add_argument(
+        "--in-place",
+        action="store_true",
+        help="Update the --resume run directory in place instead of creating a new UUID directory.",
+    )
+    val_run.add_argument(
+        "--run-dir",
+        help="Explicit target run directory (reuses/merges prior state if results.jsonl exists).",
+    )
+    val_run.add_argument(
+        "--backends",
+        "--backend",
+        dest="backends",
+        action="append",
+        help="Subset (or override) of backend IDs to execute in this pass, comma-separated or repeatable "
+        "(e.g. --backends gpu-hub-gemma4-12b,gpu-bundled-gemma4-12b). Prior arms in --resume are preserved.",
+    )
+    val_run.add_argument(
+        "--scenarios",
+        "--scenario",
+        dest="scenarios",
+        action="append",
+        help="Optional subset of scenario IDs to execute in this pass, comma-separated or repeatable.",
+    )
+    val_run.add_argument(
+        "--hardware-metadata",
+        help="Optional JSON file of serving hardware metadata recorded for the executed arms.",
+    )
+    val_run.add_argument(
         "--reference-date",
         metavar="YYYY-MM-DD",
         help="Explicit 'now' for downstream temporal scoring, recorded on every result "
@@ -309,8 +337,31 @@ def main(
             comparison = load_comparison_set(
                 data_root / "comparison_sets" / f"{args.comparison_set}.json"
             )
+            raw_backends = getattr(args, "backends", None)
+            selected_backend_ids = (
+                [
+                    tok.strip()
+                    for item in raw_backends
+                    for tok in str(item).split(",")
+                    if tok.strip()
+                ]
+                if raw_backends
+                else None
+            )
+            raw_scenarios = getattr(args, "scenarios", None)
+            selected_scenario_ids = (
+                [
+                    tok.strip()
+                    for item in raw_scenarios
+                    for tok in str(item).split(",")
+                    if tok.strip()
+                ]
+                if raw_scenarios
+                else None
+            )
             backends = resolve_backends(
-                comparison.backend_ids, data_root / "backends.json"
+                selected_backend_ids or comparison.backend_ids,
+                data_root / "backends.json",
             )
             validate_execution_contract(comparison, backends)
             if args.validate_action == "check":
@@ -333,6 +384,19 @@ def main(
                 client = OpenAICompatibleClient()
             else:
                 client = ChartSearchAiClient()
+            extra_run_kwargs: dict[str, object] = {}
+            if selected_backend_ids is not None:
+                extra_run_kwargs["backend_ids"] = selected_backend_ids
+            if selected_scenario_ids is not None:
+                extra_run_kwargs["scenario_ids"] = selected_scenario_ids
+            if getattr(args, "in_place", False):
+                extra_run_kwargs["in_place"] = True
+            if getattr(args, "run_dir", None):
+                extra_run_kwargs["run_dir"] = Path(args.run_dir)
+            if getattr(args, "hardware_metadata", None):
+                extra_run_kwargs["hardware_metadata"] = json.loads(
+                    Path(args.hardware_metadata).read_text(encoding="utf-8")
+                )
             result = run_comparison(
                 comparison_set_id=args.comparison_set,
                 client=client,
@@ -354,6 +418,7 @@ def main(
                 resume_from=Path(args.resume) if args.resume else None,
                 reference_date=args.reference_date,
                 trace_file=args.trace_file,
+                **extra_run_kwargs,
             )
             print(
                 f"validate run {args.comparison_set}: {result.result_count} results -> "

@@ -1,0 +1,36 @@
+{
+  "id": "d631-tb-hiv-ddi-dtg",
+  "patient_ref": "dd74bff5-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "How is the drug-drug interaction between this patient's rifampicin-based tuberculosis therapy and his dolutegravir-based ART being managed?",
+      "checks": {
+        "cite_types": [
+          "drug_order"
+        ],
+        "answer_includes": [
+          "Dolutegravir|DTG",
+          "50\\s*mg"
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "patient:nevele-ngososei",
+    "cohort:demo-631",
+    "hiv-tb-ddi",
+    "who-guidelines",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "MedicationRequest",
+      "Observation"
+    ],
+    "should_abstain": false,
+    "notes": "Exercises ddi_service and WHO HIV/TB co-treatment guidelines. Alongside ongoing TLD (Tenofovir/lamivudine/dolutegravir 300/300/50 mg OD started 2026-02-09), a supplemental Dolutegravir 50 mg tablet once daily (ordered 2026-06-08 for 197 days; note: 'extra evening DTG 50 mg') was added when rifampicin-containing TB treatment started, increasing total dolutegravir dosing to 50 mg twice daily to overcome rifampicin hepatic enzyme induction."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "d631-asthma-active-vs-resolved",
+  "patient_ref": "dd661f3d-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "Separate this patient's documented conditions into currently active chronic conditions versus resolved past illnesses, including onset and resolution dates."
+    }
+  ],
+  "tags": [
+    "patient:godwil-kogo",
+    "cohort:demo-631",
+    "resolved-conditions",
+    "asthma",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "Condition"
+    ],
+    "should_abstain": false,
+    "notes": "Tests #631 ACTIVE vs INACTIVE condition separation: (1) 2 ACTIVE conditions \u2014 Human immunodeficiency virus (HIV) disease (onset 2011-02-23) and Asthma (onset 2011-06-08). (2) 5 INACTIVE resolved conditions \u2014 Gastritis (onset 2011-03-22, resolved 2011-04-05), Otitis media (onset 2011-04-05, resolved 2011-04-19), Gastroenteritis (onset 2011-04-24, resolved 2011-05-08), Diarrhea (onset 2011-05-22, resolved 2011-06-05), and Tinea capitis (onset 2011-05-22, resolved 2011-06-05)."
+  }
+}

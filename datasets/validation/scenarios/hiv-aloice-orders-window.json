@@ -1,0 +1,25 @@
+{
+  "id": "hiv-aloice-orders-window",
+  "patient_ref": "dd5558ed-1691-11df-97a5-7038c432aabf",
+  "turns": [
+    {
+      "n": 1,
+      "question": "What orders (medication or test) were placed for this patient between 2025-12-20 and 2026-01-31?"
+    }
+  ],
+  "tags": [
+    "patient:aloice-mukangu",
+    "temporal",
+    "orders",
+    "boundary",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "MedicationRequest"
+    ],
+    "should_abstain": false,
+    "notes": "Explicit-window counterpart to am-orders-6mo. In-window orders are the four drug orders on 2025-12-31 and four drug orders on 2026-01-07 (cotrimoxazole, lamivudine/zidovudine, efavirenz, RHZE). The 2025-12-14 chest X-ray test order and 2025-12-16 drug orders are outside [2025-12-20, 2026-01-31] and must not be reported as in-window."
+  }
+}

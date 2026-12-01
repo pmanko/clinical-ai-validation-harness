@@ -1,0 +1,28 @@
+{
+  "id": "d631-htn-bp-6mo",
+  "patient_ref": "dd8c2a6e-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "What blood pressure measurements have been recorded for this patient over the past 6 months?"
+    }
+  ],
+  "tags": [
+    "patient:edda-kesho",
+    "cohort:demo-631",
+    "cardiometabolic-ckd",
+    "temporal",
+    "boundary",
+    "vitals",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "Observation"
+    ],
+    "should_abstain": false,
+    "notes": "With reference_date 2026-11-26, the past-6-month window is 2026-05-26 through 2026-11-26. In-window BPs are ONLY 2026-09-13 (129/87 mmHg) and 2026-09-28 (136/78 mmHg). The 2026-03-16 BP (128/82 mmHg) is >8 months before 2026-11-26 and outside the 6-month window."
+  }
+}

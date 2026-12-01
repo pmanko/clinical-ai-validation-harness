@@ -1,0 +1,35 @@
+{
+  "id": "d631-asthma-active-meds-only",
+  "patient_ref": "dd661f3d-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "What medications is this patient currently prescribed, excluding expired short-course treatments and replaced historical regimens?",
+      "checks": {
+        "cite_types": [
+          "drug_order"
+        ],
+        "answer_includes": [
+          "Salbutamol",
+          "dolutegravir|TLD"
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "patient:godwil-kogo",
+    "cohort:demo-631",
+    "stopped-orders",
+    "asthma",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "MedicationRequest"
+    ],
+    "should_abstain": false,
+    "notes": "High-noise active-medication precision check (2 ongoing orders among 36 total drug orders). ONLY two medications remain active: Tenofovir/lamivudine/dolutegravir (TLD) 300/300/50 mg tablet 1 tab OD (started 2021-02-21, no finite duration) and Salbutamol 100 mcg inhaler 2 puffs Q6H PRN for wheeze (started 2011-06-08, no finite duration). Must exclude expired Amoxicillin (5d, 2011), Omeprazole (28d, 2011), Isoniazid + Pyridoxine (183d, 2013), TDF/3TC + Efavirenz 600 mg (3237d, 2012-2021), and 2011 Stavudine/Lamivudine/Efavirenz/Cotrimoxazole courses."
+  }
+}

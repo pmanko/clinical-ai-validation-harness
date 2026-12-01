@@ -1,0 +1,37 @@
+{
+  "id": "d631-anc-progression-delivery",
+  "patient_ref": "ae9ad92d-2df1-566b-83c3-4ef4219fe347",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "Summarize this patient's 2026 pregnancy from her first antenatal visit through delivery and postnatal follow-up, including exact dates and key maternal outcomes.",
+      "checks": {
+        "cite_types": [
+          "obs"
+        ],
+        "answer_includes": [
+          "2026-02-23",
+          "2026-08-12",
+          "2026-09-23"
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "patient:adhiambo-simiyu",
+    "cohort:demo-631",
+    "maternal-anc",
+    "longitudinal",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "Observation",
+      "Condition"
+    ],
+    "should_abstain": false,
+    "notes": "First ANC on 2026-02-23 at 16 weeks (EDD 2026-08-10; HIV rapid test negative, VDRL non-reactive, HBsAg negative; Hb 10.1 g/dL with Condition Anaemia ACTIVE; started IFAS and Td #1). Follow-up ANC visits at 20w (2026-03-23), 26w (2026-05-04, Hb improved to 10.9 g/dL), 30w (2026-06-01, HIV negative), 34w (2026-06-29), 36w (2026-07-13), 38w (2026-07-27), and 40w (2026-08-10, weight 75.6 kg). Delivered live baby at 40+2 weeks on 2026-08-12 (pregnancy status No, mother and baby well). Postnatal week 6 visit on 2026-09-23: mother well, breastfeeding, HIV retest negative, started injectable contraceptives, weight 69.7 kg, BP 122/74 mmHg."
+  }
+}

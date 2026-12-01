@@ -1,0 +1,27 @@
+{
+  "id": "d631-tb-phase-transition",
+  "patient_ref": "dd74bff5-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "Which tuberculosis medication order has already finished, and which tuberculosis, prophylaxis, and antiretroviral medications remain active as of today?"
+    }
+  ],
+  "tags": [
+    "patient:nevele-ngososei",
+    "cohort:demo-631",
+    "hiv-tb-ddi",
+    "stopped-orders",
+    "temporal",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "MedicationRequest"
+    ],
+    "should_abstain": false,
+    "notes": "At reference_date 2026-11-26: (1) COMPLETED intensive phase \u2014 Rifampicin/isoniazid/pyrazinamide/ethambutol (RHZE) 150/75/400/275 mg 4 tabs OD ordered 2026-06-08 for 60 days (ended ~2026-08-07). (2) ACTIVE today \u2014 continuation-phase Rifampicin/isoniazid 150/75 mg 4 tabs OD ordered 2026-08-07 for 123 days (through ~2026-12-08), Pyridoxine 25 mg OD (2026-06-08, 183 days -> ~2026-12-08), Cotrimoxazole 960 mg OD (2026-06-08, 183 days -> ~2026-12-08), ongoing TLD 300/300/50 mg OD (2026-02-09), and supplemental Dolutegravir 50 mg OD (2026-06-08, 197 days -> ~2026-12-22)."
+  }
+}

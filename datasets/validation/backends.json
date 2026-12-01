@@ -58,6 +58,69 @@
     "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
     "modelName": "qwen-3.5-9b"
   },
+  "gpu-hub-gemma4-12b": {
+    "label": "CIRG GPU · Hub (Gemma 4 12B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "gemma-4-12b"
+  },
+  "gpu-bundled-gemma4-12b": {
+    "label": "CIRG GPU · Bundled (Gemma 4 12B)",
+    "kind": "provider_arm",
+    "provider": "bundled",
+    "endpointUrl": "http://host.docker.internal:8078/v1/chat/completions",
+    "modelName": "gemma-4-12b"
+  },
+  "gpu-hub-gemma4-26b": {
+    "label": "CIRG GPU · Hub (Gemma 4 26B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "gemma-4-26b"
+  },
+  "mac-hub-gemma4-12b": {
+    "label": "Local 64 GB Mac · Hub (Gemma 4 12B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "gemma-4-12b"
+  },
+  "mac-bundled-gemma4-12b": {
+    "label": "Local 64 GB Mac · Bundled (Gemma 4 12B)",
+    "kind": "provider_arm",
+    "provider": "bundled",
+    "endpointUrl": "http://host.docker.internal:8078/v1/chat/completions",
+    "modelName": "gemma-4-12b"
+  },
+  "mac-hub-gemma4-e4b": {
+    "label": "Local 64 GB Mac · Hub (Gemma 4 E4B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "gemma-4-e4b"
+  },
+  "mac-bundled-gemma4-e4b": {
+    "label": "Local 64 GB Mac · Bundled (Gemma 4 E4B)",
+    "kind": "provider_arm",
+    "provider": "bundled",
+    "endpointUrl": "http://host.docker.internal:8078/v1/chat/completions",
+    "modelName": "gemma-4-e4b"
+  },
+  "api-hub-gemma4-26b": {
+    "label": "OpenRouter Cloud API · Hub (Gemma 4 26B A4B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "gemma-4-26b"
+  },
+  "api-hub-qwen35-9b": {
+    "label": "OpenRouter Cloud API · Hub (Qwen 3.5 9B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "qwen-3.5-9b"
+  },
   "hub-e4b-verified": {
     "label": "Verified answer (E4B)",
     "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
