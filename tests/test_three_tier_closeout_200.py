@@ -371,6 +371,29 @@ def test_three_tier_closeout_v2_and_grata_readiness(capsys):
     assert arm_meta["api-hub-grata-house1-flash"]["config"]["grata_model"] == "house-1.0-flash"
 
 
+def test_gpu_family_size_sweep_suite_is_complete_and_open_weight(capsys):
+    cset = load_comparison_set(DATA_ROOT / "comparison_sets" / "gpu-family-size-sweep.json")
+    assert cset.id == "gpu-family-size-sweep"
+    assert len(cset.backend_ids) == 8
+    assert len(cset.scenario_ids) == 34
+    assert len(cset.backend_ids) * len(cset.scenario_ids) == 272
+
+    rc = cli.main(
+        ["validate", "check", "gpu-family-size-sweep", "--data-root", str(DATA_ROOT)],
+        project_root=ROOT,
+    )
+    assert rc == 0
+    assert "gpu-family-size-sweep: chartsearchai transport, 8 compatible arms" in capsys.readouterr().out
+
+    arm_meta = json.loads(
+        (DATA_ROOT / "arm_metadata" / "gpu-family-size-sweep.json").read_text(encoding="utf-8")
+    )
+    for bid in cset.backend_ids:
+        assert bid in arm_meta
+        assert arm_meta[bid]["tier"] == "tier1_cirg_gpu"
+        assert all(m.get("open_weight") is True for m in arm_meta[bid]["models"])
+
+
 def test_incremental_blind_judging_grades_only_new_arms_and_preserves_prior_scores(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):

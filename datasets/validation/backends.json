@@ -58,12 +58,54 @@
     "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
     "modelName": "qwen-3.5-9b"
   },
+  "gpu-hub-gemma4-e2b": {
+    "label": "CIRG GPU · Hub (Gemma 4 E2B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "gemma-4-e2b"
+  },
+  "gpu-hub-gemma4-e4b": {
+    "label": "CIRG GPU · Hub (Gemma 4 E4B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "gemma-4-e4b"
+  },
+  "gpu-hub-qwen3-4b": {
+    "label": "CIRG GPU · Hub (Qwen3 4B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "qwen-3-4b"
+  },
+  "gpu-hub-medgemma15-4b": {
+    "label": "CIRG GPU · Hub (MedGemma 1.5 4B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "medgemma-1.5-4b"
+  },
+  "gpu-hub-qwen3-8b": {
+    "label": "CIRG GPU · Hub (Qwen3 8B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "qwen-3-8b"
+  },
   "gpu-hub-gemma4-12b": {
     "label": "CIRG GPU · Hub (Gemma 4 12B)",
     "kind": "provider_arm",
     "provider": "hub",
     "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
     "modelName": "gemma-4-12b"
+  },
+  "gpu-hub-qwen3-14b": {
+    "label": "CIRG GPU · Hub (Qwen3 14B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "qwen-3-14b"
   },
   "gpu-bundled-gemma4-12b": {
     "label": "CIRG GPU · Bundled (Gemma 4 12B)",
