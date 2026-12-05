@@ -58,36 +58,6 @@
     "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
     "modelName": "qwen-3.5-9b"
   },
-  "qwen-4-35b": {
-    "label": "Qwen4 35B A3B",
-    "kind": "product_profile",
-    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
-    "modelName": "qwen-4-35b"
-  },
-  "medgemma-2-26b": {
-    "label": "MedGemma 2 26B A4B",
-    "kind": "product_profile",
-    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
-    "modelName": "medgemma-2-26b"
-  },
-  "medgemma-2-e4b": {
-    "label": "MedGemma 2 E4B",
-    "kind": "product_profile",
-    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
-    "modelName": "medgemma-2-e4b"
-  },
-  "grata-house-1-pro": {
-    "label": "Grata House 1.0 Pro",
-    "kind": "product_profile",
-    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
-    "modelName": "grata-house-1-pro"
-  },
-  "grata-house-1-flash": {
-    "label": "Grata House 1.0 Flash",
-    "kind": "product_profile",
-    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
-    "modelName": "grata-house-1-flash"
-  },
   "gpu-hub-gemma4-12b": {
     "label": "CIRG GPU · Hub (Gemma 4 12B)",
     "kind": "provider_arm",

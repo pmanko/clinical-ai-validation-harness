@@ -19,6 +19,11 @@
     "mac-hub-gemma4-e4b",
     "mac-bundled-gemma4-e4b",
     "api-hub-gemma4-26b",
-    "api-hub-qwen35-9b"
+    "api-hub-qwen35-9b",
+    "api-hub-qwen4-35b",
+    "mac-hub-medgemma2-26b",
+    "mac-hub-medgemma2-e4b",
+    "api-hub-grata-house1-pro",
+    "api-hub-grata-house1-flash"
   ]
 }
