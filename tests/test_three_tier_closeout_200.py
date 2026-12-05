@@ -538,3 +538,30 @@ def test_incremental_blind_judging_grades_only_new_arms_and_preserves_prior_scor
         "api-hub-gemma4-26b",
         "api-hub-qwen4-35b",
     }
+
+
+def test_openrouter_qwen4_gemma4_scale_v1_contract():
+    cset_path = DATA_ROOT / "comparison_sets" / "openrouter-qwen4-gemma4-scale-v1.json"
+    cset = load_comparison_set(cset_path)
+    assert cset.id == "openrouter-qwen4-gemma4-scale-v1"
+    assert cset.transport == "chartsearchai"
+    assert cset.backend_ids == [
+        "api-hub-gemma4-26b",
+        "api-hub-gemma4-31b",
+        "api-hub-qwen4-35b",
+    ]
+    backends = resolve_backends(cset.backend_ids, DATA_ROOT / "backends.json")
+    validate_execution_contract(cset, backends)
+    assert len(cset.scenario_ids) == 12
+    scenarios = [
+        load_scenario(DATA_ROOT / "scenarios" / f"{sid}.json")
+        for sid in cset.scenario_ids
+    ]
+    assert len([s for s in scenarios if not s.id.startswith("d631-")]) == 6
+    assert len([s for s in scenarios if s.id.startswith("d631-")]) == 6
+    assert sum(len(s.turns) for s in scenarios) == 21
+    arm_meta = json.loads(
+        (DATA_ROOT / "arm_metadata" / "openrouter-qwen4-gemma4-scale-v1.json").read_text()
+    )
+    assert set(arm_meta.keys()) == set(cset.backend_ids)
+    assert all(card["models"][0]["open_weight"] is True for card in arm_meta.values())
