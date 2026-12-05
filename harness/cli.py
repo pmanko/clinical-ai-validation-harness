@@ -203,6 +203,16 @@ def _not_yet_implemented(command: str) -> int:
     return 2
 
 
+def _missing_extra_error(extra: str, exc: ModuleNotFoundError) -> int:
+    missing = exc.name or str(exc)
+    print(
+        f"missing optional dependency '{missing}' required for this command; "
+        f"install with: pip install 'clinical-ai-validation-harness[{extra}]'",
+        file=__import__("sys").stderr,
+    )
+    return 2
+
+
 def _start_run(
     output_dir: Path, component: str, git_sha: str | None = None
 ) -> tuple[Path, Path]:
@@ -268,7 +278,10 @@ def main(
         return _not_yet_implemented(f"conceptmap {args.conceptmap_action}")
     if args.command == "transform":
         if args.transform_action == "run":
-            from .transform.run import main as transform_main
+            try:
+                from .transform.run import main as transform_main
+            except ModuleNotFoundError as exc:
+                return _missing_extra_error("etl", exc)
             return transform_main([
                 "--project-dir", "datasets/transforms/sqlmesh",
                 "--conceptmap", "datasets/mappings/openmrs-2.7-to-2.8.conceptmap.json",
@@ -292,7 +305,10 @@ def main(
     if args.command == "catalyst":
         from .catalyst.cli import dispatch as dispatch_catalyst
 
-        return dispatch_catalyst(args, project_root=root)
+        try:
+            return dispatch_catalyst(args, project_root=root)
+        except ModuleNotFoundError as exc:
+            return _missing_extra_error("catalyst", exc)
 
     if args.command == "wahs":
         from .wahs.cli import dispatch as dispatch_wahs
