@@ -156,6 +156,13 @@
     "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
     "modelName": "gemma-4-26b"
   },
+  "api-hub-gemma4-31b": {
+    "label": "OpenRouter Cloud API · Hub (Gemma 4 31B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "gemma-4-31b"
+  },
   "api-hub-qwen35-9b": {
     "label": "OpenRouter Cloud API · Hub (Qwen 3.5 9B)",
     "kind": "provider_arm",

@@ -31,6 +31,7 @@
     "gemma-e2b-q2": {"family": "Gemma 4", "params": "2B (E2B)", "quant": "Q2_K", "note": "deliberately tiny 2-bit orchestrator"},
     "gemma-e2b": {"family": "Gemma 4", "params": "2B (E2B)", "quant": "Q4_K_M", "note": "tiny general"},
     "gemma-31b": {"family": "Gemma 4", "params": "31B", "quant": "Q4_K_M", "note": "large general (HIGH tier)"},
+    "gemma-4-31b": {"family": "Gemma 4", "params": "31B (Dense)", "quant": "BF16/FP8 (OpenRouter)", "note": "OpenMRS product preset for Gemma 4 31B Dense flagship"},
     "gemma-26b": {"family": "Gemma 4", "params": "26B (A4B active, MoE)", "quant": "Q4_K_M", "note": "MoE general"},
     "gemma-4-26b": {"family": "Gemma 4", "params": "26B (A4B active, MoE)", "quant": "Q4_K_M / BF16", "note": "OpenMRS product preset for Gemma 4 26B A4B MoE"},
     "gemma-4-e4b": {"family": "Gemma 4", "params": "4B (E4B)", "quant": "Q4_K_M", "note": "OpenMRS product preset for Gemma 4 E4B Fast"},

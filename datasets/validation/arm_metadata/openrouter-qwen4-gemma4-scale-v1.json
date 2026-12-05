@@ -1,0 +1,101 @@
+{
+  "api-hub-gemma4-26b": {
+    "title": "OpenRouter Cloud API · Hub (Gemma 4 26B A4B)",
+    "short_title": "Cloud API · Gemma 4 26B",
+    "label": "OpenRouter Cloud API · Hub (Gemma 4 26B A4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "OpenRouter Cloud API · Open-Weight MoE (26B / A4B)",
+    "models": [
+      {
+        "id": "google/gemma-4-26b-a4b-it",
+        "family": "Gemma 4",
+        "params": "26B (A4B active, MoE)",
+        "quant": "BF16/FP8 (OpenRouter)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "google/gemma-4-26b-a4b-it"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "gemma-4-26b",
+      "openrouter_model": "google/gemma-4-26b-a4b-it",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Gemma 4 26B A4B sparse MoE (4B active) on OpenRouter; paired directly against dense Gemma 4 31B and MoE Qwen4 35B A3B"
+    }
+  },
+  "api-hub-gemma4-31b": {
+    "title": "OpenRouter Cloud API · Hub (Gemma 4 31B)",
+    "short_title": "Cloud API · Gemma 4 31B",
+    "label": "OpenRouter Cloud API · Hub (Gemma 4 31B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "OpenRouter Cloud API · Open-Weight Dense (31B)",
+    "models": [
+      {
+        "id": "google/gemma-4-31b-it",
+        "family": "Gemma 4",
+        "params": "31B (Dense)",
+        "quant": "BF16/FP8 (OpenRouter)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "google/gemma-4-31b-it"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "gemma-4-31b",
+      "openrouter_model": "google/gemma-4-31b-it",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Largest Gemma 4 model (31B dense flagship) on OpenRouter; tests whether 31B dense capacity closes the gap to Qwen4 35B A3B over Gemma 4 26B A4B MoE"
+    }
+  },
+  "api-hub-qwen4-35b": {
+    "title": "OpenRouter Cloud API · Hub (Qwen4 35B A3B)",
+    "short_title": "Cloud API · Qwen4 35B",
+    "label": "OpenRouter Cloud API · Hub (Qwen4 35B A3B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "OpenRouter Cloud API · Open-Weight MoE (35B / A3B)",
+    "models": [
+      {
+        "id": "qwen/qwen4-35b-a3b",
+        "family": "Qwen4",
+        "params": "35B (A3B active, MoE)",
+        "quant": "BF16/FP8 (OpenRouter)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "qwen/qwen4-35b-a3b"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "qwen-4-35b",
+      "openrouter_model": "qwen/qwen4-35b-a3b",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Cross-family open-weight MoE (35B total / 3B active) on OpenRouter; paired head-to-head against Gemma 4 31B Dense and Gemma 4 26B A4B MoE"
+    }
+  }
+}
