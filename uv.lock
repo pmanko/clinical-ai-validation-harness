@@ -197,6 +197,13 @@ name = "clinical-ai-validation-harness"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "pyyaml" },
+    { name = "requests" },
+]
+
+[package.optional-dependencies]
+all = [
+    { name = "duckdb" },
     { name = "fhir-resources" },
     { name = "jsonschema" },
     { name = "psycopg", extra = ["binary"] },
@@ -206,13 +213,35 @@ dependencies = [
     { name = "rfc8785" },
     { name = "sqlmesh" },
 ]
-
-[package.optional-dependencies]
+catalyst = [
+    { name = "jsonschema" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "rfc8785" },
+]
 dev = [
     { name = "diff-cover" },
+    { name = "duckdb" },
+    { name = "fhir-resources" },
+    { name = "jsonschema" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "pymysql" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "pyyaml" },
+    { name = "requests" },
+    { name = "rfc8785" },
+    { name = "sqlmesh" },
     { name = "tdd-guard" },
+]
+etl = [
+    { name = "duckdb" },
+    { name = "fhir-resources" },
+    { name = "pymysql" },
+    { name = "sqlmesh" },
+]
+wahs = [
+    { name = "pyyaml" },
+    { name = "requests" },
 ]
 
 [package.dev-dependencies]
@@ -222,20 +251,25 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "clinical-ai-validation-harness", extras = ["all"], marker = "extra == 'dev'" },
+    { name = "clinical-ai-validation-harness", extras = ["catalyst", "etl", "wahs"], marker = "extra == 'all'" },
     { name = "diff-cover", marker = "extra == 'dev'" },
-    { name = "fhir-resources", specifier = ">=7.0" },
-    { name = "jsonschema", specifier = ">=4.20" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
-    { name = "pymysql", specifier = ">=1.1" },
+    { name = "duckdb", marker = "extra == 'etl'", specifier = ">=1.0" },
+    { name = "fhir-resources", marker = "extra == 'etl'", specifier = ">=7.0" },
+    { name = "jsonschema", marker = "extra == 'catalyst'", specifier = ">=4.20" },
+    { name = "psycopg", extras = ["binary"], marker = "extra == 'catalyst'", specifier = ">=3.2,<4" },
+    { name = "pymysql", marker = "extra == 'etl'", specifier = ">=1.1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=7" },
     { name = "pyyaml", specifier = ">=6.0" },
+    { name = "pyyaml", marker = "extra == 'wahs'", specifier = ">=6.0" },
     { name = "requests", specifier = ">=2.32" },
-    { name = "rfc8785", specifier = ">=0.1.4,<0.2" },
-    { name = "sqlmesh", specifier = ">=0.234.1,<0.235" },
+    { name = "requests", marker = "extra == 'wahs'", specifier = ">=2.32" },
+    { name = "rfc8785", marker = "extra == 'catalyst'", specifier = ">=0.1.4,<0.2" },
+    { name = "sqlmesh", marker = "extra == 'etl'", specifier = ">=0.234.1,<0.235" },
     { name = "tdd-guard", marker = "extra == 'dev'" },
 ]
-provides-extras = ["dev"]
+provides-extras = ["catalyst", "etl", "wahs", "all", "dev"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "playwright", specifier = ">=1.60.0" }]
@@ -571,7 +605,7 @@ name = "importlib-metadata"
 version = "9.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "zipp", marker = "python_full_version < '3.12'" },
+    { name = "zipp" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a9/01/15bb152d77b21318514a96f43af312635eb2500c96b55398d020c93d86ea/importlib_metadata-9.0.0.tar.gz", hash = "sha256:a4f57ab599e6a2e3016d7595cfd72eb4661a5106e787a95bcc90c7105b831efc", size = 56405, upload-time = "2026-03-20T06:42:56.999Z" }
 wheels = [
