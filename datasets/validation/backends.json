@@ -184,6 +184,48 @@
     "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
     "modelName": "medgemma-2-e4b"
   },
+  "mac-bundled-medgemma2-e4b": {
+    "label": "Local 64 GB Mac · Bundled (MedGemma 2 E4B)",
+    "kind": "provider_arm",
+    "provider": "bundled",
+    "endpointUrl": "http://host.docker.internal:8077/v1/chat/completions",
+    "modelName": "medgemma-2-e4b"
+  },
+  "mac-bundled-medgemma2-26b": {
+    "label": "Local 64 GB Mac · Bundled (MedGemma 2 26B A4B)",
+    "kind": "provider_arm",
+    "provider": "bundled",
+    "endpointUrl": "http://host.docker.internal:8077/v1/chat/completions",
+    "modelName": "medgemma-2-26b"
+  },
+  "mac-hub-gemma4-26b": {
+    "label": "Local 64 GB Mac · Hub (Gemma 4 26B A4B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "gemma-4-26b"
+  },
+  "mac-bundled-gemma4-26b": {
+    "label": "Local 64 GB Mac · Bundled (Gemma 4 26B A4B)",
+    "kind": "provider_arm",
+    "provider": "bundled",
+    "endpointUrl": "http://host.docker.internal:8077/v1/chat/completions",
+    "modelName": "gemma-26b"
+  },
+  "mac-hub-qwen4-35b": {
+    "label": "Local 64 GB Mac · Hub (Qwen4 35B A3B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "qwen-4-35b"
+  },
+  "mac-bundled-qwen4-35b": {
+    "label": "Local 64 GB Mac · Bundled (Qwen4 35B A3B)",
+    "kind": "provider_arm",
+    "provider": "bundled",
+    "endpointUrl": "http://host.docker.internal:8077/v1/chat/completions",
+    "modelName": "qwen4-35b"
+  },
   "api-hub-grata-house1-pro": {
     "label": "Grata Cloud API · Hub (House 1.0 Pro)",
     "kind": "provider_arm",
