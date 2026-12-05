@@ -141,11 +141,11 @@ AGENT_NAMES = {"codex": "Codex CLI", "claude": "Claude Code CLI", "gemini": "Gem
 
 # A model's family from its name: the arms' models are known by name, a judge by its card.
 FAMILY_PREFIXES = (
-    ("gemma", "google"), ("medgemma", "google"), ("gemini", "google"),
+    ("gemma", "google"), ("medgemma", "google"), ("gemini", "google"), ("google/", "google"),
     ("gpt", "openai"), ("o1", "openai"), ("o3", "openai"), ("o4", "openai"), ("codex", "openai"),
     ("claude", "anthropic"), ("llama", "meta"), ("qwen", "alibaba"), ("mistral", "mistral"),
     ("granite", "ibm"), ("lfm2", "liquid"),
-    ("deepseek", "deepseek"),
+    ("deepseek", "deepseek"), ("grata", "grata"), ("house-", "grata"),
 )
 
 

@@ -1,0 +1,334 @@
+{
+  "gpu-hub-gemma4-12b": {
+    "title": "CIRG GPU · Hub (Gemma 4 12B)",
+    "short_title": "GPU · Hub 12B",
+    "label": "CIRG GPU · Hub (Gemma 4 12B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server",
+    "models": [
+      {
+        "id": "gemma-4-12b",
+        "family": "Gemma 4",
+        "params": "12B",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-4-12b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-12b",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Tier 1 self-hosted GPU Hub default; paired with gpu-bundled-gemma4-12b (answer-path parity) and mac-hub-gemma4-12b (GPU vs local Apple Silicon)"
+    }
+  },
+  "gpu-bundled-gemma4-12b": {
+    "title": "CIRG GPU · Bundled (Gemma 4 12B)",
+    "short_title": "GPU · Bundled 12B",
+    "label": "CIRG GPU · Bundled (Gemma 4 12B)",
+    "kind": "provider_arm",
+    "path": "bundled",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server",
+    "models": [
+      {
+        "id": "gemma-4-12b",
+        "family": "Gemma 4",
+        "params": "12B",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-4-12b"
+    },
+    "config": {
+      "provider": "bundled",
+      "temporal_gate": "off",
+      "drug_safety": false,
+      "comparison_role": "Direct same-engine Bundled ChartSearchAI control against gpu-hub-gemma4-12b"
+    }
+  },
+  "gpu-hub-gemma4-26b": {
+    "title": "CIRG GPU · Hub (Gemma 4 26B A4B)",
+    "short_title": "GPU · Hub 26B",
+    "label": "CIRG GPU · Hub (Gemma 4 26B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server",
+    "models": [
+      {
+        "id": "gemma-26b",
+        "family": "Gemma 4",
+        "params": "26B (A4B active, MoE)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-26b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-26b",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Direct same-weights self-hosted GPU vs Cloud API bridge against api-hub-gemma4-26b (google/gemma-4-26b-a4b-it)"
+    }
+  },
+  "mac-hub-gemma4-12b": {
+    "title": "Local 64 GB Mac · Hub (Gemma 4 12B)",
+    "short_title": "Mac · Hub 12B",
+    "label": "Local 64 GB Mac · Hub (Gemma 4 12B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "Tier 2 · Local Apple Silicon Mac (64 GB)",
+    "models": [
+      {
+        "id": "gemma-4-12b",
+        "family": "Gemma 4",
+        "params": "12B",
+        "quant": "Q8_0",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-4-12b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-12b",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Clinic local workstation default; paired with gpu-hub-gemma4-12b and mac-hub-gemma4-e4b"
+    }
+  },
+  "mac-hub-gemma4-e4b": {
+    "title": "Local 64 GB Mac · Hub (Gemma 4 E4B)",
+    "short_title": "Mac · Hub E4B",
+    "label": "Local 64 GB Mac · Hub (Gemma 4 E4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "Tier 2 · Local Apple Silicon Mac (64 GB)",
+    "models": [
+      {
+        "id": "gemma-e4b",
+        "family": "Gemma 4",
+        "params": "4B (E4B PLE)",
+        "quant": "Q4_K_M",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-e4b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-e4b",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Lightweight 6-8 GB RAM edge laptop tier on identical Hub answer path"
+    }
+  },
+  "mac-hub-medgemma2-26b": {
+    "title": "Local 64 GB Mac · Hub (MedGemma 2 26B A4B)",
+    "short_title": "Mac · MedGemma2 26B",
+    "label": "Local 64 GB Mac · Hub (MedGemma 2 26B A4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "Tier 2 · Local Apple Silicon Mac (64 GB)",
+    "models": [
+      {
+        "id": "medgemma-2-26b",
+        "family": "MedGemma 2",
+        "params": "26B (A4B active, MoE)",
+        "quant": "Q4_K_M",
+        "license": "Health AI Developer Foundations",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "medgemma-2-26b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "medgemma-2-26b",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Medical domain-specialized Gemma 4 26B A4B MoE on 64 GB Apple Silicon; paired against general Gemma 4 26B A4B and Mac 12B"
+    }
+  },
+  "mac-hub-medgemma2-e4b": {
+    "title": "Local 64 GB Mac · Hub (MedGemma 2 E4B)",
+    "short_title": "Mac · MedGemma2 E4B",
+    "label": "Local 64 GB Mac · Hub (MedGemma 2 E4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "Tier 2 · Local Apple Silicon Mac (64 GB)",
+    "models": [
+      {
+        "id": "medgemma-2-e4b",
+        "family": "MedGemma 2",
+        "params": "4B (E4B PLE)",
+        "quant": "Q8_0",
+        "license": "Health AI Developer Foundations",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "medgemma-2-e4b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "medgemma-2-e4b",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Medical domain-specialized lightweight edge tier; paired directly against general Gemma 4 E4B (mac-hub-gemma4-e4b)"
+    }
+  },
+  "api-hub-gemma4-26b": {
+    "title": "OpenRouter Cloud API · Hub (Gemma 4 26B A4B)",
+    "short_title": "Cloud API · Hub 26B",
+    "label": "OpenRouter Cloud API · Hub (Gemma 4 26B A4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "Tier 3 · OpenRouter Cloud API (Open-Weight)",
+    "models": [
+      {
+        "id": "google/gemma-4-26b-a4b-it",
+        "family": "Gemma 4",
+        "params": "26B (A4B active, MoE)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "google/gemma-4-26b-a4b-it"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "gemma-4-26b",
+      "openrouter_model": "google/gemma-4-26b-a4b-it",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Zero-local-GPU open-weight Cloud API arm; paired directly with gpu-hub-gemma4-26b"
+    }
+  },
+  "api-hub-qwen4-35b": {
+    "title": "OpenRouter Cloud API · Hub (Qwen4 35B A3B)",
+    "short_title": "Cloud API · Qwen4 35B",
+    "label": "OpenRouter Cloud API · Hub (Qwen4 35B A3B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "Tier 3 · OpenRouter Cloud API (Open-Weight)",
+    "models": [
+      {
+        "id": "qwen/qwen4-35b-a3b",
+        "family": "Qwen4",
+        "params": "35B (A3B active, MoE)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "qwen/qwen4-35b-a3b"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "qwen-4-35b",
+      "openrouter_model": "qwen/qwen4-35b-a3b",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Cross-family open-weight MoE (35B total / 3B active) on identical Hub answer path against Gemma 4 26B A4B"
+    }
+  },
+  "api-hub-grata-house1-pro": {
+    "title": "Grata Cloud API · Hub (House 1.0 Pro)",
+    "short_title": "Cloud API · House 1.0 Pro",
+    "label": "Grata Cloud API · Hub (House 1.0 Pro)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "Tier 3 · Clinical Cloud API (Research Preview)",
+    "models": [
+      {
+        "id": "house-1.0-pro",
+        "family": "Grata House",
+        "params": "Proprietary (Pro)",
+        "open_weight": false
+      }
+    ],
+    "roles": {
+      "answer": "house-1.0-pro"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "grata",
+      "preset_id": "grata-house-1-pro",
+      "grata_model": "house-1.0-pro",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Pre-wired southbound adapter for Grata House 1.0 Pro (ready once GRATA_API_KEY is provisioned)"
+    }
+  },
+  "api-hub-grata-house1-flash": {
+    "title": "Grata Cloud API · Hub (House 1.0 Flash)",
+    "short_title": "Cloud API · House 1.0 Flash",
+    "label": "Grata Cloud API · Hub (House 1.0 Flash)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "Tier 3 · Clinical Cloud API (Research Preview)",
+    "models": [
+      {
+        "id": "house-1.0-flash",
+        "family": "Grata House",
+        "params": "Proprietary (Flash)",
+        "open_weight": false
+      }
+    ],
+    "roles": {
+      "answer": "house-1.0-flash"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "grata",
+      "preset_id": "grata-house-1-flash",
+      "grata_model": "house-1.0-flash",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Pre-wired southbound adapter for Grata House 1.0 Flash (ready once GRATA_API_KEY is provisioned)"
+    }
+  }
+}

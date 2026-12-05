@@ -150,6 +150,11 @@ def _build_parser() -> argparse.ArgumentParser:
     val_judge.add_argument("--judge-passes", type=int, default=1, help="Number of passes per judge (default: 1)")
     val_judge.add_argument("--blind", action="store_true", help="Letter the arms and judge one scenario bundle per session")
     val_judge.add_argument("--add", action="store_true", help="Add judge passes to existing headline rather than replacing")
+    val_judge.add_argument(
+        "--incremental",
+        action="store_true",
+        help="Update existing judge passes in place by grading only newly added (scenario_id, backend_id) cells",
+    )
     val_judge.add_argument("--agent", default="claude", choices=("claude", "codex", "gemini", "human"))
     val_judge.add_argument("--work-dir", help="Working directory for judge prompt/session artifacts")
 

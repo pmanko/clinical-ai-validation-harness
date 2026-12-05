@@ -19,7 +19,8 @@ import threading
 import time
 from typing import Any
 
-from .judging import judge_summary
+from .blinding import load_map, unblind_rows, write_bundles
+from .judging import actor_id, judge_summary
 from .report import build_report
 from .resources import (
     read_judge_brief_bytes,
@@ -835,6 +836,9 @@ def judge_sessions(
     judge: dict[str, Any],
     blind: bool,
     tag: str = "judge",
+    *,
+    bundles_dir_override: Path | None = None,
+    cells_file_override: Path | None = None,
 ) -> tuple[Path, Path]:
     """Run one pass of one judge across `judge-cells.jsonl` or blinded `judge-bundles/*.jsonl`."""
     base = out_dir / f"{tag}.md"
@@ -845,10 +849,12 @@ def judge_sessions(
         if v
     }
     run_resolved = run_dir.resolve()
+    allowed_roots = (run_resolved, out_dir.resolve())
     if blind:
-        bundles_dir = run_dir / "judge-bundles"
+        bundles_dir = bundles_dir_override if bundles_dir_override is not None else (run_dir / "judge-bundles")
         if bundles_dir.is_symlink() or (
-            bundles_dir.exists() and not _is_within(bundles_dir.resolve(), run_resolved)
+            bundles_dir.exists()
+            and not any(_is_within(bundles_dir.resolve(), root) for root in allowed_roots)
         ):
             raise SystemExit(f"Refusing symlinked or escaped judge-bundles directory: {bundles_dir}")
         bundles = sorted(bundles_dir.glob("*.jsonl"))
@@ -856,7 +862,7 @@ def judge_sessions(
             raise SystemExit(f"{run_dir}: no judge-bundles; run judge_prep with --blind")
         sessions = []
         for b in bundles:
-            if b.is_symlink() or not _is_within(b.resolve(), run_resolved):
+            if b.is_symlink() or not any(_is_within(b.resolve(), root) for root in allowed_roots):
                 raise SystemExit(f"Refusing symlinked or escaped bundle file: {b}")
             s_dir = out_dir / f"{tag}-input-{b.stem}"
             s_bundle = s_dir / b.name
@@ -875,9 +881,10 @@ def judge_sessions(
             )
             sessions.append((out_dir / f"{tag}-{b.stem}.md", brief + s_inputs, s_dir, b))
     else:
-        cells_src = run_dir / "judge-cells.jsonl"
+        cells_src = cells_file_override if cells_file_override is not None else (run_dir / "judge-cells.jsonl")
         if cells_src.is_symlink() or (
-            cells_src.exists() and not _is_within(cells_src.resolve(), run_resolved)
+            cells_src.exists()
+            and not any(_is_within(cells_src.resolve(), root) for root in allowed_roots)
         ):
             raise SystemExit(f"Refusing symlinked or escaped judge-cells.jsonl: {cells_src}")
         if not cells_src.is_file():
@@ -984,6 +991,143 @@ def judge_sessions(
     return rows_path, judge_card(base, pass_index=pass_index, passes=passes)
 
 
+def _prepare_incremental_judge_pass(
+    args: Any,
+    run_dir: Path,
+    out_dir: Path,
+    pass_index: int,
+    passes: int,
+    judge: dict[str, Any],
+    blind: bool,
+    tag: str,
+) -> tuple[Path, Path]:
+    """Grade only missing `(scenario_id, backend_id)` cells for an existing actor pass, then merge."""
+    cand_actor = actor_id(
+        {
+            "agent": judge.get("agent"),
+            "model": judge.get("model"),
+            "reasoning_effort": judge.get("effort"),
+            "pass_index": pass_index,
+            "passes": passes,
+        }
+    )
+    existing_dir = run_dir / "judges" / cand_actor
+    existing_jsonl = existing_dir / "judge.jsonl"
+    existing_manifest_path = existing_dir / "manifest.json"
+    if not existing_jsonl.is_file():
+        return judge_sessions(args, run_dir, out_dir, pass_index, passes, judge, blind, tag)
+
+    all_cells = [
+        json.loads(line)
+        for line in (run_dir / "judge-cells.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    existing_rows = [
+        json.loads(line)
+        for line in existing_jsonl.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    existing_by_pair = {
+        (str(r["scenario_id"]), str(r["backend_id"])): r for r in existing_rows
+    }
+    missing_cells = [
+        c
+        for c in all_cells
+        if (str(c["scenario_id"]), str(c["backend_id"])) not in existing_by_pair
+    ]
+
+    if missing_cells:
+        inc_stage = out_dir / f"{tag}-inc-stage"
+        inc_stage.mkdir(parents=True, exist_ok=True)
+        if blind:
+            inc_run_id = f"{run_dir.name}:inc:{cand_actor}"
+            write_bundles(inc_stage, missing_cells, inc_run_id)
+            raw_rows_path, card_path = judge_sessions(
+                args,
+                run_dir,
+                out_dir,
+                pass_index,
+                passes,
+                judge,
+                True,
+                tag,
+                bundles_dir_override=inc_stage / "judge-bundles",
+            )
+            inc_map = load_map(inc_stage, cells=missing_cells, expected_run_id=inc_run_id)
+            new_rows, _ = unblind_rows(
+                json.loads(raw_rows_path.read_text(encoding="utf-8")), inc_map
+            )
+        else:
+            inc_cells_path = inc_stage / "judge-cells.jsonl"
+            inc_cells_path.write_text(
+                "".join(json.dumps(c) + "\n" for c in missing_cells), encoding="utf-8"
+            )
+            raw_rows_path, card_path = judge_sessions(
+                args,
+                run_dir,
+                out_dir,
+                pass_index,
+                passes,
+                judge,
+                False,
+                tag,
+                cells_file_override=inc_cells_path,
+            )
+            new_rows = json.loads(raw_rows_path.read_text(encoding="utf-8"))
+    else:
+        raw_rows_path = out_dir / f"{tag}.rows.json"
+        existing_manifest = (
+            json.loads(existing_manifest_path.read_text(encoding="utf-8"))
+            if existing_manifest_path.is_file()
+            else {}
+        )
+        synth_card = {
+            "agent": judge.get("agent"),
+            "agent_version": existing_manifest.get("agent_version", ""),
+            "model": judge.get("model"),
+            "reasoning_effort": judge.get("effort"),
+            "sampling": existing_manifest.get("sampling", "provider default"),
+            "started_at": existing_manifest.get("started_at", ""),
+            "finished_at": existing_manifest.get("finished_at", ""),
+            "blinded": blind,
+        }
+        base = out_dir / f"{tag}.md"
+        base.with_suffix(".md.card.json").write_text(
+            json.dumps(synth_card, indent=1), encoding="utf-8"
+        )
+        card_path = judge_card(base, pass_index=pass_index, passes=passes)
+        new_rows = []
+
+    new_by_pair = {(str(r["scenario_id"]), str(r["backend_id"])): r for r in new_rows}
+    merged_unblinded: list[dict[str, Any]] = []
+    for c in all_cells:
+        pair = (str(c["scenario_id"]), str(c["backend_id"]))
+        if pair in existing_by_pair:
+            merged_unblinded.append(dict(existing_by_pair[pair]))
+        elif pair in new_by_pair:
+            merged_unblinded.append(dict(new_by_pair[pair]))
+
+    if blind:
+        full_map = load_map(run_dir, cells=all_cells)
+        arm_to_letter = {
+            sid: {arm: letter for letter, arm in mapping.items()}
+            for sid, mapping in full_map.items()
+        }
+        final_rows = [
+            {
+                **r,
+                "backend_id": arm_to_letter[str(r["scenario_id"])][str(r["backend_id"])],
+                "blinded": True,
+            }
+            for r in merged_unblinded
+        ]
+    else:
+        final_rows = merged_unblinded
+
+    raw_rows_path.write_text(json.dumps(final_rows), encoding="utf-8")
+    return raw_rows_path, card_path
+
+
 def judge_passes(
     args: Any, run_dir: Path, out_dir: Path, keep: list[str] | None = None
 ) -> list[str]:
@@ -992,6 +1136,7 @@ def judge_passes(
     judges = parse_judges(args)
     blind = bool(getattr(args, "blind", False))
     adding = bool(getattr(args, "add", False))
+    incremental = bool(getattr(args, "incremental", False))
     has_human = _has_human_judge(judges)
 
     pending: dict[str, Any] | None = None
@@ -1007,6 +1152,9 @@ def judge_passes(
         saved_out = Path(str(pending.get("out_dir") or out_dir))
         if saved_out.is_dir():
             out_dir = saved_out
+    elif incremental and not adding:
+        allocations = [(judge, 0, int(judge["passes"])) for judge in judges]
+        (run_dir / "judges" / "canonical.json").unlink(missing_ok=True)
     else:
         allocations = _reserve_judge_passes(run_dir, judges)
         if has_human:
@@ -1040,7 +1188,12 @@ def judge_passes(
                     actors.append(finalized_tags[tag])
                     done_by_key[key] = done_by_key.get(key, 0) + 1
                     continue
-                rows, card = judge_sessions(args, run_dir, out_dir, i, end, judge, blind, tag)
+                if incremental and not adding:
+                    rows, card = _prepare_incremental_judge_pass(
+                        args, run_dir, out_dir, i, end, judge, blind, tag
+                    )
+                else:
+                    rows, card = judge_sessions(args, run_dir, out_dir, i, end, judge, blind, tag)
                 with _run_judge_lock(run_dir):
                     cmd = [
                         sys.executable,
@@ -1167,7 +1320,11 @@ def run_judge_command(args: Any) -> int:
 
     args._judge_stamp = stamp
 
-    need_prep = pending is None or not (run_dir / "judge-cells.jsonl").is_file()
+    need_prep = (
+        pending is None
+        or bool(getattr(args, "incremental", False))
+        or not (run_dir / "judge-cells.jsonl").is_file()
+    )
     if args.blind and not any((run_dir / "judge-bundles").glob("*.jsonl")):
         need_prep = True
     if need_prep:

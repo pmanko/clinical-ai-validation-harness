@@ -338,3 +338,180 @@ def test_per_scenario_reference_date_overrides_unset_run_reference_date(
     }
     assert rows["date-aloice-last-visit-exact"]["reference_date"] is None
     assert rows["d631-anc-progression-delivery"]["reference_date"] == "2026-11-26"
+
+
+def test_three_tier_closeout_v2_and_grata_readiness(capsys):
+    cset = load_comparison_set(DATA_ROOT / "comparison_sets" / "three-tier-closeout-v2.json")
+    assert cset.id == "three-tier-closeout-v2"
+    assert len(cset.backend_ids) == 9
+    assert len(cset.scenario_ids) == 34
+    assert len(cset.backend_ids) * len(cset.scenario_ids) == 306
+
+    rc = cli.main(
+        ["validate", "check", "three-tier-closeout-v2", "--data-root", str(DATA_ROOT)],
+        project_root=ROOT,
+    )
+    assert rc == 0
+    assert "three-tier-closeout-v2: chartsearchai transport, 9 compatible arms" in capsys.readouterr().out
+
+    arm_meta = json.loads(
+        (DATA_ROOT / "arm_metadata" / "three-tier-closeout-v2.json").read_text(encoding="utf-8")
+    )
+    for bid in cset.backend_ids:
+        assert bid in arm_meta
+        assert all(m.get("open_weight") is True for m in arm_meta[bid]["models"])
+
+    # Grata House 1.0 southbound readiness entries resolve cleanly in backends.json and arm_metadata
+    grata_backends = resolve_backends(
+        ["api-hub-grata-house1-pro", "api-hub-grata-house1-flash"],
+        DATA_ROOT / "backends.json",
+    )
+    assert [b.model_name for b in grata_backends] == ["grata-house-1-pro", "grata-house-1-flash"]
+    assert arm_meta["api-hub-grata-house1-pro"]["config"]["grata_model"] == "house-1.0-pro"
+    assert arm_meta["api-hub-grata-house1-flash"]["config"]["grata_model"] == "house-1.0-flash"
+
+
+def test_incremental_blind_judging_grades_only_new_arms_and_preserves_prior_scores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(
+        "harness.validate.live_dashboard.ensure_live_dashboard",
+        lambda **kwargs: None,
+    )
+    arm_meta = json.loads(
+        (DATA_ROOT / "arm_metadata" / "three-tier-closeout-v2.json").read_text(encoding="utf-8")
+    )
+    subset_scenarios = ["date-aloice-last-visit-exact", "abstain-out-of-chart"]
+    run_dir = tmp_path / "inc-judge-run"
+
+    client = _FakeTierClient("tier1")
+    run_comparison(
+        comparison_set_id="three-tier-closeout-v2",
+        client=client,
+        data_root=DATA_ROOT,
+        output_dir=tmp_path,
+        run_dir=run_dir,
+        backend_ids=["gpu-hub-gemma4-12b", "api-hub-gemma4-26b"],
+        scenario_ids=subset_scenarios,
+        reference_date="2026-11-26",
+        arm_metadata=arm_meta,
+    )
+
+    judge_calls: list[list[tuple[str, str]]] = []
+
+    def fake_run_judge_role(args, workdir: Path, prompt: str, out: Path, *, agent: str, env=None):
+        cells_files = sorted(workdir.glob("*.jsonl"))
+        assert len(cells_files) == 1
+        seen_pairs = []
+        verdicts = []
+        for line in cells_files[0].read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            cell = json.loads(line)
+            seen_pairs.append((cell["scenario_id"], cell["backend_id"]))
+            verdicts.append(
+                {
+                    "scenario_id": cell["scenario_id"],
+                    "backend_id": cell["backend_id"],
+                    "accuracy": 9 if agent == "claude" else 8,
+                    "completeness": 9,
+                    "relevance": 10,
+                    "abstention_outcome": "correct" if cell.get("should_abstain") else "n-a",
+                    "citation_groundedness": "supported",
+                    "harm": False,
+                    "note": f"scored by {agent}",
+                }
+            )
+        judge_calls.append(seen_pairs)
+        text = "```json\n" + json.dumps(verdicts) + "\n```\n"
+        out.write_text(text, encoding="utf-8")
+        card = {
+            "agent": agent,
+            "agent_version": "1.0",
+            "model": (env or {}).get("REVIEW_MODEL", "m"),
+            "reasoning_effort": (env or {}).get("REVIEW_REASONING", "high"),
+            "sampling": "provider default",
+            "role": "judge",
+            "started_at": "2026-12-04T00:00:00Z",
+            "finished_at": "2026-12-04T00:01:00Z",
+        }
+        Path(f"{out}.card.json").write_text(json.dumps(card) + "\n", encoding="utf-8")
+        return text
+
+    monkeypatch.setattr("harness.validate.judge_runner.run_judge_role", fake_run_judge_role)
+
+    # Initial blind 2-judge pass over 2 arms × 2 scenarios = 4 cells per judge (2 scenario sessions × 2 judges = 4 calls)
+    rc1 = cli.main(
+        [
+            "validate",
+            "judge",
+            "--run-dir",
+            str(run_dir),
+            "--blind",
+            "--judge",
+            "claude:claude-opus-5-5:high:1",
+            "--judge",
+            "codex:gpt-6-astra:high:1",
+        ],
+        project_root=ROOT,
+    )
+    assert rc1 == 0
+    assert len(judge_calls) == 4
+    assert all(len(c) == 2 for c in judge_calls)
+
+    # Mutate one prior cell's accuracy to sentinel 7 in claude's pass to prove exact preservation!
+    claude_jsonl = run_dir / "judges" / "claude-claude-opus-5-5-high-p1" / "judge.jsonl"
+    orig_claude_rows = [json.loads(l) for l in claude_jsonl.read_text().splitlines() if l.strip()]
+    orig_claude_rows[0]["accuracy"] = 7
+    claude_jsonl.write_text("".join(json.dumps(r) + "\n" for r in orig_claude_rows), encoding="utf-8")
+    sentinel_pair = (orig_claude_rows[0]["scenario_id"], orig_claude_rows[0]["backend_id"])
+
+    # Add a 3rd arm (`api-hub-qwen4-35b`) via `--resume --in-place`
+    run_comparison(
+        comparison_set_id="three-tier-closeout-v2",
+        client=_FakeTierClient("tier3"),
+        data_root=DATA_ROOT,
+        output_dir=tmp_path,
+        resume_from=run_dir,
+        in_place=True,
+        backend_ids=["api-hub-qwen4-35b"],
+        scenario_ids=subset_scenarios,
+        reference_date="2026-11-26",
+        arm_metadata=arm_meta,
+    )
+
+    judge_calls.clear()
+    rc2 = cli.main(
+        [
+            "validate",
+            "judge",
+            "--run-dir",
+            str(run_dir),
+            "--blind",
+            "--incremental",
+            "--judge",
+            "claude:claude-opus-5-5:high:1",
+            "--judge",
+            "codex:gpt-6-astra:high:1",
+        ],
+        project_root=ROOT,
+    )
+    assert rc2 == 0
+    # Only the 1 new arm per scenario was sent to each judge (len == 1 per session, blinded as 'A')!
+    assert len(judge_calls) == 4
+    assert all(len(c) == 1 and c[0][1] == "A" for c in judge_calls)
+
+    updated_claude = {
+        (r["scenario_id"], r["backend_id"]): r
+        for r in [json.loads(l) for l in claude_jsonl.read_text().splitlines() if l.strip()]
+    }
+    assert len(updated_claude) == 6
+    assert updated_claude[sentinel_pair]["accuracy"] == 7
+
+    canon = [json.loads(l) for l in (run_dir / "judge.jsonl").read_text().splitlines() if l.strip()]
+    assert len(canon) == 6
+    assert {r["backend_id"] for r in canon} == {
+        "gpu-hub-gemma4-12b",
+        "api-hub-gemma4-26b",
+        "api-hub-qwen4-35b",
+    }
