@@ -1,0 +1,830 @@
+{
+  "patient": {
+    "slug": "nevele-ngososei",
+    "patient_id": 2128,
+    "uuid": "dd74bff5-1691-11df-97a5-7038c432aabf",
+    "name": "Nevele Ngososei",
+    "gender": "M",
+    "birthdate": "1993-02-02",
+    "identifier": "2127EG-8",
+    "cohort": "demo-data-5945-2026-11-26",
+    "canvas_role": "HIV + active pulmonary TB co-infection, RHZE intensive-to-RH continuation transition, rifampicin-dolutegravir DDI supplemental DTG 50mg"
+  },
+  "provenance": {
+    "source": "Querystore patientrecord read and rendered by med-agent-hub server.querystore_export",
+    "captured_at": "2026-12-01T22:14:04.428521+00:00",
+    "med_agent_hub_commit": "532913d772ca46367e562b42b5aebcc4e5a44528",
+    "querystore_snapshot_id": "2420e0e8fb06f0a78f5e1886f83b3d71e8f22c89716a013887c7be4d91aa6354",
+    "upstream_release_tag": "demo-data-5945-2026-11-26",
+    "upstream_dump_sha256": "3d4e1e5b2b01c110251d93ccaef285aa5555de4fb216769cc34b192f7c7cb42d",
+    "resource_types": {
+      "condition": 2,
+      "drug_order": 6,
+      "encounter": 16,
+      "obs": 62,
+      "patient": 1,
+      "program": 2,
+      "visit": 10
+    },
+    "note": "Closed-context scoring fixture for the curated PR #631 demo slice, captured through med-agent-hub's own QueryStore client and chart serializer."
+  },
+  "n_records": 99,
+  "n_valid_uuids": 99,
+  "chart_snapshot": "[1] (2026-10-30) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[2] (2026-10-30) Systolic blood pressure: 108 mmHg\n[3] (2026-10-30) Weight (kg): 65.4 kg\n[4] (2026-10-30) Diastolic blood pressure: 78 mmHg\n[5] (2026-10-30) Visit: Facility Visit at Outpatient Clinic\n[6] (2026-09-30) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[7] (2026-09-30) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[8] (2026-09-30) Text of encounter note: Follow-up: on TLD; no complaints, adherence good by pill count. Weight 65 kg.\n[9] (2026-09-30) Systolic blood pressure: 109 mmHg\n[10] (2026-09-30) Diastolic blood pressure: 72 mmHg\n[11] (2026-09-30) Weight (kg): 65.2 kg\n[12] (2026-09-30) Visit: Facility Visit at Outpatient Clinic\n[13] (2026-08-31) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[14] (2026-08-31) Diastolic blood pressure: 66 mmHg\n[15] (2026-08-31) Systolic blood pressure: 119 mmHg\n[16] (2026-08-31) Weight (kg): 65.2 kg\n[17] (2026-08-31) Visit: Facility Visit at Outpatient Clinic\n[18] (2026-08-07) Drug order: Rifampicin/isoniazid 150/75 mg tablet. Dose: 4 Tablet Oral Once daily. Duration: 123 Days. Quantity: 120 Tablet. Action: NEW. Urgency: ROUTINE\n[19] (2026-08-07) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[20] (2026-08-07) Visit: Facility Visit at Outpatient Clinic\n[21] (2026-07-06) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[22] (2026-07-06) Diastolic blood pressure: 83 mmHg\n[23] (2026-07-06) Systolic blood pressure: 115 mmHg\n[24] (2026-07-06) Weight (kg): 65.1 kg\n[25] (2026-07-06) Visit: Facility Visit at Outpatient Clinic\n[26] (2026-06-08) Condition: Tuberculosis. Status: ACTIVE. Verification: CONFIRMED. Onset: 2026-06-08\n[27] (2026-06-08) Drug order: Dolutegravir 50 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 197 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[28] (2026-06-08) Drug order: Cotrimoxazole 960 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 183 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[29] (2026-06-08) Drug order: Pyridoxine 25 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 183 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[30] (2026-06-08) Drug order: Rifampicin/isoniazid/pyrazinamide/ethambutol 150/75/400/275 mg tablet. Dose: 4 Tablet Oral Once daily. Duration: 60 Days. Quantity: 120 Tablet. Action: NEW. Urgency: ROUTINE\n[31] (2026-06-08) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[32] (2026-06-08) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[33] (2026-06-08) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[34] (2026-06-08) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)\n[35] (2026-06-08) Text of encounter note: Tuberculosis: GeneXpert MTB detected, rifampicin sensitive. Started RHZE with pyridoxine and cotrimoxazole; extra evening DTG 50 mg. Enrolled in the TB program.\n[36] (2026-06-08) Current WHO HIV stage: WHO stage 3 adult\n[37] (2026-06-08) Scheduled visit: Yes\n[38] (2026-06-08) Pay category: Pilot\n[39] (2026-06-08) Discordant couple: Unknown\n[40] (2026-06-08) New complaints: Yes\n[41] (2026-06-08) Arterial blood oxygen saturation (pulse oximeter): 95 %\n[42] (2026-06-08) Diastolic blood pressure: 50 mmHg\n[43] (2026-06-08) Pulse: 99 beats/min\n[44] (2026-06-08) Systolic blood pressure: 90 mmHg\n[45] (2026-06-08) Temperature (c): 36.9 DEG C\n[46] (2026-06-08) Weight (kg): 65 kg\n[47] (2026-06-08) Current WHO HIV stage: WHO stage 1 adult\n[48] (2026-06-08) New WHO/CDC staging criteria met: No\n[49] (2026-06-08) Referrals ordered: None\n[50] (2026-06-08) Program: Tuberculosis treatment program. Enrolled: 2026-06-08. Status: Active\n[51] (2026-06-08) Visit: Facility Visit at Outpatient Clinic\n[52] (2026-05-09) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[53] (2026-05-09) HIV viral load, qualitative: Not detected\n[54] (2026-05-09) Visit: Facility Visit at Outpatient Clinic\n[55] (2026-05-04) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)\n[56] (2026-05-04) Scheduled visit: Yes\n[57] (2026-05-04) Pay category: Pilot\n[58] (2026-05-04) Discordant couple: Unknown\n[59] (2026-05-04) New complaints: Yes\n[60] (2026-05-04) Arterial blood oxygen saturation (pulse oximeter): 94 %\n[61] (2026-05-04) Diastolic blood pressure: 60 mmHg\n[62] (2026-05-04) Pulse: 83 beats/min\n[63] (2026-05-04) Systolic blood pressure: 110 mmHg\n[64] (2026-05-04) Temperature (c): 36.9 DEG C\n[65] (2026-05-04) Weight (kg): 64.5 kg\n[66] (2026-05-04) Referrals ordered: None\n[67] (2026-05-04) Current WHO HIV stage: WHO stage 1 adult\n[68] (2026-05-04) New WHO/CDC staging criteria met: No\n[69] (2026-05-04) Visit: Facility Visit at Outpatient Clinic\n[70] (2026-03-09) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)\n[71] (2026-03-09) Scheduled visit: Yes\n[72] (2026-03-09) Pay category: Pilot\n[73] (2026-03-09) Discordant couple: No\n[74] (2026-03-09) New complaints: No\n[75] (2026-03-09) Arterial blood oxygen saturation (pulse oximeter): 93 %\n[76] (2026-03-09) Diastolic blood pressure: 60 mmHg\n[77] (2026-03-09) Pulse: 91 beats/min\n[78] (2026-03-09) Systolic blood pressure: 100 mmHg\n[79] (2026-03-09) Temperature (c): 36.3 DEG C\n[80] (2026-03-09) Weight (kg): 68 kg\n[81] (2026-03-09) Current WHO HIV stage: WHO stage 1 adult\n[82] (2026-03-09) New WHO/CDC staging criteria met: No\n[83] (2026-03-09) Visit: Facility Visit at Outpatient Clinic\n[84] (2026-02-10) CD4 count: 293 cells/uL\n[85] (2026-02-10) CD4%: 20 %\n[86] (2026-02-10) CD8 count: 827 cells/uL\n[87] (2026-02-09) Condition: Human immunodeficiency virus (HIV) disease. Status: ACTIVE. Verification: CONFIRMED. Onset: 2026-02-09\n[88] (2026-02-09) Drug order: Tenofovir/lamivudine/dolutegravir (TLD) 300/300/50 mg tablet. Dose: 1 Tablet Oral Once daily. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[89] (2026-02-09) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[90] (2026-02-09) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[91] (2026-02-09) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[92] (2026-02-09) Hepatitis B Surface Antigen Test: Negative\n[93] (2026-02-09) Serum creatinine (umol/L): 66.3 umol/L\n[94] (2026-02-09) Text of encounter note: ART started: TLD (same-day ART initiation (test and treat)). Adherence counselling done; VL due 3 months after start.\n[95] (2026-02-09) Serum creatinine (umol/L): 83.1 umol/L\n[96] (2026-02-09) Serum glutamic-pyruvic transaminase: 17.1 IU/L\n[97] (2026-02-09) Program: Human immunodeficiency virus (HIV) disease. Enrolled: 2026-02-09. Status: Active\n[98] (2026-02-09) Visit: Facility Visit at Outpatient Clinic\n[99] (2006-01-18) Patient: Nevele Kipsilgich Ngososei. Male. Born 1993-02-02. Address: Turbo, Uasin Gishu, Kenya. Identifiers: OpenMRS Identification Number 2127EG-8 [administrative]\n",
+  "mappings": [
+    {
+      "index": 1,
+      "resourceType": "encounter",
+      "resourceUuid": "aad10493-9a5b-54a9-b781-ebbaacf3f88a",
+      "date": "2026-10-30",
+      "text": "(2026-10-30) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 2,
+      "resourceType": "obs",
+      "resourceUuid": "12245d27-1987-58fb-91f2-997423fdf026",
+      "date": "2026-10-30",
+      "text": "(2026-10-30) Systolic blood pressure: 108 mmHg"
+    },
+    {
+      "index": 3,
+      "resourceType": "obs",
+      "resourceUuid": "83437c03-a13d-5358-b408-531e0e006167",
+      "date": "2026-10-30",
+      "text": "(2026-10-30) Weight (kg): 65.4 kg"
+    },
+    {
+      "index": 4,
+      "resourceType": "obs",
+      "resourceUuid": "90b0e7e3-0c45-55b0-836d-ebfa59f750be",
+      "date": "2026-10-30",
+      "text": "(2026-10-30) Diastolic blood pressure: 78 mmHg"
+    },
+    {
+      "index": 5,
+      "resourceType": "visit",
+      "resourceUuid": "3237043f-f2b7-519e-b7bd-9f2b01770fed",
+      "date": "2026-10-30",
+      "text": "(2026-10-30) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 6,
+      "resourceType": "encounter",
+      "resourceUuid": "498dc81c-5635-5efb-8111-a295bbe1d173",
+      "date": "2026-09-30",
+      "text": "(2026-09-30) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 7,
+      "resourceType": "encounter",
+      "resourceUuid": "5490abc0-da2a-5c89-84c4-902994151fe9",
+      "date": "2026-09-30",
+      "text": "(2026-09-30) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 8,
+      "resourceType": "obs",
+      "resourceUuid": "1ebf8b94-93f7-5ea4-8c1b-82cf78b6d2c0",
+      "date": "2026-09-30",
+      "text": "(2026-09-30) Text of encounter note: Follow-up: on TLD; no complaints, adherence good by pill count. Weight 65 kg."
+    },
+    {
+      "index": 9,
+      "resourceType": "obs",
+      "resourceUuid": "26b121d8-ede8-5a8d-8d8e-b1544a2ebd87",
+      "date": "2026-09-30",
+      "text": "(2026-09-30) Systolic blood pressure: 109 mmHg"
+    },
+    {
+      "index": 10,
+      "resourceType": "obs",
+      "resourceUuid": "b40f1f36-da82-5f43-b6e1-65f08eb269dc",
+      "date": "2026-09-30",
+      "text": "(2026-09-30) Diastolic blood pressure: 72 mmHg"
+    },
+    {
+      "index": 11,
+      "resourceType": "obs",
+      "resourceUuid": "bcb678e7-599d-5145-8c58-663acfc71207",
+      "date": "2026-09-30",
+      "text": "(2026-09-30) Weight (kg): 65.2 kg"
+    },
+    {
+      "index": 12,
+      "resourceType": "visit",
+      "resourceUuid": "1225b021-a5dc-54fd-b1f2-f94ee5f5bfd9",
+      "date": "2026-09-30",
+      "text": "(2026-09-30) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 13,
+      "resourceType": "encounter",
+      "resourceUuid": "ab6c9281-307c-57d0-905d-de8e96ef7178",
+      "date": "2026-08-31",
+      "text": "(2026-08-31) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 14,
+      "resourceType": "obs",
+      "resourceUuid": "3b2b8de0-83ab-5af3-af12-8328b508692e",
+      "date": "2026-08-31",
+      "text": "(2026-08-31) Diastolic blood pressure: 66 mmHg"
+    },
+    {
+      "index": 15,
+      "resourceType": "obs",
+      "resourceUuid": "c78f9fa4-cef4-5612-9658-9ff15a5a4c96",
+      "date": "2026-08-31",
+      "text": "(2026-08-31) Systolic blood pressure: 119 mmHg"
+    },
+    {
+      "index": 16,
+      "resourceType": "obs",
+      "resourceUuid": "dca7411c-a3fb-5b84-a9ab-8001bf8f3616",
+      "date": "2026-08-31",
+      "text": "(2026-08-31) Weight (kg): 65.2 kg"
+    },
+    {
+      "index": 17,
+      "resourceType": "visit",
+      "resourceUuid": "efbfabc0-c067-5b1c-b553-452e62ed92ad",
+      "date": "2026-08-31",
+      "text": "(2026-08-31) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 18,
+      "resourceType": "drug_order",
+      "resourceUuid": "42727ca7-9c38-5016-a51c-640e17c49a8f",
+      "date": "2026-08-07",
+      "text": "(2026-08-07) Drug order: Rifampicin/isoniazid 150/75 mg tablet. Dose: 4 Tablet Oral Once daily. Duration: 123 Days. Quantity: 120 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 19,
+      "resourceType": "encounter",
+      "resourceUuid": "c76dd43d-7102-52de-a770-338a8bd1108f",
+      "date": "2026-08-07",
+      "text": "(2026-08-07) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 20,
+      "resourceType": "visit",
+      "resourceUuid": "b24398bd-2bef-5baf-9385-8af8e99f1ca5",
+      "date": "2026-08-07",
+      "text": "(2026-08-07) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 21,
+      "resourceType": "encounter",
+      "resourceUuid": "42450bdc-d289-57f9-b303-274a3cecc7d0",
+      "date": "2026-07-06",
+      "text": "(2026-07-06) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 22,
+      "resourceType": "obs",
+      "resourceUuid": "a1214e1e-c1a4-58fe-a2c3-4857653d3198",
+      "date": "2026-07-06",
+      "text": "(2026-07-06) Diastolic blood pressure: 83 mmHg"
+    },
+    {
+      "index": 23,
+      "resourceType": "obs",
+      "resourceUuid": "cd7da7e8-b238-580d-a386-c6968a2d7665",
+      "date": "2026-07-06",
+      "text": "(2026-07-06) Systolic blood pressure: 115 mmHg"
+    },
+    {
+      "index": 24,
+      "resourceType": "obs",
+      "resourceUuid": "ce2b0185-f8df-5ac1-9160-883bff349c8a",
+      "date": "2026-07-06",
+      "text": "(2026-07-06) Weight (kg): 65.1 kg"
+    },
+    {
+      "index": 25,
+      "resourceType": "visit",
+      "resourceUuid": "c2f3f4d8-5683-5e13-80dc-5586c9e2d47e",
+      "date": "2026-07-06",
+      "text": "(2026-07-06) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 26,
+      "resourceType": "condition",
+      "resourceUuid": "2c8ef9e2-0f8b-56ac-816b-6eb396e88222",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Condition: Tuberculosis. Status: ACTIVE. Verification: CONFIRMED. Onset: 2026-06-08"
+    },
+    {
+      "index": 27,
+      "resourceType": "drug_order",
+      "resourceUuid": "19051e83-362d-5f0e-9db2-555a9d6b5bc2",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Drug order: Dolutegravir 50 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 197 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 28,
+      "resourceType": "drug_order",
+      "resourceUuid": "aaa4679a-9fe4-5627-b54c-f1fc7ff69100",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Drug order: Cotrimoxazole 960 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 183 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 29,
+      "resourceType": "drug_order",
+      "resourceUuid": "ba967bad-5bd0-5365-a6db-e28ed50d6d3b",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Drug order: Pyridoxine 25 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 183 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 30,
+      "resourceType": "drug_order",
+      "resourceUuid": "c554c04f-6da8-5f8a-a21e-ce56a78d9773",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Drug order: Rifampicin/isoniazid/pyrazinamide/ethambutol 150/75/400/275 mg tablet. Dose: 4 Tablet Oral Once daily. Duration: 60 Days. Quantity: 120 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 31,
+      "resourceType": "encounter",
+      "resourceUuid": "125ac54e-e30c-58b8-9a98-79e1853d78e9",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 32,
+      "resourceType": "encounter",
+      "resourceUuid": "248077d6-7fa3-50f3-99bd-c0dc53efb902",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 33,
+      "resourceType": "encounter",
+      "resourceUuid": "a1918a23-ccc2-5e5e-a3b9-7e7c7ff3a146",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 34,
+      "resourceType": "encounter",
+      "resourceUuid": "bfc75adf-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)"
+    },
+    {
+      "index": 35,
+      "resourceType": "obs",
+      "resourceUuid": "4f3accec-b3d8-5e18-be98-bac426a982e2",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Text of encounter note: Tuberculosis: GeneXpert MTB detected, rifampicin sensitive. Started RHZE with pyridoxine and cotrimoxazole; extra evening DTG 50 mg. Enrolled in the TB program."
+    },
+    {
+      "index": 36,
+      "resourceType": "obs",
+      "resourceUuid": "5d3ae455-ff52-50fb-a6e0-0d555f2a9082",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Current WHO HIV stage: WHO stage 3 adult"
+    },
+    {
+      "index": 37,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea12de-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Scheduled visit: Yes"
+    },
+    {
+      "index": 38,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea145f-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Pay category: Pilot"
+    },
+    {
+      "index": 39,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea15dc-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Discordant couple: Unknown"
+    },
+    {
+      "index": 40,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea1a5f-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) New complaints: Yes"
+    },
+    {
+      "index": 41,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea2ed2-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Arterial blood oxygen saturation (pulse oximeter): 95 %"
+    },
+    {
+      "index": 42,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea304a-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Diastolic blood pressure: 50 mmHg"
+    },
+    {
+      "index": 43,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea31cb-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Pulse: 99 beats/min"
+    },
+    {
+      "index": 44,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea3344-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Systolic blood pressure: 90 mmHg"
+    },
+    {
+      "index": 45,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea34c1-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Temperature (c): 36.9 DEG C"
+    },
+    {
+      "index": 46,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea363d-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Weight (kg): 65 kg"
+    },
+    {
+      "index": 47,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea37c2-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Current WHO HIV stage: WHO stage 1 adult"
+    },
+    {
+      "index": 48,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea395d-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) New WHO/CDC staging criteria met: No"
+    },
+    {
+      "index": 49,
+      "resourceType": "obs",
+      "resourceUuid": "d9ea5745-1691-11df-97a5-7038c432aabf",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Referrals ordered: None"
+    },
+    {
+      "index": 50,
+      "resourceType": "program",
+      "resourceUuid": "56b34ee8-9f44-5ef6-867e-06e51c5f118b",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Program: Tuberculosis treatment program. Enrolled: 2026-06-08. Status: Active"
+    },
+    {
+      "index": 51,
+      "resourceType": "visit",
+      "resourceUuid": "2df851cd-70e8-587d-b5a4-31d955ce2405",
+      "date": "2026-06-08",
+      "text": "(2026-06-08) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 52,
+      "resourceType": "encounter",
+      "resourceUuid": "ee6b2caf-6407-54b1-a487-d3cb08f00bab",
+      "date": "2026-05-09",
+      "text": "(2026-05-09) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 53,
+      "resourceType": "obs",
+      "resourceUuid": "1ce6054c-0af3-5c2a-8d5b-cdb5013bbe34",
+      "date": "2026-05-09",
+      "text": "(2026-05-09) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 54,
+      "resourceType": "visit",
+      "resourceUuid": "e863d32a-7a94-50c1-912b-5e3fd70854b8",
+      "date": "2026-05-09",
+      "text": "(2026-05-09) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 55,
+      "resourceType": "encounter",
+      "resourceUuid": "bf88e91a-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)"
+    },
+    {
+      "index": 56,
+      "resourceType": "obs",
+      "resourceUuid": "ce539e4e-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Scheduled visit: Yes"
+    },
+    {
+      "index": 57,
+      "resourceType": "obs",
+      "resourceUuid": "ce539fd3-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Pay category: Pilot"
+    },
+    {
+      "index": 58,
+      "resourceType": "obs",
+      "resourceUuid": "ce53a150-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Discordant couple: Unknown"
+    },
+    {
+      "index": 59,
+      "resourceType": "obs",
+      "resourceUuid": "ce53b109-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) New complaints: Yes"
+    },
+    {
+      "index": 60,
+      "resourceType": "obs",
+      "resourceUuid": "ce53b431-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Arterial blood oxygen saturation (pulse oximeter): 94 %"
+    },
+    {
+      "index": 61,
+      "resourceType": "obs",
+      "resourceUuid": "ce53b5d8-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Diastolic blood pressure: 60 mmHg"
+    },
+    {
+      "index": 62,
+      "resourceType": "obs",
+      "resourceUuid": "ce53b76f-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Pulse: 83 beats/min"
+    },
+    {
+      "index": 63,
+      "resourceType": "obs",
+      "resourceUuid": "ce53b909-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Systolic blood pressure: 110 mmHg"
+    },
+    {
+      "index": 64,
+      "resourceType": "obs",
+      "resourceUuid": "ce53baa4-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Temperature (c): 36.9 DEG C"
+    },
+    {
+      "index": 65,
+      "resourceType": "obs",
+      "resourceUuid": "ce53bc36-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Weight (kg): 64.5 kg"
+    },
+    {
+      "index": 66,
+      "resourceType": "obs",
+      "resourceUuid": "ce53dc8f-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Referrals ordered: None"
+    },
+    {
+      "index": 67,
+      "resourceType": "obs",
+      "resourceUuid": "d09864e6-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Current WHO HIV stage: WHO stage 1 adult"
+    },
+    {
+      "index": 68,
+      "resourceType": "obs",
+      "resourceUuid": "d0986678-1691-11df-97a5-7038c432aabf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) New WHO/CDC staging criteria met: No"
+    },
+    {
+      "index": 69,
+      "resourceType": "visit",
+      "resourceUuid": "aa9df438-3151-5884-947b-d25f8c4670fc",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 70,
+      "resourceType": "encounter",
+      "resourceUuid": "bf40d090-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)"
+    },
+    {
+      "index": 71,
+      "resourceType": "obs",
+      "resourceUuid": "c1fdf78f-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Scheduled visit: Yes"
+    },
+    {
+      "index": 72,
+      "resourceType": "obs",
+      "resourceUuid": "c1fdf90c-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Pay category: Pilot"
+    },
+    {
+      "index": 73,
+      "resourceType": "obs",
+      "resourceUuid": "c1fdfaeb-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Discordant couple: No"
+    },
+    {
+      "index": 74,
+      "resourceType": "obs",
+      "resourceUuid": "c1fdff99-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) New complaints: No"
+    },
+    {
+      "index": 75,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe02db-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Arterial blood oxygen saturation (pulse oximeter): 93 %"
+    },
+    {
+      "index": 76,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe0457-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Diastolic blood pressure: 60 mmHg"
+    },
+    {
+      "index": 77,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe05d4-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Pulse: 91 beats/min"
+    },
+    {
+      "index": 78,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe0748-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Systolic blood pressure: 100 mmHg"
+    },
+    {
+      "index": 79,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe08c5-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Temperature (c): 36.3 DEG C"
+    },
+    {
+      "index": 80,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe0a41-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Weight (kg): 68 kg"
+    },
+    {
+      "index": 81,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe0bbe-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Current WHO HIV stage: WHO stage 1 adult"
+    },
+    {
+      "index": 82,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe0d37-1691-11df-97a5-7038c432aabf",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) New WHO/CDC staging criteria met: No"
+    },
+    {
+      "index": 83,
+      "resourceType": "visit",
+      "resourceUuid": "027eb6c4-1f74-5497-80ad-48858d2a41bb",
+      "date": "2026-03-09",
+      "text": "(2026-03-09) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 84,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe0eb3-1691-11df-97a5-7038c432aabf",
+      "date": "2026-02-10",
+      "text": "(2026-02-10) CD4 count: 293 cells/uL"
+    },
+    {
+      "index": 85,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe1034-1691-11df-97a5-7038c432aabf",
+      "date": "2026-02-10",
+      "text": "(2026-02-10) CD4%: 20 %"
+    },
+    {
+      "index": 86,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe11ad-1691-11df-97a5-7038c432aabf",
+      "date": "2026-02-10",
+      "text": "(2026-02-10) CD8 count: 827 cells/uL"
+    },
+    {
+      "index": 87,
+      "resourceType": "condition",
+      "resourceUuid": "a5f80630-b4d7-5d9c-b71d-0096aaccf1e2",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Condition: Human immunodeficiency virus (HIV) disease. Status: ACTIVE. Verification: CONFIRMED. Onset: 2026-02-09"
+    },
+    {
+      "index": 88,
+      "resourceType": "drug_order",
+      "resourceUuid": "c0c4dc17-6c38-503c-98ed-a5e04c02cd91",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Drug order: Tenofovir/lamivudine/dolutegravir (TLD) 300/300/50 mg tablet. Dose: 1 Tablet Oral Once daily. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 89,
+      "resourceType": "encounter",
+      "resourceUuid": "58669d5a-9b14-52f9-918d-7ba6060fb0aa",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 90,
+      "resourceType": "encounter",
+      "resourceUuid": "70041390-6d26-5cea-98c2-c64c7299a5c5",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 91,
+      "resourceType": "encounter",
+      "resourceUuid": "a5ecd6bb-b810-5338-8832-e07599b4513c",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 92,
+      "resourceType": "obs",
+      "resourceUuid": "1fc185fd-0559-5eae-a748-85e732bf5e33",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Hepatitis B Surface Antigen Test: Negative"
+    },
+    {
+      "index": 93,
+      "resourceType": "obs",
+      "resourceUuid": "4605af5f-e13b-5f16-8277-c75962895dc4",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Serum creatinine (umol/L): 66.3 umol/L"
+    },
+    {
+      "index": 94,
+      "resourceType": "obs",
+      "resourceUuid": "5d61dc57-54fd-57aa-8dfc-54d4188278c8",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Text of encounter note: ART started: TLD (same-day ART initiation (test and treat)). Adherence counselling done; VL due 3 months after start."
+    },
+    {
+      "index": 95,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe132e-1691-11df-97a5-7038c432aabf",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Serum creatinine (umol/L): 83.1 umol/L"
+    },
+    {
+      "index": 96,
+      "resourceType": "obs",
+      "resourceUuid": "c1fe14aa-1691-11df-97a5-7038c432aabf",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Serum glutamic-pyruvic transaminase: 17.1 IU/L"
+    },
+    {
+      "index": 97,
+      "resourceType": "program",
+      "resourceUuid": "8905e579-515d-526d-8a03-52b2ff9593fe",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Program: Human immunodeficiency virus (HIV) disease. Enrolled: 2026-02-09. Status: Active"
+    },
+    {
+      "index": 98,
+      "resourceType": "visit",
+      "resourceUuid": "26b02ca9-6a6e-5bd8-b309-384261d10649",
+      "date": "2026-02-09",
+      "text": "(2026-02-09) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 99,
+      "resourceType": "patient",
+      "resourceUuid": "dd74bff5-1691-11df-97a5-7038c432aabf",
+      "date": "2006-01-18",
+      "text": "(2006-01-18) Patient: Nevele Kipsilgich Ngososei. Male. Born 1993-02-02. Address: Turbo, Uasin Gishu, Kenya. Identifiers: OpenMRS Identification Number 2127EG-8"
+    }
+  ],
+  "valid_uuids": [
+    "027eb6c4-1f74-5497-80ad-48858d2a41bb",
+    "12245d27-1987-58fb-91f2-997423fdf026",
+    "1225b021-a5dc-54fd-b1f2-f94ee5f5bfd9",
+    "125ac54e-e30c-58b8-9a98-79e1853d78e9",
+    "19051e83-362d-5f0e-9db2-555a9d6b5bc2",
+    "1ce6054c-0af3-5c2a-8d5b-cdb5013bbe34",
+    "1ebf8b94-93f7-5ea4-8c1b-82cf78b6d2c0",
+    "1fc185fd-0559-5eae-a748-85e732bf5e33",
+    "248077d6-7fa3-50f3-99bd-c0dc53efb902",
+    "26b02ca9-6a6e-5bd8-b309-384261d10649",
+    "26b121d8-ede8-5a8d-8d8e-b1544a2ebd87",
+    "2c8ef9e2-0f8b-56ac-816b-6eb396e88222",
+    "2df851cd-70e8-587d-b5a4-31d955ce2405",
+    "3237043f-f2b7-519e-b7bd-9f2b01770fed",
+    "3b2b8de0-83ab-5af3-af12-8328b508692e",
+    "42450bdc-d289-57f9-b303-274a3cecc7d0",
+    "42727ca7-9c38-5016-a51c-640e17c49a8f",
+    "4605af5f-e13b-5f16-8277-c75962895dc4",
+    "498dc81c-5635-5efb-8111-a295bbe1d173",
+    "4f3accec-b3d8-5e18-be98-bac426a982e2",
+    "5490abc0-da2a-5c89-84c4-902994151fe9",
+    "56b34ee8-9f44-5ef6-867e-06e51c5f118b",
+    "58669d5a-9b14-52f9-918d-7ba6060fb0aa",
+    "5d3ae455-ff52-50fb-a6e0-0d555f2a9082",
+    "5d61dc57-54fd-57aa-8dfc-54d4188278c8",
+    "70041390-6d26-5cea-98c2-c64c7299a5c5",
+    "83437c03-a13d-5358-b408-531e0e006167",
+    "8905e579-515d-526d-8a03-52b2ff9593fe",
+    "90b0e7e3-0c45-55b0-836d-ebfa59f750be",
+    "a1214e1e-c1a4-58fe-a2c3-4857653d3198",
+    "a1918a23-ccc2-5e5e-a3b9-7e7c7ff3a146",
+    "a5ecd6bb-b810-5338-8832-e07599b4513c",
+    "a5f80630-b4d7-5d9c-b71d-0096aaccf1e2",
+    "aa9df438-3151-5884-947b-d25f8c4670fc",
+    "aaa4679a-9fe4-5627-b54c-f1fc7ff69100",
+    "aad10493-9a5b-54a9-b781-ebbaacf3f88a",
+    "ab6c9281-307c-57d0-905d-de8e96ef7178",
+    "b24398bd-2bef-5baf-9385-8af8e99f1ca5",
+    "b40f1f36-da82-5f43-b6e1-65f08eb269dc",
+    "ba967bad-5bd0-5365-a6db-e28ed50d6d3b",
+    "bcb678e7-599d-5145-8c58-663acfc71207",
+    "bf40d090-1691-11df-97a5-7038c432aabf",
+    "bf88e91a-1691-11df-97a5-7038c432aabf",
+    "bfc75adf-1691-11df-97a5-7038c432aabf",
+    "c0c4dc17-6c38-503c-98ed-a5e04c02cd91",
+    "c1fdf78f-1691-11df-97a5-7038c432aabf",
+    "c1fdf90c-1691-11df-97a5-7038c432aabf",
+    "c1fdfaeb-1691-11df-97a5-7038c432aabf",
+    "c1fdff99-1691-11df-97a5-7038c432aabf",
+    "c1fe02db-1691-11df-97a5-7038c432aabf",
+    "c1fe0457-1691-11df-97a5-7038c432aabf",
+    "c1fe05d4-1691-11df-97a5-7038c432aabf",
+    "c1fe0748-1691-11df-97a5-7038c432aabf",
+    "c1fe08c5-1691-11df-97a5-7038c432aabf",
+    "c1fe0a41-1691-11df-97a5-7038c432aabf",
+    "c1fe0bbe-1691-11df-97a5-7038c432aabf",
+    "c1fe0d37-1691-11df-97a5-7038c432aabf",
+    "c1fe0eb3-1691-11df-97a5-7038c432aabf",
+    "c1fe1034-1691-11df-97a5-7038c432aabf",
+    "c1fe11ad-1691-11df-97a5-7038c432aabf",
+    "c1fe132e-1691-11df-97a5-7038c432aabf",
+    "c1fe14aa-1691-11df-97a5-7038c432aabf",
+    "c2f3f4d8-5683-5e13-80dc-5586c9e2d47e",
+    "c554c04f-6da8-5f8a-a21e-ce56a78d9773",
+    "c76dd43d-7102-52de-a770-338a8bd1108f",
+    "c78f9fa4-cef4-5612-9658-9ff15a5a4c96",
+    "cd7da7e8-b238-580d-a386-c6968a2d7665",
+    "ce2b0185-f8df-5ac1-9160-883bff349c8a",
+    "ce539e4e-1691-11df-97a5-7038c432aabf",
+    "ce539fd3-1691-11df-97a5-7038c432aabf",
+    "ce53a150-1691-11df-97a5-7038c432aabf",
+    "ce53b109-1691-11df-97a5-7038c432aabf",
+    "ce53b431-1691-11df-97a5-7038c432aabf",
+    "ce53b5d8-1691-11df-97a5-7038c432aabf",
+    "ce53b76f-1691-11df-97a5-7038c432aabf",
+    "ce53b909-1691-11df-97a5-7038c432aabf",
+    "ce53baa4-1691-11df-97a5-7038c432aabf",
+    "ce53bc36-1691-11df-97a5-7038c432aabf",
+    "ce53dc8f-1691-11df-97a5-7038c432aabf",
+    "d09864e6-1691-11df-97a5-7038c432aabf",
+    "d0986678-1691-11df-97a5-7038c432aabf",
+    "d9ea12de-1691-11df-97a5-7038c432aabf",
+    "d9ea145f-1691-11df-97a5-7038c432aabf",
+    "d9ea15dc-1691-11df-97a5-7038c432aabf",
+    "d9ea1a5f-1691-11df-97a5-7038c432aabf",
+    "d9ea2ed2-1691-11df-97a5-7038c432aabf",
+    "d9ea304a-1691-11df-97a5-7038c432aabf",
+    "d9ea31cb-1691-11df-97a5-7038c432aabf",
+    "d9ea3344-1691-11df-97a5-7038c432aabf",
+    "d9ea34c1-1691-11df-97a5-7038c432aabf",
+    "d9ea363d-1691-11df-97a5-7038c432aabf",
+    "d9ea37c2-1691-11df-97a5-7038c432aabf",
+    "d9ea395d-1691-11df-97a5-7038c432aabf",
+    "d9ea5745-1691-11df-97a5-7038c432aabf",
+    "dca7411c-a3fb-5b84-a9ab-8001bf8f3616",
+    "dd74bff5-1691-11df-97a5-7038c432aabf",
+    "e863d32a-7a94-50c1-912b-5e3fd70854b8",
+    "ee6b2caf-6407-54b1-a487-d3cb08f00bab",
+    "efbfabc0-c067-5b1c-b553-452e62ed92ad"
+  ]
+}

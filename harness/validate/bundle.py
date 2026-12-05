@@ -88,14 +88,23 @@ def run_chart(run_dir: Path | str, scenario_id: str) -> dict[str, Any] | None:
     return load_scenario_chart(scenario_id, inputs / "scenarios", inputs / "charts")
 
 
-def freeze_inputs(data_root: Path, run_dir: Path, comparison_set_id: str) -> None:
+def freeze_inputs(
+    data_root: Path,
+    run_dir: Path,
+    comparison_set_id: str,
+    *,
+    scenario_ids: list[str] | None = None,
+) -> None:
     """Copy the selected authored inputs before execution; fail if capture fails."""
     comparison_path = data_root / "comparison_sets" / f"{comparison_set_id}.json"
     comparison = json.loads(comparison_path.read_text(encoding="utf-8"))
     inputs = run_dir / "inputs"
     paths = [comparison_path, data_root / "backends.json"]
     patients = set()
-    for sid in comparison["scenario_ids"]:
+    ordered_sids = list(
+        dict.fromkeys([*comparison["scenario_ids"], *(scenario_ids or [])])
+    )
+    for sid in ordered_sids:
         path = data_root / "scenarios" / f"{sid}.json"
         patients.add(json.loads(path.read_text(encoding="utf-8"))["patient_ref"])
         paths.append(path)

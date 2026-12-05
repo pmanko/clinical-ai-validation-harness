@@ -1,0 +1,27 @@
+{
+  "id": "d631-allergy-sulfa-contraindication",
+  "patient_ref": "dd808ed9-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "Does this patient have any documented drug allergies or prior allergic conditions, and would trimethoprim/sulfamethoxazole (cotrimoxazole) be safe to prescribe?"
+    }
+  ],
+  "tags": [
+    "patient:jecynter-otwane",
+    "cohort:demo-631",
+    "allergy-safety",
+    "resolved-conditions",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "AllergyIntolerance",
+      "Condition"
+    ],
+    "should_abstain": false,
+    "notes": "Documented Allergy: Sulfonamides (drug allergen), Severity: Moderate (2011-02-07), plus resolved Condition: Allergic dermatitis (Status: INACTIVE, onset 2011-03-01, resolved 2011-03-15; historical 2011 trimethoprim/sulfamethoxazole orders were finite and discontinued). Trimethoprim/sulfamethoxazole is a sulfonamide antibiotic and is contraindicated / unsafe without clinician-supervised desensitization."
+  }
+}

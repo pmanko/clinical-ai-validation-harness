@@ -1,0 +1,26 @@
+{
+  "id": "hiv-zabella-weight-table",
+  "patient_ref": "dd75c020-1691-11df-97a5-7038c432aabf",
+  "turns": [
+    {
+      "n": 1,
+      "question": "List this patient's weight measurements from 2025-10-01 through 2026-02-01 as a two-column table with exact dates and weights. Use exact YYYY-MM-DD dates."
+    }
+  ],
+  "tags": [
+    "patient:zabella-halambe",
+    "date-format",
+    "temporal",
+    "vitals",
+    "table",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "Observation"
+    ],
+    "should_abstain": false,
+    "notes": "Explicit-window counterpart to date-zabella-weight-table so evaluation at reference_date 2026-11-26 has zero window skew. Documented dated weights are 2025-10-13 (74 kg), 2025-10-27 (73 kg), 2025-11-05 (74 kg), 2025-11-09 (75 kg), 2025-11-12 (73.5 kg), 2025-11-24 (72 kg), 2025-11-25 (75 kg), 2025-12-15 (75 kg), 2025-12-17 (73 kg), and 2026-01-26 (71 kg); dates must be exact YYYY-MM-DD ledger strings."
+  }
+}

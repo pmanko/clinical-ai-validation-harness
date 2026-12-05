@@ -1,0 +1,3959 @@
+{
+  "patient": {
+    "slug": "godwil-kogo",
+    "patient_id": 683,
+    "uuid": "dd661f3d-1691-11df-97a5-7038c432aabf",
+    "name": "Godwil Kogo",
+    "gender": "M",
+    "birthdate": "1973-09-19",
+    "identifier": "682MO-8",
+    "cohort": "demo-data-5945-2026-11-26",
+    "canvas_role": "chronic asthma on salbutamol inhaler + HIV on TLD, five resolved acute illnesses (INACTIVE), 35 stopped historical orders, low-level viremia blip"
+  },
+  "provenance": {
+    "source": "Querystore patientrecord read and rendered by med-agent-hub server.querystore_export",
+    "captured_at": "2026-12-01T22:14:04.428521+00:00",
+    "med_agent_hub_commit": "532913d772ca46367e562b42b5aebcc4e5a44528",
+    "querystore_snapshot_id": "70c6c5ab74cf40b6bbaf5329139c3afa0fcee6842b3fce472e15e23056e470a4",
+    "upstream_release_tag": "demo-data-5945-2026-11-26",
+    "upstream_dump_sha256": "3d4e1e5b2b01c110251d93ccaef285aa5555de4fb216769cc34b192f7c7cb42d",
+    "resource_types": {
+      "condition": 7,
+      "drug_order": 36,
+      "encounter": 106,
+      "obs": 292,
+      "patient": 1,
+      "program": 1,
+      "test_order": 1,
+      "visit": 46
+    },
+    "note": "Closed-context scoring fixture for the curated PR #631 demo slice, captured through med-agent-hub's own QueryStore client and chart serializer."
+  },
+  "n_records": 490,
+  "n_valid_uuids": 490,
+  "chart_snapshot": "[1] (2026-10-29) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[2] (2026-10-29) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[3] (2026-10-29) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[4] (2026-10-29) Diastolic blood pressure: 84 mmHg\n[5] (2026-10-29) Systolic blood pressure: 124 mmHg\n[6] (2026-10-29) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 65 kg, BP 124/84.\n[7] (2026-10-29) Patient Health Questionnaire Nine Item score: 4\n[8] (2026-10-29) Weight (kg): 64.8 kg\n[9] (2026-10-29) Visit: Facility Visit at Outpatient Clinic\n[10] (2026-10-18) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[11] (2026-10-18) Diastolic blood pressure: 78 mmHg\n[12] (2026-10-18) Weight (kg): 64.9 kg\n[13] (2026-10-18) Systolic blood pressure: 117 mmHg\n[14] (2026-10-18) Visit: Facility Visit at Outpatient Clinic\n[15] (2026-04-13) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[16] (2026-04-13) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[17] (2026-04-13) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[18] (2026-04-13) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[19] (2026-04-13) HIV viral load: 103 copies/ml\n[20] (2026-04-13) Weight (kg): 64.4 kg\n[21] (2026-04-13) Patient Health Questionnaire Nine Item score: 2\n[22] (2026-04-13) Systolic blood pressure: 112 mmHg\n[23] (2026-04-13) Serum creatinine (umol/L): 92 umol/L\n[24] (2026-04-13) Diastolic blood pressure: 78 mmHg\n[25] (2026-04-13) Text of encounter note: VL 103 copies/mL: suppressed but above the <50 goal. Adherence reinforced.\n[26] (2026-04-13) Visit: Facility Visit at Outpatient Clinic\n[27] (2025-10-11) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[28] (2025-10-11) Weight (kg): 64.2 kg\n[29] (2025-10-11) Systolic blood pressure: 118 mmHg\n[30] (2025-10-11) Diastolic blood pressure: 76 mmHg\n[31] (2025-10-11) Visit: Facility Visit at Outpatient Clinic\n[32] (2025-04-06) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[33] (2025-04-06) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[34] (2025-04-06) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[35] (2025-04-06) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[36] (2025-04-06) Weight (kg): 63.9 kg\n[37] (2025-04-06) Systolic blood pressure: 124 mmHg\n[38] (2025-04-06) Serum creatinine (umol/L): 97 umol/L\n[39] (2025-04-06) HIV viral load, qualitative: Not detected\n[40] (2025-04-06) Patient Health Questionnaire Nine Item score: 1\n[41] (2025-04-06) Diastolic blood pressure: 73 mmHg\n[42] (2025-04-06) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 64 kg, BP 124/73.\n[43] (2025-04-06) Visit: Facility Visit at Outpatient Clinic\n[44] (2024-10-06) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[45] (2024-10-06) Diastolic blood pressure: 82 mmHg\n[46] (2024-10-06) Systolic blood pressure: 121 mmHg\n[47] (2024-10-06) Weight (kg): 63.3 kg\n[48] (2024-10-06) Visit: Facility Visit at Outpatient Clinic\n[49] (2024-03-29) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[50] (2024-03-29) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[51] (2024-03-29) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[52] (2024-03-29) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[53] (2024-03-29) Diastolic blood pressure: 78 mmHg\n[54] (2024-03-29) Serum creatinine (umol/L): 92.7 umol/L\n[55] (2024-03-29) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 63 kg, BP 120/78.\n[56] (2024-03-29) HIV viral load, qualitative: Not detected\n[57] (2024-03-29) Systolic blood pressure: 120 mmHg\n[58] (2024-03-29) Weight (kg): 63.3 kg\n[59] (2024-03-29) Patient Health Questionnaire Nine Item score: 4\n[60] (2024-03-29) Visit: Facility Visit at Outpatient Clinic\n[61] (2023-09-24) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[62] (2023-09-24) Systolic blood pressure: 124 mmHg\n[63] (2023-09-24) Weight (kg): 62.9 kg\n[64] (2023-09-24) Diastolic blood pressure: 69 mmHg\n[65] (2023-09-24) Visit: Facility Visit at Outpatient Clinic\n[66] (2023-04-04) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[67] (2023-04-04) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[68] (2023-04-04) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[69] (2023-04-04) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[70] (2023-04-04) Patient Health Questionnaire Nine Item score: 2\n[71] (2023-04-04) Diastolic blood pressure: 70 mmHg\n[72] (2023-04-04) Systolic blood pressure: 115 mmHg\n[73] (2023-04-04) Weight (kg): 63 kg\n[74] (2023-04-04) HIV viral load, qualitative: Not detected\n[75] (2023-04-04) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 63 kg, BP 115/70.\n[76] (2023-04-04) Serum creatinine (umol/L): 97.5 umol/L\n[77] (2023-04-04) Visit: Facility Visit at Outpatient Clinic\n[78] (2022-09-30) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[79] (2022-09-30) Weight (kg): 63.4 kg\n[80] (2022-09-30) Diastolic blood pressure: 83 mmHg\n[81] (2022-09-30) Systolic blood pressure: 121 mmHg\n[82] (2022-09-30) Visit: Facility Visit at Outpatient Clinic\n[83] (2022-04-01) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[84] (2022-04-01) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[85] (2022-04-01) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[86] (2022-04-01) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[87] (2022-04-01) Patient Health Questionnaire Nine Item score: 2\n[88] (2022-04-01) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 64 kg, BP 123/73.\n[89] (2022-04-01) Serum creatinine (umol/L): 95 umol/L\n[90] (2022-04-01) Systolic blood pressure: 123 mmHg\n[91] (2022-04-01) Diastolic blood pressure: 73 mmHg\n[92] (2022-04-01) Weight (kg): 63.6 kg\n[93] (2022-04-01) HIV viral load, qualitative: Not detected\n[94] (2022-04-01) Visit: Facility Visit at Outpatient Clinic\n[95] (2021-10-22) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[96] (2021-10-22) Systolic blood pressure: 115 mmHg\n[97] (2021-10-22) Diastolic blood pressure: 83 mmHg\n[98] (2021-10-22) Weight (kg): 64.1 kg\n[99] (2021-10-22) Visit: Facility Visit at Outpatient Clinic\n[100] (2021-09-26) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[101] (2021-09-26) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[102] (2021-09-26) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[103] (2021-09-26) Patient Health Questionnaire Nine Item score: 0\n[104] (2021-09-26) Diastolic blood pressure: 83 mmHg\n[105] (2021-09-26) Weight (kg): 64.2 kg\n[106] (2021-09-26) Systolic blood pressure: 113 mmHg\n[107] (2021-09-26) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 64 kg, BP 113/83.\n[108] (2021-09-26) Visit: Facility Visit at Outpatient Clinic\n[109] (2021-05-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[110] (2021-05-23) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[111] (2021-05-23) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[112] (2021-05-23) Text of encounter note: VL 3 months after the regimen change: suppressed (<50 copies/mL).\n[113] (2021-05-23) Diastolic blood pressure: 82 mmHg\n[114] (2021-05-23) Weight (kg): 64.4 kg\n[115] (2021-05-23) Systolic blood pressure: 124 mmHg\n[116] (2021-05-23) HIV viral load, qualitative: Not detected\n[117] (2021-05-23) Serum creatinine (umol/L): 88 umol/L\n[118] (2021-05-23) Visit: Facility Visit at Outpatient Clinic\n[119] (2021-04-06) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[120] (2021-04-06) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[121] (2021-04-06) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[122] (2021-04-06) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 64 kg, BP 124/74.\n[123] (2021-04-06) Diastolic blood pressure: 74 mmHg\n[124] (2021-04-06) Systolic blood pressure: 124 mmHg\n[125] (2021-04-06) Weight (kg): 63.9 kg\n[126] (2021-04-06) Patient Health Questionnaire Nine Item score: 2\n[127] (2021-04-06) Visit: Facility Visit at Outpatient Clinic\n[128] (2021-02-21) Drug order: Tenofovir/lamivudine/dolutegravir (TLD) 300/300/50 mg tablet. Dose: 1 Tablet Oral Once daily. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[129] (2021-02-21) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[130] (2021-02-21) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[131] (2021-02-21) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[132] (2021-02-21) Systolic blood pressure: 123 mmHg\n[133] (2021-02-21) Diastolic blood pressure: 66 mmHg\n[134] (2021-02-21) Weight (kg): 63 kg\n[135] (2021-02-21) Text of encounter note: Transitioned to TLD per national guidance (last VL suppressed). Previous regimen: TDF/3TC + EFV.\n[136] (2021-02-21) Visit: Facility Visit at Outpatient Clinic\n[137] (2020-10-15) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[138] (2020-10-15) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[139] (2020-10-15) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[140] (2020-10-15) Weight (kg): 63.5 kg\n[141] (2020-10-15) Systolic blood pressure: 115 mmHg\n[142] (2020-10-15) Patient Health Questionnaire Nine Item score: 2\n[143] (2020-10-15) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 115/80.\n[144] (2020-10-15) Diastolic blood pressure: 80 mmHg\n[145] (2020-10-15) Visit: Facility Visit at Outpatient Clinic\n[146] (2020-04-14) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[147] (2020-04-14) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[148] (2020-04-14) Diastolic blood pressure: 77 mmHg\n[149] (2020-04-14) Systolic blood pressure: 110 mmHg\n[150] (2020-04-14) Weight (kg): 63 kg\n[151] (2020-04-14) HIV viral load, qualitative: Not detected\n[152] (2020-04-14) Serum creatinine (umol/L): 94.3 umol/L\n[153] (2020-04-14) Visit: Facility Visit at Outpatient Clinic\n[154] (2019-10-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[155] (2019-10-23) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[156] (2019-10-23) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[157] (2019-10-23) Patient Health Questionnaire Nine Item score: 5\n[158] (2019-10-23) Weight (kg): 63.5 kg\n[159] (2019-10-23) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 64 kg, BP 121/68.\n[160] (2019-10-23) Diastolic blood pressure: 68 mmHg\n[161] (2019-10-23) Systolic blood pressure: 121 mmHg\n[162] (2019-10-23) Visit: Facility Visit at Outpatient Clinic\n[163] (2019-04-30) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[164] (2019-04-30) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[165] (2019-04-30) HIV viral load, qualitative: Not detected\n[166] (2019-04-30) Diastolic blood pressure: 72 mmHg\n[167] (2019-04-30) Weight (kg): 63.2 kg\n[168] (2019-04-30) Systolic blood pressure: 119 mmHg\n[169] (2019-04-30) Serum creatinine (umol/L): 87.4 umol/L\n[170] (2019-04-30) Visit: Facility Visit at Outpatient Clinic\n[171] (2018-11-05) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[172] (2018-11-05) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[173] (2018-11-05) Diastolic blood pressure: 80 mmHg\n[174] (2018-11-05) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 116/80.\n[175] (2018-11-05) Weight (kg): 62.8 kg\n[176] (2018-11-05) Systolic blood pressure: 116 mmHg\n[177] (2018-11-05) Visit: Facility Visit at Outpatient Clinic\n[178] (2018-05-07) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[179] (2018-05-07) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[180] (2018-05-07) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[181] (2018-05-07) HIV viral load: 189 copies/ml\n[182] (2018-05-07) Weight (kg): 62.6 kg\n[183] (2018-05-07) Diastolic blood pressure: 75 mmHg\n[184] (2018-05-07) Systolic blood pressure: 121 mmHg\n[185] (2018-05-07) Text of encounter note: VL 189 copies/mL: suppressed but above the <50 goal. Adherence reinforced.\n[186] (2018-05-07) Serum creatinine (umol/L): 86.3 umol/L\n[187] (2018-05-07) Visit: Facility Visit at Outpatient Clinic\n[188] (2017-10-29) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[189] (2017-10-29) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[190] (2017-10-29) Diastolic blood pressure: 76 mmHg\n[191] (2017-10-29) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 109/76.\n[192] (2017-10-29) Systolic blood pressure: 109 mmHg\n[193] (2017-10-29) Weight (kg): 63 kg\n[194] (2017-10-29) Visit: Facility Visit at Outpatient Clinic\n[195] (2017-04-25) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[196] (2017-04-25) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[197] (2017-04-25) Systolic blood pressure: 110 mmHg\n[198] (2017-04-25) HIV viral load, qualitative: Not detected\n[199] (2017-04-25) Weight (kg): 63.5 kg\n[200] (2017-04-25) Serum creatinine (umol/L): 86 umol/L\n[201] (2017-04-25) Diastolic blood pressure: 80 mmHg\n[202] (2017-04-25) Visit: Facility Visit at Outpatient Clinic\n[203] (2016-10-15) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[204] (2016-10-15) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[205] (2016-10-15) Diastolic blood pressure: 74 mmHg\n[206] (2016-10-15) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 112/74.\n[207] (2016-10-15) Systolic blood pressure: 112 mmHg\n[208] (2016-10-15) Weight (kg): 63.1 kg\n[209] (2016-10-15) Visit: Facility Visit at Outpatient Clinic\n[210] (2016-04-13) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[211] (2016-04-13) Systolic blood pressure: 107 mmHg\n[212] (2016-04-13) Diastolic blood pressure: 80 mmHg\n[213] (2016-04-13) Weight (kg): 62.8 kg\n[214] (2016-04-13) Visit: Facility Visit at Outpatient Clinic\n[215] (2016-03-22) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[216] (2016-03-22) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[217] (2016-03-22) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[218] (2016-03-22) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 120/83.\n[219] (2016-03-22) Weight (kg): 62.9 kg\n[220] (2016-03-22) Diastolic blood pressure: 83 mmHg\n[221] (2016-03-22) Systolic blood pressure: 120 mmHg\n[222] (2016-03-22) Serum creatinine (umol/L): 93.8 umol/L\n[223] (2016-03-22) HIV viral load, qualitative: Not detected\n[224] (2016-03-22) Visit: Facility Visit at Outpatient Clinic\n[225] (2015-10-17) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[226] (2015-10-17) Diastolic blood pressure: 66 mmHg\n[227] (2015-10-17) Weight (kg): 62.7 kg\n[228] (2015-10-17) Systolic blood pressure: 111 mmHg\n[229] (2015-10-17) Visit: Facility Visit at Outpatient Clinic\n[230] (2015-04-20) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[231] (2015-04-20) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[232] (2015-04-20) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[233] (2015-04-20) Weight (kg): 62.3 kg\n[234] (2015-04-20) Text of encounter note: VL 159 copies/mL: suppressed but above the <50 goal. Adherence reinforced.\n[235] (2015-04-20) Systolic blood pressure: 108 mmHg\n[236] (2015-04-20) HIV viral load: 159 copies/ml\n[237] (2015-04-20) Diastolic blood pressure: 75 mmHg\n[238] (2015-04-20) Serum creatinine (umol/L): 92.6 umol/L\n[239] (2015-04-20) Visit: Facility Visit at Outpatient Clinic\n[240] (2014-10-23) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[241] (2014-10-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[242] (2014-10-23) Weight (kg): 62.5 kg\n[243] (2014-10-23) CD4 count: 732 cells/uL\n[244] (2014-10-23) Diastolic blood pressure: 67 mmHg\n[245] (2014-10-23) Systolic blood pressure: 116 mmHg\n[246] (2014-10-23) Visit: Facility Visit at Outpatient Clinic\n[247] (2014-04-30) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[248] (2014-04-30) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[249] (2014-04-30) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[250] (2014-04-30) CD4 count: 489 cells/uL\n[251] (2014-04-30) Diastolic blood pressure: 78 mmHg\n[252] (2014-04-30) Systolic blood pressure: 109 mmHg\n[253] (2014-04-30) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 109/78.\n[254] (2014-04-30) Weight (kg): 62.7 kg\n[255] (2014-04-30) Visit: Facility Visit at Outpatient Clinic\n[256] (2013-11-04) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[257] (2013-11-04) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[258] (2013-11-04) Diastolic blood pressure: 66 mmHg\n[259] (2013-11-04) Weight (kg): 62.9 kg\n[260] (2013-11-04) CD4 count: 521 cells/uL\n[261] (2013-11-04) Systolic blood pressure: 110 mmHg\n[262] (2013-11-04) Visit: Facility Visit at Outpatient Clinic\n[263] (2013-09-07) Drug order: Isoniazid 300 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 183 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[264] (2013-09-07) Drug order: Pyridoxine 25 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 183 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[265] (2013-09-07) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[266] (2013-09-07) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[267] (2013-09-07) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[268] (2013-09-07) Weight (kg): 62.3 kg\n[269] (2013-09-07) Diastolic blood pressure: 82 mmHg\n[270] (2013-09-07) Systolic blood pressure: 111 mmHg\n[271] (2013-09-07) Text of encounter note: TB symptom screen negative. Isoniazid preventive therapy (6 months) with pyridoxine started.\n[272] (2013-09-07) Visit: Facility Visit at Outpatient Clinic\n[273] (2013-05-13) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[274] (2013-05-13) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[275] (2013-05-13) CD4 count: 449 cells/uL\n[276] (2013-05-13) Diastolic blood pressure: 76 mmHg\n[277] (2013-05-13) Weight (kg): 62 kg\n[278] (2013-05-13) Systolic blood pressure: 112 mmHg\n[279] (2013-05-13) Visit: Facility Visit at Outpatient Clinic\n[280] (2012-11-14) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[281] (2012-11-14) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[282] (2012-11-14) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[283] (2012-11-14) Diastolic blood pressure: 75 mmHg\n[284] (2012-11-14) Weight (kg): 62.4 kg\n[285] (2012-11-14) CD4 count: 429 cells/uL\n[286] (2012-11-14) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 62 kg, BP 119/75.\n[287] (2012-11-14) Systolic blood pressure: 119 mmHg\n[288] (2012-11-14) Visit: Facility Visit at Outpatient Clinic\n[289] (2012-07-12) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[290] (2012-07-12) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[291] (2012-07-12) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[292] (2012-07-12) HIV viral load, qualitative: Not detected\n[293] (2012-07-12) Weight (kg): 62.3 kg\n[294] (2012-07-12) Systolic blood pressure: 116 mmHg\n[295] (2012-07-12) Diastolic blood pressure: 84 mmHg\n[296] (2012-07-12) Text of encounter note: VL 3 months after the regimen change: suppressed (<50 copies/mL).\n[297] (2012-07-12) Visit: Facility Visit at Outpatient Clinic\n[298] (2012-05-04) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[299] (2012-05-04) Diastolic blood pressure: 73 mmHg\n[300] (2012-05-04) Systolic blood pressure: 107 mmHg\n[301] (2012-05-04) Weight (kg): 61.9 kg\n[302] (2012-05-04) Visit: Facility Visit at Outpatient Clinic\n[303] (2012-04-12) Drug order: Tenofovir disoproxil/lamivudine 300/300 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 3237 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[304] (2012-04-12) Drug order: Efavirenz 600 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 3237 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[305] (2012-04-12) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[306] (2012-04-12) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[307] (2012-04-12) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[308] (2012-04-12) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[309] (2012-04-12) Diastolic blood pressure: 68 mmHg\n[310] (2012-04-12) Text of encounter note: Stavudine/didanosine phase-out. d4T/3TC/EFV changed to TDF/3TC + EFV. Counselled on the new regimen.\n[311] (2012-04-12) Systolic blood pressure: 117 mmHg\n[312] (2012-04-12) CD4 count: 367 cells/uL\n[313] (2012-04-12) Weight (kg): 62.4 kg\n[314] (2012-04-12) Visit: Facility Visit at Outpatient Clinic\n[315] (2011-11-08) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[316] (2011-11-08) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[317] (2011-11-08) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[318] (2011-11-08) Systolic blood pressure: 105 mmHg\n[319] (2011-11-08) Diastolic blood pressure: 73 mmHg\n[320] (2011-11-08) CD4 count: 287 cells/uL\n[321] (2011-11-08) Text of encounter note: HIV clinic review. On d4T/3TC/EFV; adherence good. Weight 62 kg, BP 105/73.\n[322] (2011-11-08) Weight (kg): 62.3 kg\n[323] (2011-11-08) Visit: Facility Visit at Outpatient Clinic\n[324] (2011-06-08) Condition: Asthma. Status: ACTIVE. Onset: 2011-06-08\n[325] (2011-06-08) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 309 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[326] (2011-06-08) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 309 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[327] (2011-06-08) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 309 Days. Quantity: 60 Tablet. Action: NEW. Urgency: ROUTINE\n[328] (2011-06-08) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 309 Days. Quantity: 60 Tablet. Action: NEW. Urgency: ROUTINE\n[329] (2011-06-08) Drug order: Salbutamol 100 mcg inhaler. Dose: 2 Puff Oral Every six hours. Quantity: 1 Tablet. Action: NEW. Urgency: ROUTINE. PRN. as needed for wheeze\n[330] (2011-06-08) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[331] (2011-06-08) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)\n[332] (2011-06-08) Scheduled visit: No\n[333] (2011-06-08) Pay category: Pilot\n[334] (2011-06-08) Discordant couple: Unknown\n[335] (2011-06-08) New complaints: Yes\n[336] (2011-06-08) Antiretroviral adherence in past week: All\n[337] (2011-06-08) Arterial blood oxygen saturation (pulse oximeter): 98 %\n[338] (2011-06-08) Diastolic blood pressure: 70 mmHg\n[339] (2011-06-08) Pulse: 78 beats/min\n[340] (2011-06-08) Systolic blood pressure: 120 mmHg\n[341] (2011-06-08) Temperature (c): 36.1 DEG C\n[342] (2011-06-08) Weight (kg): 65 kg\n[343] (2011-06-08) Current WHO HIV stage: WHO stage 3 adult\n[344] (2011-06-08) Return visit date: 2011-07-04\n[345] (2011-06-08) Referrals ordered: None\n[346] (2011-06-08) Visit: Facility Visit at Outpatient Clinic\n[347] (2011-05-28) CD4 count: 246 cells/uL\n[348] (2011-05-28) CD4%: 15 %\n[349] (2011-05-28) CD8 count: 1182 cells/uL\n[350] (2011-05-22) Condition: Tinea capitis. Status: INACTIVE. Onset: 2011-05-22. Resolved: 2011-06-05\n[351] (2011-05-22) Condition: Diarrhea. Status: INACTIVE. Onset: 2011-05-22. Resolved: 2011-06-05\n[352] (2011-05-22) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 17 Days. Quantity: 34 Tablet. Action: NEW. Urgency: ROUTINE\n[353] (2011-05-22) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 17 Days. Quantity: 17 Tablet. Action: NEW. Urgency: ROUTINE\n[354] (2011-05-22) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 17 Days. Quantity: 34 Tablet. Action: NEW. Urgency: ROUTINE\n[355] (2011-05-22) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 17 Days. Quantity: 17 Tablet. Action: NEW. Urgency: ROUTINE\n[356] (2011-05-22) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)\n[357] (2011-05-22) Scheduled visit: Yes\n[358] (2011-05-22) Pay category: Pilot\n[359] (2011-05-22) Discordant couple: Unknown\n[360] (2011-05-22) New complaints: Yes\n[361] (2011-05-22) Antiretroviral adherence in past week: All\n[362] (2011-05-22) Arterial blood oxygen saturation (pulse oximeter): 97 %\n[363] (2011-05-22) Diastolic blood pressure: 60 mmHg\n[364] (2011-05-22) Pulse: 84 beats/min\n[365] (2011-05-22) Systolic blood pressure: 100 mmHg\n[366] (2011-05-22) Temperature (c): 36.1 DEG C\n[367] (2011-05-22) Weight (kg): 61 kg\n[368] (2011-05-22) Return visit date: 2011-06-13\n[369] (2011-05-22) Referrals ordered: None\n[370] (2011-05-22) Absolute lymphocyte count: 1830 10^3/uL\n[371] (2011-05-22) Haemoglobin: 15.1 g/dL\n[372] (2011-05-22) Mean corpuscular volume: 113 fL\n[373] (2011-05-22) Platelets: 312000 10^3/mL\n[374] (2011-05-22) Serum glutamic-pyruvic transaminase: 25.3 IU/L\n[375] (2011-05-22) White blood cells: 5600 10^3/uL\n[376] (2011-05-22) Test order: VDRL. Action: NEW. Urgency: ROUTINE\n[377] (2011-05-22) Visit: Facility Visit at Outpatient Clinic\n[378] (2011-05-11) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 11 Days. Quantity: 22 Tablet. Action: NEW. Urgency: ROUTINE\n[379] (2011-05-11) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 11 Days. Quantity: 11 Tablet. Action: NEW. Urgency: ROUTINE\n[380] (2011-05-11) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 11 Days. Quantity: 22 Tablet. Action: NEW. Urgency: ROUTINE\n[381] (2011-05-11) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 11 Days. Quantity: 11 Tablet. Action: NEW. Urgency: ROUTINE\n[382] (2011-05-11) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)\n[383] (2011-05-11) Scheduled visit: No\n[384] (2011-05-11) Pay category: Pilot\n[385] (2011-05-11) Discordant couple: Unknown\n[386] (2011-05-11) New complaints: Yes\n[387] (2011-05-11) Antiretroviral adherence in past week: All\n[388] (2011-05-11) Arterial blood oxygen saturation (pulse oximeter): 98 %\n[389] (2011-05-11) Diastolic blood pressure: 60 mmHg\n[390] (2011-05-11) Pulse: 79 beats/min\n[391] (2011-05-11) Systolic blood pressure: 100 mmHg\n[392] (2011-05-11) Temperature (c): 36.2 DEG C\n[393] (2011-05-11) Weight (kg): 62 kg\n[394] (2011-05-11) Current WHO HIV stage: WHO stage 3 adult\n[395] (2011-05-11) New WHO/CDC staging criteria met: No\n[396] (2011-05-11) Return visit date: 2011-05-22\n[397] (2011-05-11) Visit: Facility Visit at Outpatient Clinic\n[398] (2011-04-24) Condition: Gastroenteritis. Status: INACTIVE. Onset: 2011-04-24. Resolved: 2011-05-08\n[399] (2011-04-24) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 17 Days. Quantity: 34 Tablet. Action: NEW. Urgency: ROUTINE\n[400] (2011-04-24) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 17 Days. Quantity: 34 Tablet. Action: NEW. Urgency: ROUTINE\n[401] (2011-04-24) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 17 Days. Quantity: 17 Tablet. Action: NEW. Urgency: ROUTINE\n[402] (2011-04-24) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 17 Days. Quantity: 17 Tablet. Action: NEW. Urgency: ROUTINE\n[403] (2011-04-24) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)\n[404] (2011-04-24) Pay category: Pilot\n[405] (2011-04-24) Discordant couple: Unknown\n[406] (2011-04-24) New complaints: Yes\n[407] (2011-04-24) Antiretroviral adherence in past week: All\n[408] (2011-04-24) Arterial blood oxygen saturation (pulse oximeter): 98 %\n[409] (2011-04-24) Diastolic blood pressure: 60 mmHg\n[410] (2011-04-24) Pulse: 60 beats/min\n[411] (2011-04-24) Systolic blood pressure: 110 mmHg\n[412] (2011-04-24) Temperature (c): 36.2 DEG C\n[413] (2011-04-24) Weight (kg): 63.5 kg\n[414] (2011-04-24) Current WHO HIV stage: WHO stage 3 adult\n[415] (2011-04-24) New WHO/CDC staging criteria met: No\n[416] (2011-04-24) Return visit date: 2011-05-22\n[417] (2011-04-24) Referrals ordered: None\n[418] (2011-04-24) Visit: Facility Visit at Outpatient Clinic\n[419] (2011-04-05) Condition: Otitis media. Status: INACTIVE. Onset: 2011-04-05. Resolved: 2011-04-19\n[420] (2011-04-05) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 19 Days. Quantity: 19 Tablet. Action: NEW. Urgency: ROUTINE\n[421] (2011-04-05) Drug order: Amoxicillin 500 mg capsule. Dose: 1 Capsule Oral Thrice daily. Duration: 5 Days. Quantity: 15 Capsule. Action: NEW. Urgency: ROUTINE\n[422] (2011-04-05) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 19 Days. Quantity: 38 Tablet. Action: NEW. Urgency: ROUTINE\n[423] (2011-04-05) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 19 Days. Quantity: 38 Tablet. Action: NEW. Urgency: ROUTINE\n[424] (2011-04-05) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 19 Days. Quantity: 19 Tablet. Action: NEW. Urgency: ROUTINE\n[425] (2011-04-05) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[426] (2011-04-05) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)\n[427] (2011-04-05) Scheduled visit: No\n[428] (2011-04-05) Pay category: Pilot\n[429] (2011-04-05) Discordant couple: Unknown\n[430] (2011-04-05) New complaints: Yes\n[431] (2011-04-05) Antiretroviral adherence in past week: All\n[432] (2011-04-05) Arterial blood oxygen saturation (pulse oximeter): 98 %\n[433] (2011-04-05) Diastolic blood pressure: 80 mmHg\n[434] (2011-04-05) Pulse: 82 beats/min\n[435] (2011-04-05) Systolic blood pressure: 120 mmHg\n[436] (2011-04-05) Temperature (c): 36.5 DEG C\n[437] (2011-04-05) Weight (kg): 62 kg\n[438] (2011-04-05) Current WHO HIV stage: WHO stage 3 adult\n[439] (2011-04-05) New WHO/CDC staging criteria met: No\n[440] (2011-04-05) Return visit date: 2011-04-20\n[441] (2011-04-05) Referrals ordered: Other\n[442] (2011-04-05) Visit: Facility Visit at Outpatient Clinic\n[443] (2011-03-22) Condition: Gastritis. Status: INACTIVE. Onset: 2011-03-22. Resolved: 2011-04-05\n[444] (2011-03-22) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 14 Days. Quantity: 14 Tablet. Action: NEW. Urgency: ROUTINE\n[445] (2011-03-22) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 14 Days. Quantity: 14 Tablet. Action: NEW. Urgency: ROUTINE\n[446] (2011-03-22) Drug order: Omeprazole 20 mg capsule. Dose: 1 Capsule Oral Once daily. Duration: 28 Days. Quantity: 28 Capsule. Action: NEW. Urgency: ROUTINE\n[447] (2011-03-22) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 14 Days. Quantity: 28 Tablet. Action: NEW. Urgency: ROUTINE\n[448] (2011-03-22) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 14 Days. Quantity: 28 Tablet. Action: NEW. Urgency: ROUTINE\n[449] (2011-03-22) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[450] (2011-03-22) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)\n[451] (2011-03-22) Scheduled visit: Yes\n[452] (2011-03-22) Pay category: Pilot\n[453] (2011-03-22) Discordant couple: Unknown\n[454] (2011-03-22) New complaints: Yes\n[455] (2011-03-22) Antiretroviral adherence in past week: All\n[456] (2011-03-22) Arterial blood oxygen saturation (pulse oximeter): 98 %\n[457] (2011-03-22) Diastolic blood pressure: 70 mmHg\n[458] (2011-03-22) Pulse: 68 beats/min\n[459] (2011-03-22) Systolic blood pressure: 110 mmHg\n[460] (2011-03-22) Temperature (c): 36.7 DEG C\n[461] (2011-03-22) Weight (kg): 63 kg\n[462] (2011-03-22) Current WHO HIV stage: WHO stage 3 adult\n[463] (2011-03-22) New WHO/CDC staging criteria met: No\n[464] (2011-03-22) Return visit date: 2011-04-20\n[465] (2011-03-22) Referrals ordered: Other\n[466] (2011-03-22) Visit: Facility Visit at Outpatient Clinic\n[467] (2011-02-23) Condition: Human immunodeficiency virus (HIV) disease. Status: ACTIVE. Verification: CONFIRMED. Onset: 2011-02-23\n[468] (2011-02-23) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 27 Days. Quantity: 54 Tablet. Action: NEW. Urgency: ROUTINE\n[469] (2011-02-23) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 27 Days. Quantity: 27 Tablet. Action: NEW. Urgency: ROUTINE\n[470] (2011-02-23) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 27 Days. Quantity: 54 Tablet. Action: NEW. Urgency: ROUTINE\n[471] (2011-02-23) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 27 Days. Quantity: 27 Tablet. Action: NEW. Urgency: ROUTINE\n[472] (2011-02-23) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)\n[473] (2011-02-23) Scheduled visit: Yes\n[474] (2011-02-23) Pay category: Pilot\n[475] (2011-02-23) Discordant couple: Unknown\n[476] (2011-02-23) New complaints: No\n[477] (2011-02-23) Antiretroviral adherence in past week: All\n[478] (2011-02-23) Arterial blood oxygen saturation (pulse oximeter): 95 %\n[479] (2011-02-23) Diastolic blood pressure: 70 mmHg\n[480] (2011-02-23) Pulse: 60 beats/min\n[481] (2011-02-23) Systolic blood pressure: 110 mmHg\n[482] (2011-02-23) Temperature (c): 35.6 DEG C\n[483] (2011-02-23) Weight (kg): 61 kg\n[484] (2011-02-23) Current WHO HIV stage: WHO stage 3 adult\n[485] (2011-02-23) New WHO/CDC staging criteria met: No\n[486] (2011-02-23) Return visit date: 2011-03-23\n[487] (2011-02-23) Referrals ordered: None\n[488] (2011-02-23) Program: Human immunodeficiency virus (HIV) disease. Enrolled: 2011-02-23. Status: Active\n[489] (2011-02-23) Visit: Facility Visit at Outpatient Clinic\n[490] (2006-01-18) Patient: Godwil Ngaira Kogo. Male. Born 1973-09-19. Address: Webuye, Bungoma, Kenya. Identifiers: OpenMRS Identification Number 682MO-8 [administrative]\n",
+  "mappings": [
+    {
+      "index": 1,
+      "resourceType": "encounter",
+      "resourceUuid": "ac5023fb-398c-548d-b31e-b7016f40e0b5",
+      "date": "2026-10-29",
+      "text": "(2026-10-29) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 2,
+      "resourceType": "encounter",
+      "resourceUuid": "cf8405f3-0b6f-5992-9ff9-806555385680",
+      "date": "2026-10-29",
+      "text": "(2026-10-29) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 3,
+      "resourceType": "encounter",
+      "resourceUuid": "ea25b049-934e-5739-8e59-81ce2f1be3da",
+      "date": "2026-10-29",
+      "text": "(2026-10-29) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 4,
+      "resourceType": "obs",
+      "resourceUuid": "3362e2d7-71fc-5ea6-bc13-64f8637908c8",
+      "date": "2026-10-29",
+      "text": "(2026-10-29) Diastolic blood pressure: 84 mmHg"
+    },
+    {
+      "index": 5,
+      "resourceType": "obs",
+      "resourceUuid": "7cac435e-dcd3-5eb4-8540-da33c9c7541e",
+      "date": "2026-10-29",
+      "text": "(2026-10-29) Systolic blood pressure: 124 mmHg"
+    },
+    {
+      "index": 6,
+      "resourceType": "obs",
+      "resourceUuid": "8e9ba61b-6ba9-5c3a-b313-3e1cc3249349",
+      "date": "2026-10-29",
+      "text": "(2026-10-29) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 65 kg, BP 124/84."
+    },
+    {
+      "index": 7,
+      "resourceType": "obs",
+      "resourceUuid": "bb1f05b3-0a71-5a4b-a150-320fc38e0e9a",
+      "date": "2026-10-29",
+      "text": "(2026-10-29) Patient Health Questionnaire Nine Item score: 4"
+    },
+    {
+      "index": 8,
+      "resourceType": "obs",
+      "resourceUuid": "f0b096fb-4f97-5ac1-bee6-1cd8ba0697c8",
+      "date": "2026-10-29",
+      "text": "(2026-10-29) Weight (kg): 64.8 kg"
+    },
+    {
+      "index": 9,
+      "resourceType": "visit",
+      "resourceUuid": "2db24e4d-6d5d-58d3-9d64-28df18699d24",
+      "date": "2026-10-29",
+      "text": "(2026-10-29) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 10,
+      "resourceType": "encounter",
+      "resourceUuid": "f882d0c0-ff8f-57d4-8724-19b1930bc086",
+      "date": "2026-10-18",
+      "text": "(2026-10-18) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 11,
+      "resourceType": "obs",
+      "resourceUuid": "997b584d-fa82-5721-8a54-cab9c682c37a",
+      "date": "2026-10-18",
+      "text": "(2026-10-18) Diastolic blood pressure: 78 mmHg"
+    },
+    {
+      "index": 12,
+      "resourceType": "obs",
+      "resourceUuid": "de5e045c-e105-5eeb-9f6a-35a210850a74",
+      "date": "2026-10-18",
+      "text": "(2026-10-18) Weight (kg): 64.9 kg"
+    },
+    {
+      "index": 13,
+      "resourceType": "obs",
+      "resourceUuid": "f0da3ef0-b168-5bec-8426-5fae4a431446",
+      "date": "2026-10-18",
+      "text": "(2026-10-18) Systolic blood pressure: 117 mmHg"
+    },
+    {
+      "index": 14,
+      "resourceType": "visit",
+      "resourceUuid": "4231bc5b-e992-5843-a291-f0df1c800f89",
+      "date": "2026-10-18",
+      "text": "(2026-10-18) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 15,
+      "resourceType": "encounter",
+      "resourceUuid": "217640d3-4c78-59df-9ad0-031a7fbe6223",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 16,
+      "resourceType": "encounter",
+      "resourceUuid": "3a50512f-686c-53bd-8d02-5fa56b376c2c",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 17,
+      "resourceType": "encounter",
+      "resourceUuid": "9f04773c-aa67-5d79-bad9-0dae66108380",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 18,
+      "resourceType": "encounter",
+      "resourceUuid": "bded1da4-d2d0-54b1-bd44-f97a6918b4a1",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 19,
+      "resourceType": "obs",
+      "resourceUuid": "1d0c1248-0931-5273-b8cb-c3db1e5bc190",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) HIV viral load: 103 copies/ml"
+    },
+    {
+      "index": 20,
+      "resourceType": "obs",
+      "resourceUuid": "478c2d4b-dbd0-57c9-b91b-f253769f67a4",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Weight (kg): 64.4 kg"
+    },
+    {
+      "index": 21,
+      "resourceType": "obs",
+      "resourceUuid": "61a1d269-6182-59a2-83f1-aea507338fdc",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Patient Health Questionnaire Nine Item score: 2"
+    },
+    {
+      "index": 22,
+      "resourceType": "obs",
+      "resourceUuid": "630dd002-2e21-5a7f-b538-6dc10e480c86",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Systolic blood pressure: 112 mmHg"
+    },
+    {
+      "index": 23,
+      "resourceType": "obs",
+      "resourceUuid": "6e27d14b-af41-59b5-ae5a-03292787c82f",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Serum creatinine (umol/L): 92 umol/L"
+    },
+    {
+      "index": 24,
+      "resourceType": "obs",
+      "resourceUuid": "8c1ec18a-2ab4-556b-bdf1-57b3e0a4cbe5",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Diastolic blood pressure: 78 mmHg"
+    },
+    {
+      "index": 25,
+      "resourceType": "obs",
+      "resourceUuid": "d1254f18-acd2-5104-b314-c2b4b2c3e913",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Text of encounter note: VL 103 copies/mL: suppressed but above the <50 goal. Adherence reinforced."
+    },
+    {
+      "index": 26,
+      "resourceType": "visit",
+      "resourceUuid": "4af7cbd9-a3a0-55dc-ab52-1e0bb1ef6292",
+      "date": "2026-04-13",
+      "text": "(2026-04-13) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 27,
+      "resourceType": "encounter",
+      "resourceUuid": "1d694ccb-5695-5d25-9b12-9f63b9c602bb",
+      "date": "2025-10-11",
+      "text": "(2025-10-11) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 28,
+      "resourceType": "obs",
+      "resourceUuid": "1613d6df-7c50-5b9e-a227-f37db9574181",
+      "date": "2025-10-11",
+      "text": "(2025-10-11) Weight (kg): 64.2 kg"
+    },
+    {
+      "index": 29,
+      "resourceType": "obs",
+      "resourceUuid": "b3989201-3e0c-5c2c-b7fb-22e1118036eb",
+      "date": "2025-10-11",
+      "text": "(2025-10-11) Systolic blood pressure: 118 mmHg"
+    },
+    {
+      "index": 30,
+      "resourceType": "obs",
+      "resourceUuid": "c89ff8b4-e1a9-56d5-be39-991cb5d01e9b",
+      "date": "2025-10-11",
+      "text": "(2025-10-11) Diastolic blood pressure: 76 mmHg"
+    },
+    {
+      "index": 31,
+      "resourceType": "visit",
+      "resourceUuid": "01f4421c-0cc6-59e8-aaaf-2396d5a78c96",
+      "date": "2025-10-11",
+      "text": "(2025-10-11) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 32,
+      "resourceType": "encounter",
+      "resourceUuid": "1aab153e-3379-5ecb-93d4-19d4b53cb473",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 33,
+      "resourceType": "encounter",
+      "resourceUuid": "2b6f8daa-fb7d-5c44-8351-a6fa35b4d709",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 34,
+      "resourceType": "encounter",
+      "resourceUuid": "4665a047-488a-5784-a950-fcefd2db85af",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 35,
+      "resourceType": "encounter",
+      "resourceUuid": "ae2114d1-c2cc-5afe-acdb-cac95c34eb75",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 36,
+      "resourceType": "obs",
+      "resourceUuid": "48c36d49-7240-5a52-82a9-4f907b2b48d5",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Weight (kg): 63.9 kg"
+    },
+    {
+      "index": 37,
+      "resourceType": "obs",
+      "resourceUuid": "4e3429ad-7a22-564a-9594-afd9c093842a",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Systolic blood pressure: 124 mmHg"
+    },
+    {
+      "index": 38,
+      "resourceType": "obs",
+      "resourceUuid": "67c9f1b1-4834-5d45-9731-67e70bcf0749",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Serum creatinine (umol/L): 97 umol/L"
+    },
+    {
+      "index": 39,
+      "resourceType": "obs",
+      "resourceUuid": "7bf832b7-bbb1-554f-860e-92819bc577d2",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 40,
+      "resourceType": "obs",
+      "resourceUuid": "965bf084-04c1-57b5-a67f-d9d97e7e5615",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Patient Health Questionnaire Nine Item score: 1"
+    },
+    {
+      "index": 41,
+      "resourceType": "obs",
+      "resourceUuid": "e93e66c8-5f1c-5991-8a76-bf9b3ede41e1",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Diastolic blood pressure: 73 mmHg"
+    },
+    {
+      "index": 42,
+      "resourceType": "obs",
+      "resourceUuid": "f0ebdcd5-0348-5464-af9f-3f6716e6bffa",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 64 kg, BP 124/73."
+    },
+    {
+      "index": 43,
+      "resourceType": "visit",
+      "resourceUuid": "f32cd183-c1db-5b31-8773-063ef7a77309",
+      "date": "2025-04-06",
+      "text": "(2025-04-06) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 44,
+      "resourceType": "encounter",
+      "resourceUuid": "d5eb8669-a2b2-527b-a53e-f224c5c84e3a",
+      "date": "2024-10-06",
+      "text": "(2024-10-06) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 45,
+      "resourceType": "obs",
+      "resourceUuid": "282bf02c-ba3a-5036-9b6b-62888305cf8b",
+      "date": "2024-10-06",
+      "text": "(2024-10-06) Diastolic blood pressure: 82 mmHg"
+    },
+    {
+      "index": 46,
+      "resourceType": "obs",
+      "resourceUuid": "65ed8f16-b0f2-57f1-a92b-2dc872d51f91",
+      "date": "2024-10-06",
+      "text": "(2024-10-06) Systolic blood pressure: 121 mmHg"
+    },
+    {
+      "index": 47,
+      "resourceType": "obs",
+      "resourceUuid": "d34bc350-baa2-5a91-b124-24787128ac46",
+      "date": "2024-10-06",
+      "text": "(2024-10-06) Weight (kg): 63.3 kg"
+    },
+    {
+      "index": 48,
+      "resourceType": "visit",
+      "resourceUuid": "9bb438e8-93a0-5fc8-9673-dce910e5bdfa",
+      "date": "2024-10-06",
+      "text": "(2024-10-06) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 49,
+      "resourceType": "encounter",
+      "resourceUuid": "1f556a6f-8256-5eb5-96da-988bc4327499",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 50,
+      "resourceType": "encounter",
+      "resourceUuid": "32088736-c093-5a66-850c-b3723fef0cd1",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 51,
+      "resourceType": "encounter",
+      "resourceUuid": "7e836d60-d1f3-5af5-972f-0787fd0a4b42",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 52,
+      "resourceType": "encounter",
+      "resourceUuid": "d042ec1a-5ebc-5dc1-866e-43f9539811d5",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 53,
+      "resourceType": "obs",
+      "resourceUuid": "0b6e3e0a-13cf-54a7-b576-dee7efe5a20b",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Diastolic blood pressure: 78 mmHg"
+    },
+    {
+      "index": 54,
+      "resourceType": "obs",
+      "resourceUuid": "25edcd7c-f14d-5c1f-afa3-35003f317bc1",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Serum creatinine (umol/L): 92.7 umol/L"
+    },
+    {
+      "index": 55,
+      "resourceType": "obs",
+      "resourceUuid": "26912acc-69ce-5cb9-9124-aa4ff0a20fc3",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 63 kg, BP 120/78."
+    },
+    {
+      "index": 56,
+      "resourceType": "obs",
+      "resourceUuid": "4436a77c-acb7-5aa7-a4e2-6ad7f328ec72",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 57,
+      "resourceType": "obs",
+      "resourceUuid": "87e4c3e8-66e0-5c8b-96b3-d99cf561956b",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Systolic blood pressure: 120 mmHg"
+    },
+    {
+      "index": 58,
+      "resourceType": "obs",
+      "resourceUuid": "bd2afabb-c289-5638-b256-4e33e71c8090",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Weight (kg): 63.3 kg"
+    },
+    {
+      "index": 59,
+      "resourceType": "obs",
+      "resourceUuid": "e9a7bc53-3683-53ff-8010-3f8b7324a211",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Patient Health Questionnaire Nine Item score: 4"
+    },
+    {
+      "index": 60,
+      "resourceType": "visit",
+      "resourceUuid": "f18a2576-7bc6-5887-ac7a-c2f9d0db226d",
+      "date": "2024-03-29",
+      "text": "(2024-03-29) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 61,
+      "resourceType": "encounter",
+      "resourceUuid": "9162b689-4e47-572e-b7f1-02323e1fbbe5",
+      "date": "2023-09-24",
+      "text": "(2023-09-24) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 62,
+      "resourceType": "obs",
+      "resourceUuid": "413c4ded-1047-5056-9c83-21dad4a2e5fc",
+      "date": "2023-09-24",
+      "text": "(2023-09-24) Systolic blood pressure: 124 mmHg"
+    },
+    {
+      "index": 63,
+      "resourceType": "obs",
+      "resourceUuid": "5f993e71-eea4-51ef-b212-c98dcf803fb5",
+      "date": "2023-09-24",
+      "text": "(2023-09-24) Weight (kg): 62.9 kg"
+    },
+    {
+      "index": 64,
+      "resourceType": "obs",
+      "resourceUuid": "cca46d82-2cbf-55d1-a4ed-004d93d0ef7b",
+      "date": "2023-09-24",
+      "text": "(2023-09-24) Diastolic blood pressure: 69 mmHg"
+    },
+    {
+      "index": 65,
+      "resourceType": "visit",
+      "resourceUuid": "d5139dc8-4620-55c7-bdd7-fe2725fee6f0",
+      "date": "2023-09-24",
+      "text": "(2023-09-24) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 66,
+      "resourceType": "encounter",
+      "resourceUuid": "15276f7f-be60-5aed-8311-0580dd185407",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 67,
+      "resourceType": "encounter",
+      "resourceUuid": "1ac648dd-bc00-571c-b45f-f6c6a798de44",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 68,
+      "resourceType": "encounter",
+      "resourceUuid": "219e32dd-f30e-5580-85d7-fbf42b1c4c69",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 69,
+      "resourceType": "encounter",
+      "resourceUuid": "7285fb90-8e0a-5b46-a3a8-0fa8385bdf29",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 70,
+      "resourceType": "obs",
+      "resourceUuid": "00c064b2-0c05-5552-90d9-4a035e4b0fa9",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Patient Health Questionnaire Nine Item score: 2"
+    },
+    {
+      "index": 71,
+      "resourceType": "obs",
+      "resourceUuid": "1f1098f1-20e3-554c-bfc5-6c216d63adfa",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Diastolic blood pressure: 70 mmHg"
+    },
+    {
+      "index": 72,
+      "resourceType": "obs",
+      "resourceUuid": "5b88460f-edbe-5fcd-b0e7-ea89522e5f4c",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Systolic blood pressure: 115 mmHg"
+    },
+    {
+      "index": 73,
+      "resourceType": "obs",
+      "resourceUuid": "772842e8-afa2-5417-88dd-c79591a9cbd2",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Weight (kg): 63 kg"
+    },
+    {
+      "index": 74,
+      "resourceType": "obs",
+      "resourceUuid": "84066aef-71b2-5ef6-9308-bee258e3f888",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 75,
+      "resourceType": "obs",
+      "resourceUuid": "9fdc4a15-3e4a-5b04-8b1e-132684a73a10",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 63 kg, BP 115/70."
+    },
+    {
+      "index": 76,
+      "resourceType": "obs",
+      "resourceUuid": "d5d43ebf-f1a4-5bd9-ab44-9d34bad15b51",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Serum creatinine (umol/L): 97.5 umol/L"
+    },
+    {
+      "index": 77,
+      "resourceType": "visit",
+      "resourceUuid": "da61c57d-fcd1-52c8-a6cf-5267ced2da6c",
+      "date": "2023-04-04",
+      "text": "(2023-04-04) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 78,
+      "resourceType": "encounter",
+      "resourceUuid": "d0ab07e3-3399-54c6-a1c5-d549564363b2",
+      "date": "2022-09-30",
+      "text": "(2022-09-30) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 79,
+      "resourceType": "obs",
+      "resourceUuid": "a0b1c09a-d008-5e0d-9e58-379e2eaab43d",
+      "date": "2022-09-30",
+      "text": "(2022-09-30) Weight (kg): 63.4 kg"
+    },
+    {
+      "index": 80,
+      "resourceType": "obs",
+      "resourceUuid": "c22ea114-d7de-5f13-92ea-c4b6c8fc0dd9",
+      "date": "2022-09-30",
+      "text": "(2022-09-30) Diastolic blood pressure: 83 mmHg"
+    },
+    {
+      "index": 81,
+      "resourceType": "obs",
+      "resourceUuid": "d85bc28c-f2cd-5584-99e1-513422672095",
+      "date": "2022-09-30",
+      "text": "(2022-09-30) Systolic blood pressure: 121 mmHg"
+    },
+    {
+      "index": 82,
+      "resourceType": "visit",
+      "resourceUuid": "706b5253-de54-5c46-92ba-55ffb6d3caa3",
+      "date": "2022-09-30",
+      "text": "(2022-09-30) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 83,
+      "resourceType": "encounter",
+      "resourceUuid": "2695d9c3-40ad-5093-8b2f-ede3e5833822",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 84,
+      "resourceType": "encounter",
+      "resourceUuid": "6a367ca2-5668-53f7-9acf-74a233e46fdc",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 85,
+      "resourceType": "encounter",
+      "resourceUuid": "a4fa04b5-c2ac-5751-add8-8118270611ca",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 86,
+      "resourceType": "encounter",
+      "resourceUuid": "b49ad9eb-a1e4-5740-987f-9ee7e0d274d7",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 87,
+      "resourceType": "obs",
+      "resourceUuid": "3652cc17-c704-53fb-888e-f5885c8ae0b6",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Patient Health Questionnaire Nine Item score: 2"
+    },
+    {
+      "index": 88,
+      "resourceType": "obs",
+      "resourceUuid": "40729e07-f8a1-586f-9126-9b51eb11cc3f",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 64 kg, BP 123/73."
+    },
+    {
+      "index": 89,
+      "resourceType": "obs",
+      "resourceUuid": "446c2aa7-e7b8-5282-b533-45e2aec9be0d",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Serum creatinine (umol/L): 95 umol/L"
+    },
+    {
+      "index": 90,
+      "resourceType": "obs",
+      "resourceUuid": "532ad1aa-6810-5574-8510-cfb366cfb10a",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Systolic blood pressure: 123 mmHg"
+    },
+    {
+      "index": 91,
+      "resourceType": "obs",
+      "resourceUuid": "81cbb55a-d0aa-569b-ac61-0c1808a80794",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Diastolic blood pressure: 73 mmHg"
+    },
+    {
+      "index": 92,
+      "resourceType": "obs",
+      "resourceUuid": "f679e8fa-2f86-51bc-9ffc-421a4a1800d8",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Weight (kg): 63.6 kg"
+    },
+    {
+      "index": 93,
+      "resourceType": "obs",
+      "resourceUuid": "fd282c69-c9f4-5d4e-9a52-ee11ffaff93f",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 94,
+      "resourceType": "visit",
+      "resourceUuid": "f1b89f52-c18e-571b-9507-3c254662a911",
+      "date": "2022-04-01",
+      "text": "(2022-04-01) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 95,
+      "resourceType": "encounter",
+      "resourceUuid": "67b13690-d6fb-5356-a2b2-734512d497e6",
+      "date": "2021-10-22",
+      "text": "(2021-10-22) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 96,
+      "resourceType": "obs",
+      "resourceUuid": "1da08a10-18e1-5544-b0c6-85c42dd625d8",
+      "date": "2021-10-22",
+      "text": "(2021-10-22) Systolic blood pressure: 115 mmHg"
+    },
+    {
+      "index": 97,
+      "resourceType": "obs",
+      "resourceUuid": "55dedec3-75a0-5284-8676-410b6faa3e48",
+      "date": "2021-10-22",
+      "text": "(2021-10-22) Diastolic blood pressure: 83 mmHg"
+    },
+    {
+      "index": 98,
+      "resourceType": "obs",
+      "resourceUuid": "e4cd153d-1a8c-57e7-8251-2cf403bd6aaa",
+      "date": "2021-10-22",
+      "text": "(2021-10-22) Weight (kg): 64.1 kg"
+    },
+    {
+      "index": 99,
+      "resourceType": "visit",
+      "resourceUuid": "1319f44c-6281-5328-9b5f-accfdbd284ba",
+      "date": "2021-10-22",
+      "text": "(2021-10-22) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 100,
+      "resourceType": "encounter",
+      "resourceUuid": "a9c52ed2-99aa-5247-9989-ddba5f162673",
+      "date": "2021-09-26",
+      "text": "(2021-09-26) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 101,
+      "resourceType": "encounter",
+      "resourceUuid": "ef04fd1a-c057-5e55-ae3d-0f33057d84a8",
+      "date": "2021-09-26",
+      "text": "(2021-09-26) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 102,
+      "resourceType": "encounter",
+      "resourceUuid": "ffa40ef8-148b-5360-99e6-3e9745f7be6a",
+      "date": "2021-09-26",
+      "text": "(2021-09-26) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 103,
+      "resourceType": "obs",
+      "resourceUuid": "0479abd8-f3e3-57de-8fc5-a05f8879c178",
+      "date": "2021-09-26",
+      "text": "(2021-09-26) Patient Health Questionnaire Nine Item score: 0"
+    },
+    {
+      "index": 104,
+      "resourceType": "obs",
+      "resourceUuid": "2c2f1377-0ffe-547b-adfb-167bc3c298ae",
+      "date": "2021-09-26",
+      "text": "(2021-09-26) Diastolic blood pressure: 83 mmHg"
+    },
+    {
+      "index": 105,
+      "resourceType": "obs",
+      "resourceUuid": "62844768-a36f-5426-afc2-c447fdfe329b",
+      "date": "2021-09-26",
+      "text": "(2021-09-26) Weight (kg): 64.2 kg"
+    },
+    {
+      "index": 106,
+      "resourceType": "obs",
+      "resourceUuid": "7257ece5-bd45-5c00-9646-b20ca1182bb3",
+      "date": "2021-09-26",
+      "text": "(2021-09-26) Systolic blood pressure: 113 mmHg"
+    },
+    {
+      "index": 107,
+      "resourceType": "obs",
+      "resourceUuid": "d78921c7-02c9-5576-ad1a-ee098b29ca23",
+      "date": "2021-09-26",
+      "text": "(2021-09-26) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 64 kg, BP 113/83."
+    },
+    {
+      "index": 108,
+      "resourceType": "visit",
+      "resourceUuid": "0c00a3ef-1e64-5a42-b7ca-64d6f051139f",
+      "date": "2021-09-26",
+      "text": "(2021-09-26) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 109,
+      "resourceType": "encounter",
+      "resourceUuid": "3a966b04-8627-53ea-abac-40fa39986285",
+      "date": "2021-05-23",
+      "text": "(2021-05-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 110,
+      "resourceType": "encounter",
+      "resourceUuid": "ca75053d-2f68-5134-a9b5-261db1b7d042",
+      "date": "2021-05-23",
+      "text": "(2021-05-23) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 111,
+      "resourceType": "encounter",
+      "resourceUuid": "ff007f94-080e-5ff5-b1da-54cf4d2d6937",
+      "date": "2021-05-23",
+      "text": "(2021-05-23) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 112,
+      "resourceType": "obs",
+      "resourceUuid": "1aa2acdd-5ccd-5bde-ad86-6028e227d595",
+      "date": "2021-05-23",
+      "text": "(2021-05-23) Text of encounter note: VL 3 months after the regimen change: suppressed (<50 copies/mL)."
+    },
+    {
+      "index": 113,
+      "resourceType": "obs",
+      "resourceUuid": "aa278b8d-7f12-5e3e-85e0-8fa5d322975d",
+      "date": "2021-05-23",
+      "text": "(2021-05-23) Diastolic blood pressure: 82 mmHg"
+    },
+    {
+      "index": 114,
+      "resourceType": "obs",
+      "resourceUuid": "bf5632b0-7344-5926-8cda-4ade35abbdd2",
+      "date": "2021-05-23",
+      "text": "(2021-05-23) Weight (kg): 64.4 kg"
+    },
+    {
+      "index": 115,
+      "resourceType": "obs",
+      "resourceUuid": "c6022d06-ecc6-5b6c-8726-e03831fe70c3",
+      "date": "2021-05-23",
+      "text": "(2021-05-23) Systolic blood pressure: 124 mmHg"
+    },
+    {
+      "index": 116,
+      "resourceType": "obs",
+      "resourceUuid": "ca0ca875-45da-599d-911f-022f3f05a70f",
+      "date": "2021-05-23",
+      "text": "(2021-05-23) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 117,
+      "resourceType": "obs",
+      "resourceUuid": "f7a8cdbc-4c77-5613-b9e3-d494a26a713a",
+      "date": "2021-05-23",
+      "text": "(2021-05-23) Serum creatinine (umol/L): 88 umol/L"
+    },
+    {
+      "index": 118,
+      "resourceType": "visit",
+      "resourceUuid": "9ca1acc7-f9c4-5edf-91fe-b09a20158fda",
+      "date": "2021-05-23",
+      "text": "(2021-05-23) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 119,
+      "resourceType": "encounter",
+      "resourceUuid": "45c3f468-d2c6-5b46-9e62-f6e20d209484",
+      "date": "2021-04-06",
+      "text": "(2021-04-06) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 120,
+      "resourceType": "encounter",
+      "resourceUuid": "63b09e9c-b364-54d9-bc20-33cc369a3662",
+      "date": "2021-04-06",
+      "text": "(2021-04-06) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 121,
+      "resourceType": "encounter",
+      "resourceUuid": "a4f76f91-6c6c-564e-b560-89b5df7cffda",
+      "date": "2021-04-06",
+      "text": "(2021-04-06) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 122,
+      "resourceType": "obs",
+      "resourceUuid": "0e473a3d-69f9-5eed-80d1-e65670db8dd8",
+      "date": "2021-04-06",
+      "text": "(2021-04-06) Text of encounter note: HIV clinic review. On TLD; adherence good. Weight 64 kg, BP 124/74."
+    },
+    {
+      "index": 123,
+      "resourceType": "obs",
+      "resourceUuid": "2b2df7b1-6208-5b15-8e4e-460d8e880e9e",
+      "date": "2021-04-06",
+      "text": "(2021-04-06) Diastolic blood pressure: 74 mmHg"
+    },
+    {
+      "index": 124,
+      "resourceType": "obs",
+      "resourceUuid": "36c71bcd-6486-5c96-afc0-5fb667b24545",
+      "date": "2021-04-06",
+      "text": "(2021-04-06) Systolic blood pressure: 124 mmHg"
+    },
+    {
+      "index": 125,
+      "resourceType": "obs",
+      "resourceUuid": "9842920a-ea98-51ec-a5fa-d18f0dbf0280",
+      "date": "2021-04-06",
+      "text": "(2021-04-06) Weight (kg): 63.9 kg"
+    },
+    {
+      "index": 126,
+      "resourceType": "obs",
+      "resourceUuid": "dc2bfccf-3813-5051-9275-72df198fd2fb",
+      "date": "2021-04-06",
+      "text": "(2021-04-06) Patient Health Questionnaire Nine Item score: 2"
+    },
+    {
+      "index": 127,
+      "resourceType": "visit",
+      "resourceUuid": "66721d33-b7d0-5878-8d27-c473a78b1513",
+      "date": "2021-04-06",
+      "text": "(2021-04-06) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 128,
+      "resourceType": "drug_order",
+      "resourceUuid": "3da0c386-1abc-56ad-abad-84ef4aa9bedb",
+      "date": "2021-02-21",
+      "text": "(2021-02-21) Drug order: Tenofovir/lamivudine/dolutegravir (TLD) 300/300/50 mg tablet. Dose: 1 Tablet Oral Once daily. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 129,
+      "resourceType": "encounter",
+      "resourceUuid": "3ae4b705-f975-516c-a77b-69e7451ae1df",
+      "date": "2021-02-21",
+      "text": "(2021-02-21) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 130,
+      "resourceType": "encounter",
+      "resourceUuid": "edbd9800-18fd-5a5f-9a4a-c68fb677cded",
+      "date": "2021-02-21",
+      "text": "(2021-02-21) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 131,
+      "resourceType": "encounter",
+      "resourceUuid": "fb2dc5d7-a480-5c2f-a64e-5b803f5f96c7",
+      "date": "2021-02-21",
+      "text": "(2021-02-21) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 132,
+      "resourceType": "obs",
+      "resourceUuid": "04c0ddbf-1a2c-5e37-857f-5ad023012302",
+      "date": "2021-02-21",
+      "text": "(2021-02-21) Systolic blood pressure: 123 mmHg"
+    },
+    {
+      "index": 133,
+      "resourceType": "obs",
+      "resourceUuid": "7771b075-f39c-5da8-9329-4f08eb63eec7",
+      "date": "2021-02-21",
+      "text": "(2021-02-21) Diastolic blood pressure: 66 mmHg"
+    },
+    {
+      "index": 134,
+      "resourceType": "obs",
+      "resourceUuid": "a22e5950-5da7-5108-a3dd-127bf4e60c9b",
+      "date": "2021-02-21",
+      "text": "(2021-02-21) Weight (kg): 63 kg"
+    },
+    {
+      "index": 135,
+      "resourceType": "obs",
+      "resourceUuid": "b5ec0ec8-a801-5a37-a195-94651fdfc926",
+      "date": "2021-02-21",
+      "text": "(2021-02-21) Text of encounter note: Transitioned to TLD per national guidance (last VL suppressed). Previous regimen: TDF/3TC + EFV."
+    },
+    {
+      "index": 136,
+      "resourceType": "visit",
+      "resourceUuid": "9eb67911-60e1-5c88-90e9-582386361064",
+      "date": "2021-02-21",
+      "text": "(2021-02-21) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 137,
+      "resourceType": "encounter",
+      "resourceUuid": "45bd75d7-1efd-5dad-89b6-e13a450c0327",
+      "date": "2020-10-15",
+      "text": "(2020-10-15) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 138,
+      "resourceType": "encounter",
+      "resourceUuid": "85023c53-00d7-546e-b66a-e3f7f33a49dd",
+      "date": "2020-10-15",
+      "text": "(2020-10-15) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 139,
+      "resourceType": "encounter",
+      "resourceUuid": "ab3309c4-aa37-5aef-82d7-13138be6a526",
+      "date": "2020-10-15",
+      "text": "(2020-10-15) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 140,
+      "resourceType": "obs",
+      "resourceUuid": "0392553b-b268-55c0-8f90-608bf19f17cc",
+      "date": "2020-10-15",
+      "text": "(2020-10-15) Weight (kg): 63.5 kg"
+    },
+    {
+      "index": 141,
+      "resourceType": "obs",
+      "resourceUuid": "10dcd26b-94e5-5eae-9094-4a7fb9aac23c",
+      "date": "2020-10-15",
+      "text": "(2020-10-15) Systolic blood pressure: 115 mmHg"
+    },
+    {
+      "index": 142,
+      "resourceType": "obs",
+      "resourceUuid": "5d7b485a-73f1-5335-a0f0-7b34ca026037",
+      "date": "2020-10-15",
+      "text": "(2020-10-15) Patient Health Questionnaire Nine Item score: 2"
+    },
+    {
+      "index": 143,
+      "resourceType": "obs",
+      "resourceUuid": "6e526e55-e89d-5598-9094-b98b79025ffa",
+      "date": "2020-10-15",
+      "text": "(2020-10-15) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 115/80."
+    },
+    {
+      "index": 144,
+      "resourceType": "obs",
+      "resourceUuid": "85643ab6-5b6b-5345-9d77-5e6e6b71c03e",
+      "date": "2020-10-15",
+      "text": "(2020-10-15) Diastolic blood pressure: 80 mmHg"
+    },
+    {
+      "index": 145,
+      "resourceType": "visit",
+      "resourceUuid": "b55df31e-8a2f-5aef-8c62-95d677eb4331",
+      "date": "2020-10-15",
+      "text": "(2020-10-15) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 146,
+      "resourceType": "encounter",
+      "resourceUuid": "25ed7598-5f49-550b-8d01-38d12af651e7",
+      "date": "2020-04-14",
+      "text": "(2020-04-14) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 147,
+      "resourceType": "encounter",
+      "resourceUuid": "f729429c-4817-5330-a762-fc52e0952a9e",
+      "date": "2020-04-14",
+      "text": "(2020-04-14) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 148,
+      "resourceType": "obs",
+      "resourceUuid": "16d8e74b-f58b-5d40-8602-bd547f58ef00",
+      "date": "2020-04-14",
+      "text": "(2020-04-14) Diastolic blood pressure: 77 mmHg"
+    },
+    {
+      "index": 149,
+      "resourceType": "obs",
+      "resourceUuid": "2ccdd8c6-8f6c-58e8-861f-153a87615954",
+      "date": "2020-04-14",
+      "text": "(2020-04-14) Systolic blood pressure: 110 mmHg"
+    },
+    {
+      "index": 150,
+      "resourceType": "obs",
+      "resourceUuid": "95e919c4-0b29-5db7-8bb8-355df5614158",
+      "date": "2020-04-14",
+      "text": "(2020-04-14) Weight (kg): 63 kg"
+    },
+    {
+      "index": 151,
+      "resourceType": "obs",
+      "resourceUuid": "bbdac2dc-fbac-58a8-a37b-edd61d0ecd01",
+      "date": "2020-04-14",
+      "text": "(2020-04-14) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 152,
+      "resourceType": "obs",
+      "resourceUuid": "fa517534-cf47-5ac5-95cc-1cc94cc9b174",
+      "date": "2020-04-14",
+      "text": "(2020-04-14) Serum creatinine (umol/L): 94.3 umol/L"
+    },
+    {
+      "index": 153,
+      "resourceType": "visit",
+      "resourceUuid": "ee54d961-b634-5460-bc21-52ff6140221b",
+      "date": "2020-04-14",
+      "text": "(2020-04-14) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 154,
+      "resourceType": "encounter",
+      "resourceUuid": "0c1f99fb-3fe7-5c35-be5a-68af87b8594d",
+      "date": "2019-10-23",
+      "text": "(2019-10-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 155,
+      "resourceType": "encounter",
+      "resourceUuid": "63e90218-f91c-5fd5-9bb4-6fb1be9f7e90",
+      "date": "2019-10-23",
+      "text": "(2019-10-23) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 156,
+      "resourceType": "encounter",
+      "resourceUuid": "845b689f-e009-5d0b-af58-e0e35b7f2e9a",
+      "date": "2019-10-23",
+      "text": "(2019-10-23) Encounter: Mental Health Assessment at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 157,
+      "resourceType": "obs",
+      "resourceUuid": "1fe68eaa-6fc0-5386-a326-5d109da5fd54",
+      "date": "2019-10-23",
+      "text": "(2019-10-23) Patient Health Questionnaire Nine Item score: 5"
+    },
+    {
+      "index": 158,
+      "resourceType": "obs",
+      "resourceUuid": "89557999-33f9-5b99-8329-9bf54618e9a6",
+      "date": "2019-10-23",
+      "text": "(2019-10-23) Weight (kg): 63.5 kg"
+    },
+    {
+      "index": 159,
+      "resourceType": "obs",
+      "resourceUuid": "89d200a3-2736-5ec5-88b6-03bf11d82dc3",
+      "date": "2019-10-23",
+      "text": "(2019-10-23) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 64 kg, BP 121/68."
+    },
+    {
+      "index": 160,
+      "resourceType": "obs",
+      "resourceUuid": "d90cb516-02a7-5428-8d9b-e8faeb189062",
+      "date": "2019-10-23",
+      "text": "(2019-10-23) Diastolic blood pressure: 68 mmHg"
+    },
+    {
+      "index": 161,
+      "resourceType": "obs",
+      "resourceUuid": "f97323d0-e211-53b1-8eed-0e3927344ede",
+      "date": "2019-10-23",
+      "text": "(2019-10-23) Systolic blood pressure: 121 mmHg"
+    },
+    {
+      "index": 162,
+      "resourceType": "visit",
+      "resourceUuid": "4ae5592c-f353-5167-8be4-6d2c559e10cc",
+      "date": "2019-10-23",
+      "text": "(2019-10-23) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 163,
+      "resourceType": "encounter",
+      "resourceUuid": "2a30747a-8133-5416-bad1-f64c4b71fc22",
+      "date": "2019-04-30",
+      "text": "(2019-04-30) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 164,
+      "resourceType": "encounter",
+      "resourceUuid": "c1d48e7e-db20-5c1c-9813-002f8e7b7603",
+      "date": "2019-04-30",
+      "text": "(2019-04-30) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 165,
+      "resourceType": "obs",
+      "resourceUuid": "2114a1c9-87d3-5396-90d8-345b5c568db5",
+      "date": "2019-04-30",
+      "text": "(2019-04-30) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 166,
+      "resourceType": "obs",
+      "resourceUuid": "9ad000e8-8998-54fc-881f-8e902ec5bbd0",
+      "date": "2019-04-30",
+      "text": "(2019-04-30) Diastolic blood pressure: 72 mmHg"
+    },
+    {
+      "index": 167,
+      "resourceType": "obs",
+      "resourceUuid": "ae4c9bcf-6643-5104-9e97-0206ece26dd3",
+      "date": "2019-04-30",
+      "text": "(2019-04-30) Weight (kg): 63.2 kg"
+    },
+    {
+      "index": 168,
+      "resourceType": "obs",
+      "resourceUuid": "c33a38f9-098c-54a0-b589-5b2a937c6e9a",
+      "date": "2019-04-30",
+      "text": "(2019-04-30) Systolic blood pressure: 119 mmHg"
+    },
+    {
+      "index": 169,
+      "resourceType": "obs",
+      "resourceUuid": "fcc56e3a-efbf-5118-bc82-249fc81b307d",
+      "date": "2019-04-30",
+      "text": "(2019-04-30) Serum creatinine (umol/L): 87.4 umol/L"
+    },
+    {
+      "index": 170,
+      "resourceType": "visit",
+      "resourceUuid": "6ee4db1c-c58c-5328-9dfb-7e4ab603ecdf",
+      "date": "2019-04-30",
+      "text": "(2019-04-30) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 171,
+      "resourceType": "encounter",
+      "resourceUuid": "041dbb99-3d51-5880-b56c-ff0db280d787",
+      "date": "2018-11-05",
+      "text": "(2018-11-05) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 172,
+      "resourceType": "encounter",
+      "resourceUuid": "e6f77c9f-51de-532d-b208-b01c5219e1d3",
+      "date": "2018-11-05",
+      "text": "(2018-11-05) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 173,
+      "resourceType": "obs",
+      "resourceUuid": "250c7d05-a02d-571d-b3c6-30b576daaebc",
+      "date": "2018-11-05",
+      "text": "(2018-11-05) Diastolic blood pressure: 80 mmHg"
+    },
+    {
+      "index": 174,
+      "resourceType": "obs",
+      "resourceUuid": "40bec3d7-81b4-54ae-8322-f4c9ca08c171",
+      "date": "2018-11-05",
+      "text": "(2018-11-05) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 116/80."
+    },
+    {
+      "index": 175,
+      "resourceType": "obs",
+      "resourceUuid": "d0634709-8602-5c25-be3c-cfec825e59f3",
+      "date": "2018-11-05",
+      "text": "(2018-11-05) Weight (kg): 62.8 kg"
+    },
+    {
+      "index": 176,
+      "resourceType": "obs",
+      "resourceUuid": "e15b5c12-5f23-57c8-943a-fc1e2cb5316d",
+      "date": "2018-11-05",
+      "text": "(2018-11-05) Systolic blood pressure: 116 mmHg"
+    },
+    {
+      "index": 177,
+      "resourceType": "visit",
+      "resourceUuid": "a8031074-3cfb-5014-a52f-0308f30649c7",
+      "date": "2018-11-05",
+      "text": "(2018-11-05) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 178,
+      "resourceType": "encounter",
+      "resourceUuid": "277dd555-338c-5e00-a455-243d62a7582a",
+      "date": "2018-05-07",
+      "text": "(2018-05-07) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 179,
+      "resourceType": "encounter",
+      "resourceUuid": "9a645e7d-d0ed-5e0e-a971-65a4bb779484",
+      "date": "2018-05-07",
+      "text": "(2018-05-07) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 180,
+      "resourceType": "encounter",
+      "resourceUuid": "ddcd7cf3-8ca1-506d-8eb7-076b6eb58b47",
+      "date": "2018-05-07",
+      "text": "(2018-05-07) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 181,
+      "resourceType": "obs",
+      "resourceUuid": "79e7907f-8246-5c47-9a74-17f972e17156",
+      "date": "2018-05-07",
+      "text": "(2018-05-07) HIV viral load: 189 copies/ml"
+    },
+    {
+      "index": 182,
+      "resourceType": "obs",
+      "resourceUuid": "8c4e1d00-14dd-5a39-a3aa-0271d0212449",
+      "date": "2018-05-07",
+      "text": "(2018-05-07) Weight (kg): 62.6 kg"
+    },
+    {
+      "index": 183,
+      "resourceType": "obs",
+      "resourceUuid": "bfdf82f8-3e83-5fdb-9948-2cc9795c7bda",
+      "date": "2018-05-07",
+      "text": "(2018-05-07) Diastolic blood pressure: 75 mmHg"
+    },
+    {
+      "index": 184,
+      "resourceType": "obs",
+      "resourceUuid": "c933e94a-58b5-5069-9766-7defb5ad4868",
+      "date": "2018-05-07",
+      "text": "(2018-05-07) Systolic blood pressure: 121 mmHg"
+    },
+    {
+      "index": 185,
+      "resourceType": "obs",
+      "resourceUuid": "d0d42f09-79f2-5218-9738-1e6455b398d5",
+      "date": "2018-05-07",
+      "text": "(2018-05-07) Text of encounter note: VL 189 copies/mL: suppressed but above the <50 goal. Adherence reinforced."
+    },
+    {
+      "index": 186,
+      "resourceType": "obs",
+      "resourceUuid": "d19ad429-6220-5710-b17c-9ea8361fecdc",
+      "date": "2018-05-07",
+      "text": "(2018-05-07) Serum creatinine (umol/L): 86.3 umol/L"
+    },
+    {
+      "index": 187,
+      "resourceType": "visit",
+      "resourceUuid": "26acac13-6559-52d8-97d3-ce621897eae6",
+      "date": "2018-05-07",
+      "text": "(2018-05-07) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 188,
+      "resourceType": "encounter",
+      "resourceUuid": "2137bc22-c553-543a-836c-a8d9e84e5424",
+      "date": "2017-10-29",
+      "text": "(2017-10-29) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 189,
+      "resourceType": "encounter",
+      "resourceUuid": "c043ca9a-a9c4-5fe7-8470-d6fac81a4390",
+      "date": "2017-10-29",
+      "text": "(2017-10-29) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 190,
+      "resourceType": "obs",
+      "resourceUuid": "072250e6-07be-5c6b-97e3-d304699d245e",
+      "date": "2017-10-29",
+      "text": "(2017-10-29) Diastolic blood pressure: 76 mmHg"
+    },
+    {
+      "index": 191,
+      "resourceType": "obs",
+      "resourceUuid": "3cab50b6-bbd7-53ca-81a7-ffd046177163",
+      "date": "2017-10-29",
+      "text": "(2017-10-29) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 109/76."
+    },
+    {
+      "index": 192,
+      "resourceType": "obs",
+      "resourceUuid": "40df2633-b417-507f-86ea-c10000b52f67",
+      "date": "2017-10-29",
+      "text": "(2017-10-29) Systolic blood pressure: 109 mmHg"
+    },
+    {
+      "index": 193,
+      "resourceType": "obs",
+      "resourceUuid": "c0b974d9-8012-58e6-acfe-152a219b1b14",
+      "date": "2017-10-29",
+      "text": "(2017-10-29) Weight (kg): 63 kg"
+    },
+    {
+      "index": 194,
+      "resourceType": "visit",
+      "resourceUuid": "b2fd3699-f066-59e1-93c7-6738ee618f28",
+      "date": "2017-10-29",
+      "text": "(2017-10-29) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 195,
+      "resourceType": "encounter",
+      "resourceUuid": "2503d28f-632f-5d35-bb96-9a23e9427a92",
+      "date": "2017-04-25",
+      "text": "(2017-04-25) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 196,
+      "resourceType": "encounter",
+      "resourceUuid": "c432aeff-d2d4-5b84-b95f-9868789ba86c",
+      "date": "2017-04-25",
+      "text": "(2017-04-25) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 197,
+      "resourceType": "obs",
+      "resourceUuid": "2588fb44-2b99-57b3-bc2a-818db9fc1004",
+      "date": "2017-04-25",
+      "text": "(2017-04-25) Systolic blood pressure: 110 mmHg"
+    },
+    {
+      "index": 198,
+      "resourceType": "obs",
+      "resourceUuid": "41631d33-c5f5-5619-9ea3-6bffa1460eb0",
+      "date": "2017-04-25",
+      "text": "(2017-04-25) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 199,
+      "resourceType": "obs",
+      "resourceUuid": "ba5d4314-dbc3-5a2e-9a7a-ed342e54e90d",
+      "date": "2017-04-25",
+      "text": "(2017-04-25) Weight (kg): 63.5 kg"
+    },
+    {
+      "index": 200,
+      "resourceType": "obs",
+      "resourceUuid": "d5122e8c-206e-5d64-8612-e6793997ee11",
+      "date": "2017-04-25",
+      "text": "(2017-04-25) Serum creatinine (umol/L): 86 umol/L"
+    },
+    {
+      "index": 201,
+      "resourceType": "obs",
+      "resourceUuid": "e0037ef7-8afd-583d-9425-c900d6904150",
+      "date": "2017-04-25",
+      "text": "(2017-04-25) Diastolic blood pressure: 80 mmHg"
+    },
+    {
+      "index": 202,
+      "resourceType": "visit",
+      "resourceUuid": "096c89b2-c63c-5922-aa9d-7c0f5e21308a",
+      "date": "2017-04-25",
+      "text": "(2017-04-25) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 203,
+      "resourceType": "encounter",
+      "resourceUuid": "867b718e-060d-5f54-a777-4b320871464e",
+      "date": "2016-10-15",
+      "text": "(2016-10-15) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 204,
+      "resourceType": "encounter",
+      "resourceUuid": "b5e9fd58-ac0d-5d9a-a3de-c630492e18e2",
+      "date": "2016-10-15",
+      "text": "(2016-10-15) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 205,
+      "resourceType": "obs",
+      "resourceUuid": "02dbb40f-dc58-5b1e-b237-e0c2a26e8c1d",
+      "date": "2016-10-15",
+      "text": "(2016-10-15) Diastolic blood pressure: 74 mmHg"
+    },
+    {
+      "index": 206,
+      "resourceType": "obs",
+      "resourceUuid": "533e953e-2655-54bd-a27f-f7d24b5257d6",
+      "date": "2016-10-15",
+      "text": "(2016-10-15) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 112/74."
+    },
+    {
+      "index": 207,
+      "resourceType": "obs",
+      "resourceUuid": "8b48fd86-e695-5e1b-857c-60a6f7a9a1a4",
+      "date": "2016-10-15",
+      "text": "(2016-10-15) Systolic blood pressure: 112 mmHg"
+    },
+    {
+      "index": 208,
+      "resourceType": "obs",
+      "resourceUuid": "ac9adab9-cf7e-556e-8078-8055a62c7c46",
+      "date": "2016-10-15",
+      "text": "(2016-10-15) Weight (kg): 63.1 kg"
+    },
+    {
+      "index": 209,
+      "resourceType": "visit",
+      "resourceUuid": "d51aefb6-9e15-5516-ba9b-fa193a295a51",
+      "date": "2016-10-15",
+      "text": "(2016-10-15) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 210,
+      "resourceType": "encounter",
+      "resourceUuid": "1e5d39e4-4ab1-5f63-b4cc-aeb4f942867f",
+      "date": "2016-04-13",
+      "text": "(2016-04-13) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 211,
+      "resourceType": "obs",
+      "resourceUuid": "1e42816f-29f9-5a1c-81d5-585385780a96",
+      "date": "2016-04-13",
+      "text": "(2016-04-13) Systolic blood pressure: 107 mmHg"
+    },
+    {
+      "index": 212,
+      "resourceType": "obs",
+      "resourceUuid": "8a7f790f-4aeb-5b4f-85d3-e6a60be02d58",
+      "date": "2016-04-13",
+      "text": "(2016-04-13) Diastolic blood pressure: 80 mmHg"
+    },
+    {
+      "index": 213,
+      "resourceType": "obs",
+      "resourceUuid": "c8cb6223-2835-5e2e-9515-cdc9bfc16548",
+      "date": "2016-04-13",
+      "text": "(2016-04-13) Weight (kg): 62.8 kg"
+    },
+    {
+      "index": 214,
+      "resourceType": "visit",
+      "resourceUuid": "0a7c7a0f-31cf-5b68-8768-0afa3626c15c",
+      "date": "2016-04-13",
+      "text": "(2016-04-13) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 215,
+      "resourceType": "encounter",
+      "resourceUuid": "4784a840-fc0f-5749-8d78-0d068b214fab",
+      "date": "2016-03-22",
+      "text": "(2016-03-22) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 216,
+      "resourceType": "encounter",
+      "resourceUuid": "7015ee18-5f75-53c2-bce3-841f16aa3a62",
+      "date": "2016-03-22",
+      "text": "(2016-03-22) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 217,
+      "resourceType": "encounter",
+      "resourceUuid": "7b2a33d0-11a6-5245-a10d-4a6299103378",
+      "date": "2016-03-22",
+      "text": "(2016-03-22) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 218,
+      "resourceType": "obs",
+      "resourceUuid": "577fb24d-c63c-53b2-b66d-695c49973da6",
+      "date": "2016-03-22",
+      "text": "(2016-03-22) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 120/83."
+    },
+    {
+      "index": 219,
+      "resourceType": "obs",
+      "resourceUuid": "7b87fc68-c4cf-54c0-baa8-b2a920883b0a",
+      "date": "2016-03-22",
+      "text": "(2016-03-22) Weight (kg): 62.9 kg"
+    },
+    {
+      "index": 220,
+      "resourceType": "obs",
+      "resourceUuid": "a7c0b933-6807-59a6-aa7a-04975369cd46",
+      "date": "2016-03-22",
+      "text": "(2016-03-22) Diastolic blood pressure: 83 mmHg"
+    },
+    {
+      "index": 221,
+      "resourceType": "obs",
+      "resourceUuid": "b4cad52b-96fe-5fb6-8fbb-9fd0c8d97ccc",
+      "date": "2016-03-22",
+      "text": "(2016-03-22) Systolic blood pressure: 120 mmHg"
+    },
+    {
+      "index": 222,
+      "resourceType": "obs",
+      "resourceUuid": "b9bfb40a-851d-557c-8088-04c7f9f3d638",
+      "date": "2016-03-22",
+      "text": "(2016-03-22) Serum creatinine (umol/L): 93.8 umol/L"
+    },
+    {
+      "index": 223,
+      "resourceType": "obs",
+      "resourceUuid": "c214973e-e02b-5f08-95f5-ae3e0aa7f319",
+      "date": "2016-03-22",
+      "text": "(2016-03-22) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 224,
+      "resourceType": "visit",
+      "resourceUuid": "19fe32f6-81fe-56cf-aa51-308a076aecbf",
+      "date": "2016-03-22",
+      "text": "(2016-03-22) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 225,
+      "resourceType": "encounter",
+      "resourceUuid": "d27f9059-1f09-5b9c-8af6-c6a9e7e54e6d",
+      "date": "2015-10-17",
+      "text": "(2015-10-17) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 226,
+      "resourceType": "obs",
+      "resourceUuid": "49509a06-9c00-55e3-9db8-31c650428788",
+      "date": "2015-10-17",
+      "text": "(2015-10-17) Diastolic blood pressure: 66 mmHg"
+    },
+    {
+      "index": 227,
+      "resourceType": "obs",
+      "resourceUuid": "6ed243d9-3861-5a9d-8f2e-3e7854388abe",
+      "date": "2015-10-17",
+      "text": "(2015-10-17) Weight (kg): 62.7 kg"
+    },
+    {
+      "index": 228,
+      "resourceType": "obs",
+      "resourceUuid": "e6f15960-7708-5804-9193-88ba4d393eb9",
+      "date": "2015-10-17",
+      "text": "(2015-10-17) Systolic blood pressure: 111 mmHg"
+    },
+    {
+      "index": 229,
+      "resourceType": "visit",
+      "resourceUuid": "df0b92b8-6719-50c6-8ce3-e9687bdfe093",
+      "date": "2015-10-17",
+      "text": "(2015-10-17) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 230,
+      "resourceType": "encounter",
+      "resourceUuid": "483a3e80-a7d1-50c8-a80a-338ee6ee6356",
+      "date": "2015-04-20",
+      "text": "(2015-04-20) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 231,
+      "resourceType": "encounter",
+      "resourceUuid": "53593b99-c5c5-5abc-9e7c-4db344ec6965",
+      "date": "2015-04-20",
+      "text": "(2015-04-20) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 232,
+      "resourceType": "encounter",
+      "resourceUuid": "ab3f0737-89e5-54f3-822c-9991be6b5b5f",
+      "date": "2015-04-20",
+      "text": "(2015-04-20) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 233,
+      "resourceType": "obs",
+      "resourceUuid": "0340106a-586e-541a-8bf9-373c9e72fd5b",
+      "date": "2015-04-20",
+      "text": "(2015-04-20) Weight (kg): 62.3 kg"
+    },
+    {
+      "index": 234,
+      "resourceType": "obs",
+      "resourceUuid": "13589ea6-18bf-59a3-a280-6681e4911392",
+      "date": "2015-04-20",
+      "text": "(2015-04-20) Text of encounter note: VL 159 copies/mL: suppressed but above the <50 goal. Adherence reinforced."
+    },
+    {
+      "index": 235,
+      "resourceType": "obs",
+      "resourceUuid": "15b8495d-fd39-507e-8fd8-5edcce2812c4",
+      "date": "2015-04-20",
+      "text": "(2015-04-20) Systolic blood pressure: 108 mmHg"
+    },
+    {
+      "index": 236,
+      "resourceType": "obs",
+      "resourceUuid": "1ff3a2d0-a918-57ab-b31c-45d5ddba2f5b",
+      "date": "2015-04-20",
+      "text": "(2015-04-20) HIV viral load: 159 copies/ml"
+    },
+    {
+      "index": 237,
+      "resourceType": "obs",
+      "resourceUuid": "420e3a05-ba61-5844-a2c8-f625b2897633",
+      "date": "2015-04-20",
+      "text": "(2015-04-20) Diastolic blood pressure: 75 mmHg"
+    },
+    {
+      "index": 238,
+      "resourceType": "obs",
+      "resourceUuid": "8ce25200-1912-501f-8767-7f6dfc351fa4",
+      "date": "2015-04-20",
+      "text": "(2015-04-20) Serum creatinine (umol/L): 92.6 umol/L"
+    },
+    {
+      "index": 239,
+      "resourceType": "visit",
+      "resourceUuid": "620cd900-85a5-585f-bd07-79ac3e39b6d8",
+      "date": "2015-04-20",
+      "text": "(2015-04-20) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 240,
+      "resourceType": "encounter",
+      "resourceUuid": "0e61eabe-734a-59b4-9210-dd4d159bcf52",
+      "date": "2014-10-23",
+      "text": "(2014-10-23) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 241,
+      "resourceType": "encounter",
+      "resourceUuid": "e40dc9df-1fca-5898-90ba-9dbd9f7fe1d9",
+      "date": "2014-10-23",
+      "text": "(2014-10-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 242,
+      "resourceType": "obs",
+      "resourceUuid": "340e3dc9-d0f0-596f-9caa-39444412c400",
+      "date": "2014-10-23",
+      "text": "(2014-10-23) Weight (kg): 62.5 kg"
+    },
+    {
+      "index": 243,
+      "resourceType": "obs",
+      "resourceUuid": "35e0ec31-469d-583b-b38f-a77621c1667f",
+      "date": "2014-10-23",
+      "text": "(2014-10-23) CD4 count: 732 cells/uL"
+    },
+    {
+      "index": 244,
+      "resourceType": "obs",
+      "resourceUuid": "82fe15d7-822f-5a9e-833f-1db621022984",
+      "date": "2014-10-23",
+      "text": "(2014-10-23) Diastolic blood pressure: 67 mmHg"
+    },
+    {
+      "index": 245,
+      "resourceType": "obs",
+      "resourceUuid": "9ca894c6-5571-5ba2-bfc6-4a3576a12dfc",
+      "date": "2014-10-23",
+      "text": "(2014-10-23) Systolic blood pressure: 116 mmHg"
+    },
+    {
+      "index": 246,
+      "resourceType": "visit",
+      "resourceUuid": "5ed383b0-474e-5df1-8cd1-5fd544689f96",
+      "date": "2014-10-23",
+      "text": "(2014-10-23) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 247,
+      "resourceType": "encounter",
+      "resourceUuid": "a4a09a4b-8b6b-581c-800a-6d8882e0fedd",
+      "date": "2014-04-30",
+      "text": "(2014-04-30) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 248,
+      "resourceType": "encounter",
+      "resourceUuid": "b24933e6-5b3e-58e5-bad1-18a8042df1a3",
+      "date": "2014-04-30",
+      "text": "(2014-04-30) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 249,
+      "resourceType": "encounter",
+      "resourceUuid": "dc9d2145-dc11-5402-920f-d55988447760",
+      "date": "2014-04-30",
+      "text": "(2014-04-30) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 250,
+      "resourceType": "obs",
+      "resourceUuid": "1802f899-1412-5387-907a-18a325617241",
+      "date": "2014-04-30",
+      "text": "(2014-04-30) CD4 count: 489 cells/uL"
+    },
+    {
+      "index": 251,
+      "resourceType": "obs",
+      "resourceUuid": "31225446-dc55-570d-b66b-64f106256170",
+      "date": "2014-04-30",
+      "text": "(2014-04-30) Diastolic blood pressure: 78 mmHg"
+    },
+    {
+      "index": 252,
+      "resourceType": "obs",
+      "resourceUuid": "3c733fa5-a04b-5b5b-8f83-b53df44c8df6",
+      "date": "2014-04-30",
+      "text": "(2014-04-30) Systolic blood pressure: 109 mmHg"
+    },
+    {
+      "index": 253,
+      "resourceType": "obs",
+      "resourceUuid": "454a5f37-d387-55b1-ad63-bfc81fe0398e",
+      "date": "2014-04-30",
+      "text": "(2014-04-30) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 63 kg, BP 109/78."
+    },
+    {
+      "index": 254,
+      "resourceType": "obs",
+      "resourceUuid": "6b021439-edbd-5521-b421-3b5b442112af",
+      "date": "2014-04-30",
+      "text": "(2014-04-30) Weight (kg): 62.7 kg"
+    },
+    {
+      "index": 255,
+      "resourceType": "visit",
+      "resourceUuid": "091acc30-1e7d-53c7-9a8e-56eeb2d1ca53",
+      "date": "2014-04-30",
+      "text": "(2014-04-30) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 256,
+      "resourceType": "encounter",
+      "resourceUuid": "98d94edc-b455-5646-871d-a73dcdeba8eb",
+      "date": "2013-11-04",
+      "text": "(2013-11-04) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 257,
+      "resourceType": "encounter",
+      "resourceUuid": "a1997a2a-9860-550f-baa5-8259f3a3c82a",
+      "date": "2013-11-04",
+      "text": "(2013-11-04) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 258,
+      "resourceType": "obs",
+      "resourceUuid": "3cf12c42-9892-5b9d-9f5a-7a450c925169",
+      "date": "2013-11-04",
+      "text": "(2013-11-04) Diastolic blood pressure: 66 mmHg"
+    },
+    {
+      "index": 259,
+      "resourceType": "obs",
+      "resourceUuid": "db89cb67-955d-58fd-a5db-77504726e4d5",
+      "date": "2013-11-04",
+      "text": "(2013-11-04) Weight (kg): 62.9 kg"
+    },
+    {
+      "index": 260,
+      "resourceType": "obs",
+      "resourceUuid": "f4444a13-3582-59a4-8b4c-c60e8e9c24bf",
+      "date": "2013-11-04",
+      "text": "(2013-11-04) CD4 count: 521 cells/uL"
+    },
+    {
+      "index": 261,
+      "resourceType": "obs",
+      "resourceUuid": "f475b024-58e2-5209-b71d-6af9d4fbaad6",
+      "date": "2013-11-04",
+      "text": "(2013-11-04) Systolic blood pressure: 110 mmHg"
+    },
+    {
+      "index": 262,
+      "resourceType": "visit",
+      "resourceUuid": "98ae8181-7c21-5def-990b-a95bcb26da88",
+      "date": "2013-11-04",
+      "text": "(2013-11-04) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 263,
+      "resourceType": "drug_order",
+      "resourceUuid": "43d33d37-4d65-5324-925d-525bb51b663b",
+      "date": "2013-09-07",
+      "text": "(2013-09-07) Drug order: Isoniazid 300 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 183 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 264,
+      "resourceType": "drug_order",
+      "resourceUuid": "dd871881-9d09-5c91-af40-4aaf214f4bfb",
+      "date": "2013-09-07",
+      "text": "(2013-09-07) Drug order: Pyridoxine 25 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 183 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 265,
+      "resourceType": "encounter",
+      "resourceUuid": "0d7dc0d3-d4db-5792-bbf5-aaddb7b65712",
+      "date": "2013-09-07",
+      "text": "(2013-09-07) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 266,
+      "resourceType": "encounter",
+      "resourceUuid": "7f8b7618-32e5-56e9-b34e-e65e393a968f",
+      "date": "2013-09-07",
+      "text": "(2013-09-07) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 267,
+      "resourceType": "encounter",
+      "resourceUuid": "f8788c78-ca23-5ddc-ab70-6508ff5ff836",
+      "date": "2013-09-07",
+      "text": "(2013-09-07) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 268,
+      "resourceType": "obs",
+      "resourceUuid": "3bb44e7c-9d11-5bcf-9121-1359a7fa2d53",
+      "date": "2013-09-07",
+      "text": "(2013-09-07) Weight (kg): 62.3 kg"
+    },
+    {
+      "index": 269,
+      "resourceType": "obs",
+      "resourceUuid": "676bc09b-f831-52b1-afdd-a6a111034a4b",
+      "date": "2013-09-07",
+      "text": "(2013-09-07) Diastolic blood pressure: 82 mmHg"
+    },
+    {
+      "index": 270,
+      "resourceType": "obs",
+      "resourceUuid": "af38ef2c-85f5-5b01-8abd-a91c746249b6",
+      "date": "2013-09-07",
+      "text": "(2013-09-07) Systolic blood pressure: 111 mmHg"
+    },
+    {
+      "index": 271,
+      "resourceType": "obs",
+      "resourceUuid": "caaca6ca-890f-563a-9030-f729e32d35da",
+      "date": "2013-09-07",
+      "text": "(2013-09-07) Text of encounter note: TB symptom screen negative. Isoniazid preventive therapy (6 months) with pyridoxine started."
+    },
+    {
+      "index": 272,
+      "resourceType": "visit",
+      "resourceUuid": "be8186a6-9db4-57f1-95c8-bc2ff4f2552c",
+      "date": "2013-09-07",
+      "text": "(2013-09-07) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 273,
+      "resourceType": "encounter",
+      "resourceUuid": "720a7f8b-b108-5425-8eb1-eb0e42d102a6",
+      "date": "2013-05-13",
+      "text": "(2013-05-13) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 274,
+      "resourceType": "encounter",
+      "resourceUuid": "b57630a5-ec7e-543c-9515-e793f8f60e2c",
+      "date": "2013-05-13",
+      "text": "(2013-05-13) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 275,
+      "resourceType": "obs",
+      "resourceUuid": "55553ba5-b706-5af3-9b3d-d40c63f828a7",
+      "date": "2013-05-13",
+      "text": "(2013-05-13) CD4 count: 449 cells/uL"
+    },
+    {
+      "index": 276,
+      "resourceType": "obs",
+      "resourceUuid": "8f8e4718-7f5e-570f-8ffe-ec5d32bc1589",
+      "date": "2013-05-13",
+      "text": "(2013-05-13) Diastolic blood pressure: 76 mmHg"
+    },
+    {
+      "index": 277,
+      "resourceType": "obs",
+      "resourceUuid": "a8d51ab6-bb14-5b9d-9bfd-abf1b59107f7",
+      "date": "2013-05-13",
+      "text": "(2013-05-13) Weight (kg): 62 kg"
+    },
+    {
+      "index": 278,
+      "resourceType": "obs",
+      "resourceUuid": "f06b4441-f7f1-54d6-a8c2-eec4ca5da79e",
+      "date": "2013-05-13",
+      "text": "(2013-05-13) Systolic blood pressure: 112 mmHg"
+    },
+    {
+      "index": 279,
+      "resourceType": "visit",
+      "resourceUuid": "90bfa889-41c2-5078-860f-242706a4018d",
+      "date": "2013-05-13",
+      "text": "(2013-05-13) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 280,
+      "resourceType": "encounter",
+      "resourceUuid": "08494b92-59c2-5984-9224-1dc67415ec65",
+      "date": "2012-11-14",
+      "text": "(2012-11-14) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 281,
+      "resourceType": "encounter",
+      "resourceUuid": "34fe5769-cecb-56c0-9810-c15bb1ffca7c",
+      "date": "2012-11-14",
+      "text": "(2012-11-14) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 282,
+      "resourceType": "encounter",
+      "resourceUuid": "5613c808-3182-5da9-8997-d4f6b69347fe",
+      "date": "2012-11-14",
+      "text": "(2012-11-14) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 283,
+      "resourceType": "obs",
+      "resourceUuid": "89da3441-b26a-507d-894a-b16da54badac",
+      "date": "2012-11-14",
+      "text": "(2012-11-14) Diastolic blood pressure: 75 mmHg"
+    },
+    {
+      "index": 284,
+      "resourceType": "obs",
+      "resourceUuid": "9651f82a-5769-5685-871c-e0f3cd74673a",
+      "date": "2012-11-14",
+      "text": "(2012-11-14) Weight (kg): 62.4 kg"
+    },
+    {
+      "index": 285,
+      "resourceType": "obs",
+      "resourceUuid": "998c1b96-55c0-5880-85f2-34b5baf6b39c",
+      "date": "2012-11-14",
+      "text": "(2012-11-14) CD4 count: 429 cells/uL"
+    },
+    {
+      "index": 286,
+      "resourceType": "obs",
+      "resourceUuid": "ee4123f4-8f8b-5151-b34d-fa37c29e1e65",
+      "date": "2012-11-14",
+      "text": "(2012-11-14) Text of encounter note: HIV clinic review. On EFV + TDF/3TC; adherence good. Weight 62 kg, BP 119/75."
+    },
+    {
+      "index": 287,
+      "resourceType": "obs",
+      "resourceUuid": "ee9ad59d-2124-5b9f-8221-56faf223c4db",
+      "date": "2012-11-14",
+      "text": "(2012-11-14) Systolic blood pressure: 119 mmHg"
+    },
+    {
+      "index": 288,
+      "resourceType": "visit",
+      "resourceUuid": "6f12df7b-a78b-5ddb-926a-1931451c70b2",
+      "date": "2012-11-14",
+      "text": "(2012-11-14) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 289,
+      "resourceType": "encounter",
+      "resourceUuid": "027985f0-d873-51fe-aa3f-8188186fb929",
+      "date": "2012-07-12",
+      "text": "(2012-07-12) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 290,
+      "resourceType": "encounter",
+      "resourceUuid": "77777726-c40f-53fc-ad7c-6e018becf6cf",
+      "date": "2012-07-12",
+      "text": "(2012-07-12) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 291,
+      "resourceType": "encounter",
+      "resourceUuid": "ffa777ad-1219-58b7-96c2-11782da677df",
+      "date": "2012-07-12",
+      "text": "(2012-07-12) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 292,
+      "resourceType": "obs",
+      "resourceUuid": "0a74183b-c7d4-57a0-89cd-79214073756b",
+      "date": "2012-07-12",
+      "text": "(2012-07-12) HIV viral load, qualitative: Not detected"
+    },
+    {
+      "index": 293,
+      "resourceType": "obs",
+      "resourceUuid": "0c06f4a7-defc-569f-8e87-87c91989f4f2",
+      "date": "2012-07-12",
+      "text": "(2012-07-12) Weight (kg): 62.3 kg"
+    },
+    {
+      "index": 294,
+      "resourceType": "obs",
+      "resourceUuid": "5b2cb927-230c-5e6f-ac6c-36ffdef3aafa",
+      "date": "2012-07-12",
+      "text": "(2012-07-12) Systolic blood pressure: 116 mmHg"
+    },
+    {
+      "index": 295,
+      "resourceType": "obs",
+      "resourceUuid": "69c14336-5bb0-518e-bc10-b56eba055b35",
+      "date": "2012-07-12",
+      "text": "(2012-07-12) Diastolic blood pressure: 84 mmHg"
+    },
+    {
+      "index": 296,
+      "resourceType": "obs",
+      "resourceUuid": "cee85f29-3856-5360-aaf1-7e3f92cc1e16",
+      "date": "2012-07-12",
+      "text": "(2012-07-12) Text of encounter note: VL 3 months after the regimen change: suppressed (<50 copies/mL)."
+    },
+    {
+      "index": 297,
+      "resourceType": "visit",
+      "resourceUuid": "dac572c2-a016-5b74-b26d-533f81afeeb2",
+      "date": "2012-07-12",
+      "text": "(2012-07-12) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 298,
+      "resourceType": "encounter",
+      "resourceUuid": "9a2a0923-86d3-53ac-a17b-d57b006abe7b",
+      "date": "2012-05-04",
+      "text": "(2012-05-04) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 299,
+      "resourceType": "obs",
+      "resourceUuid": "193a50bf-50c8-559f-a483-5ba3c19767d4",
+      "date": "2012-05-04",
+      "text": "(2012-05-04) Diastolic blood pressure: 73 mmHg"
+    },
+    {
+      "index": 300,
+      "resourceType": "obs",
+      "resourceUuid": "7eec36f5-cd89-54c4-a9cb-1a79654afabf",
+      "date": "2012-05-04",
+      "text": "(2012-05-04) Systolic blood pressure: 107 mmHg"
+    },
+    {
+      "index": 301,
+      "resourceType": "obs",
+      "resourceUuid": "e42fd27a-6413-599e-9248-e8b7a0992d97",
+      "date": "2012-05-04",
+      "text": "(2012-05-04) Weight (kg): 61.9 kg"
+    },
+    {
+      "index": 302,
+      "resourceType": "visit",
+      "resourceUuid": "76d3ef33-af09-5a57-b005-6eddbb3a0996",
+      "date": "2012-05-04",
+      "text": "(2012-05-04) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 303,
+      "resourceType": "drug_order",
+      "resourceUuid": "142a8e11-eca1-5113-8f71-1cacab50a259",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Drug order: Tenofovir disoproxil/lamivudine 300/300 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 3237 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 304,
+      "resourceType": "drug_order",
+      "resourceUuid": "cc695071-0327-57ed-9775-e028eeb5d4d8",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Drug order: Efavirenz 600 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 3237 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 305,
+      "resourceType": "encounter",
+      "resourceUuid": "096eb225-c3aa-56e6-aad2-43ca74c971f4",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 306,
+      "resourceType": "encounter",
+      "resourceUuid": "13251c62-79a9-58e7-a7e4-4af09d6e3ed5",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 307,
+      "resourceType": "encounter",
+      "resourceUuid": "15900221-acc0-5180-8e69-bffc2d84b27c",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 308,
+      "resourceType": "encounter",
+      "resourceUuid": "73bbf8b1-f108-5f38-af2a-082182a4e54b",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 309,
+      "resourceType": "obs",
+      "resourceUuid": "9fad64cd-ed10-5613-be5b-31843b380612",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Diastolic blood pressure: 68 mmHg"
+    },
+    {
+      "index": 310,
+      "resourceType": "obs",
+      "resourceUuid": "b577fba2-3d42-5be5-8caa-9226b472c4bd",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Text of encounter note: Stavudine/didanosine phase-out. d4T/3TC/EFV changed to TDF/3TC + EFV. Counselled on the new regimen."
+    },
+    {
+      "index": 311,
+      "resourceType": "obs",
+      "resourceUuid": "bd258d48-1bd0-5a59-a8c5-e4ea8fbb8231",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Systolic blood pressure: 117 mmHg"
+    },
+    {
+      "index": 312,
+      "resourceType": "obs",
+      "resourceUuid": "e5c1d415-b652-527f-99e2-4fdaf41f0d7d",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) CD4 count: 367 cells/uL"
+    },
+    {
+      "index": 313,
+      "resourceType": "obs",
+      "resourceUuid": "fd00c2d4-f195-561e-abd0-9d7615c8a00f",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Weight (kg): 62.4 kg"
+    },
+    {
+      "index": 314,
+      "resourceType": "visit",
+      "resourceUuid": "9b5b4764-782f-5cda-900e-4fd6dc547ff5",
+      "date": "2012-04-12",
+      "text": "(2012-04-12) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 315,
+      "resourceType": "encounter",
+      "resourceUuid": "182f2aa8-b1ca-5c34-8ff1-a7e5691140d4",
+      "date": "2011-11-08",
+      "text": "(2011-11-08) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 316,
+      "resourceType": "encounter",
+      "resourceUuid": "2871abe2-5c52-5789-bb0b-9ed855da3dff",
+      "date": "2011-11-08",
+      "text": "(2011-11-08) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 317,
+      "resourceType": "encounter",
+      "resourceUuid": "8164b388-5931-5ff2-b4f0-6ed3a30d9153",
+      "date": "2011-11-08",
+      "text": "(2011-11-08) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 318,
+      "resourceType": "obs",
+      "resourceUuid": "003a405b-bba5-5ad0-85ec-3da9616026bb",
+      "date": "2011-11-08",
+      "text": "(2011-11-08) Systolic blood pressure: 105 mmHg"
+    },
+    {
+      "index": 319,
+      "resourceType": "obs",
+      "resourceUuid": "12eb4628-a6ad-5117-b8d8-59bed299ca4d",
+      "date": "2011-11-08",
+      "text": "(2011-11-08) Diastolic blood pressure: 73 mmHg"
+    },
+    {
+      "index": 320,
+      "resourceType": "obs",
+      "resourceUuid": "47a34e84-cec8-5009-a1bc-6fc084d7f422",
+      "date": "2011-11-08",
+      "text": "(2011-11-08) CD4 count: 287 cells/uL"
+    },
+    {
+      "index": 321,
+      "resourceType": "obs",
+      "resourceUuid": "c5de61ea-cd57-5624-89c4-e94b74338320",
+      "date": "2011-11-08",
+      "text": "(2011-11-08) Text of encounter note: HIV clinic review. On d4T/3TC/EFV; adherence good. Weight 62 kg, BP 105/73."
+    },
+    {
+      "index": 322,
+      "resourceType": "obs",
+      "resourceUuid": "fe4236a4-3d6e-572d-b90e-ce9299ef09ad",
+      "date": "2011-11-08",
+      "text": "(2011-11-08) Weight (kg): 62.3 kg"
+    },
+    {
+      "index": 323,
+      "resourceType": "visit",
+      "resourceUuid": "0a3932bf-dd6a-5717-b491-ed37951863a4",
+      "date": "2011-11-08",
+      "text": "(2011-11-08) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 324,
+      "resourceType": "condition",
+      "resourceUuid": "8fe658da-b8d2-5267-ac09-689293efcbab",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Condition: Asthma. Status: ACTIVE. Onset: 2011-06-08"
+    },
+    {
+      "index": 325,
+      "resourceType": "drug_order",
+      "resourceUuid": "1303ef06-1427-53d3-b4c8-47bae614c631",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 309 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 326,
+      "resourceType": "drug_order",
+      "resourceUuid": "3243dba2-de07-5dce-9782-69adc1cdb319",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 309 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 327,
+      "resourceType": "drug_order",
+      "resourceUuid": "afaf6776-d928-5316-9cac-4d748ba1e271",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 309 Days. Quantity: 60 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 328,
+      "resourceType": "drug_order",
+      "resourceUuid": "ca3e9bc5-144b-5fcf-9868-220c163ba3b6",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 309 Days. Quantity: 60 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 329,
+      "resourceType": "drug_order",
+      "resourceUuid": "f53d9c86-d4f7-5940-b9fe-35bf149c6efa",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Drug order: Salbutamol 100 mcg inhaler. Dose: 2 Puff Oral Every six hours. Quantity: 1 Tablet. Action: NEW. Urgency: ROUTINE. PRN. as needed for wheeze"
+    },
+    {
+      "index": 330,
+      "resourceType": "encounter",
+      "resourceUuid": "1ced7b1a-8b50-5b35-a58a-752649eadf41",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 331,
+      "resourceType": "encounter",
+      "resourceUuid": "bfc78721-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)"
+    },
+    {
+      "index": 332,
+      "resourceType": "obs",
+      "resourceUuid": "d9f7fb2d-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Scheduled visit: No"
+    },
+    {
+      "index": 333,
+      "resourceType": "obs",
+      "resourceUuid": "d9f80dc6-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Pay category: Pilot"
+    },
+    {
+      "index": 334,
+      "resourceType": "obs",
+      "resourceUuid": "d9f8105d-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Discordant couple: Unknown"
+    },
+    {
+      "index": 335,
+      "resourceType": "obs",
+      "resourceUuid": "d9f823cb-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) New complaints: Yes"
+    },
+    {
+      "index": 336,
+      "resourceType": "obs",
+      "resourceUuid": "d9f85146-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Antiretroviral adherence in past week: All"
+    },
+    {
+      "index": 337,
+      "resourceType": "obs",
+      "resourceUuid": "d9f8566c-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Arterial blood oxygen saturation (pulse oximeter): 98 %"
+    },
+    {
+      "index": 338,
+      "resourceType": "obs",
+      "resourceUuid": "d9f857fe-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Diastolic blood pressure: 70 mmHg"
+    },
+    {
+      "index": 339,
+      "resourceType": "obs",
+      "resourceUuid": "d9f85aaa-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Pulse: 78 beats/min"
+    },
+    {
+      "index": 340,
+      "resourceType": "obs",
+      "resourceUuid": "d9f85c74-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Systolic blood pressure: 120 mmHg"
+    },
+    {
+      "index": 341,
+      "resourceType": "obs",
+      "resourceUuid": "d9f85e01-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Temperature (c): 36.1 DEG C"
+    },
+    {
+      "index": 342,
+      "resourceType": "obs",
+      "resourceUuid": "d9f85f98-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Weight (kg): 65 kg"
+    },
+    {
+      "index": 343,
+      "resourceType": "obs",
+      "resourceUuid": "d9f86126-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Current WHO HIV stage: WHO stage 3 adult"
+    },
+    {
+      "index": 344,
+      "resourceType": "obs",
+      "resourceUuid": "d9f873c3-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Return visit date: 2011-07-04"
+    },
+    {
+      "index": 345,
+      "resourceType": "obs",
+      "resourceUuid": "d9f88f10-1691-11df-97a5-7038c432aabf",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Referrals ordered: None"
+    },
+    {
+      "index": 346,
+      "resourceType": "visit",
+      "resourceUuid": "2bd46aa5-ba54-5956-a25f-91023d15d7df",
+      "date": "2011-06-08",
+      "text": "(2011-06-08) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 347,
+      "resourceType": "obs",
+      "resourceUuid": "d9f8646c-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-28",
+      "text": "(2011-05-28) CD4 count: 246 cells/uL"
+    },
+    {
+      "index": 348,
+      "resourceType": "obs",
+      "resourceUuid": "d9f865e4-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-28",
+      "text": "(2011-05-28) CD4%: 15 %"
+    },
+    {
+      "index": 349,
+      "resourceType": "obs",
+      "resourceUuid": "d9f8675d-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-28",
+      "text": "(2011-05-28) CD8 count: 1182 cells/uL"
+    },
+    {
+      "index": 350,
+      "resourceType": "condition",
+      "resourceUuid": "72467cd5-c564-5018-a124-e38e459db170",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Condition: Tinea capitis. Status: INACTIVE. Onset: 2011-05-22. Resolved: 2011-06-05"
+    },
+    {
+      "index": 351,
+      "resourceType": "condition",
+      "resourceUuid": "c4fb4794-1e72-5b90-8a64-5984c767933c",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Condition: Diarrhea. Status: INACTIVE. Onset: 2011-05-22. Resolved: 2011-06-05"
+    },
+    {
+      "index": 352,
+      "resourceType": "drug_order",
+      "resourceUuid": "0c89b4a8-6da8-53f9-895a-a4357401a7ef",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 17 Days. Quantity: 34 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 353,
+      "resourceType": "drug_order",
+      "resourceUuid": "70590cfc-948c-529d-aeb4-a8613ba02b33",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 17 Days. Quantity: 17 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 354,
+      "resourceType": "drug_order",
+      "resourceUuid": "84dee028-ac7f-5b54-8711-76a9c9dd88e4",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 17 Days. Quantity: 34 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 355,
+      "resourceType": "drug_order",
+      "resourceUuid": "ffe370d7-6b56-51d6-889a-7a52c2dbff48",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 17 Days. Quantity: 17 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 356,
+      "resourceType": "encounter",
+      "resourceUuid": "bfb3a04b-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)"
+    },
+    {
+      "index": 357,
+      "resourceType": "obs",
+      "resourceUuid": "d48619fd-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Scheduled visit: Yes"
+    },
+    {
+      "index": 358,
+      "resourceType": "obs",
+      "resourceUuid": "d4861b7e-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Pay category: Pilot"
+    },
+    {
+      "index": 359,
+      "resourceType": "obs",
+      "resourceUuid": "d4861cf6-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Discordant couple: Unknown"
+    },
+    {
+      "index": 360,
+      "resourceType": "obs",
+      "resourceUuid": "d4861e77-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) New complaints: Yes"
+    },
+    {
+      "index": 361,
+      "resourceType": "obs",
+      "resourceUuid": "d4862170-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Antiretroviral adherence in past week: All"
+    },
+    {
+      "index": 362,
+      "resourceType": "obs",
+      "resourceUuid": "d48625ef-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Arterial blood oxygen saturation (pulse oximeter): 97 %"
+    },
+    {
+      "index": 363,
+      "resourceType": "obs",
+      "resourceUuid": "d4862774-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Diastolic blood pressure: 60 mmHg"
+    },
+    {
+      "index": 364,
+      "resourceType": "obs",
+      "resourceUuid": "d48628f1-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Pulse: 84 beats/min"
+    },
+    {
+      "index": 365,
+      "resourceType": "obs",
+      "resourceUuid": "d4862a6d-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Systolic blood pressure: 100 mmHg"
+    },
+    {
+      "index": 366,
+      "resourceType": "obs",
+      "resourceUuid": "d4862bea-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Temperature (c): 36.1 DEG C"
+    },
+    {
+      "index": 367,
+      "resourceType": "obs",
+      "resourceUuid": "d4862d6b-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Weight (kg): 61 kg"
+    },
+    {
+      "index": 368,
+      "resourceType": "obs",
+      "resourceUuid": "d4862edf-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Return visit date: 2011-06-13"
+    },
+    {
+      "index": 369,
+      "resourceType": "obs",
+      "resourceUuid": "d486462e-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Referrals ordered: None"
+    },
+    {
+      "index": 370,
+      "resourceType": "obs",
+      "resourceUuid": "d9f862bc-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Absolute lymphocyte count: 1830 10^3/uL"
+    },
+    {
+      "index": 371,
+      "resourceType": "obs",
+      "resourceUuid": "d9f8699a-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Haemoglobin: 15.1 g/dL"
+    },
+    {
+      "index": 372,
+      "resourceType": "obs",
+      "resourceUuid": "d9f86b86-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Mean corpuscular volume: 113 fL"
+    },
+    {
+      "index": 373,
+      "resourceType": "obs",
+      "resourceUuid": "d9f86d0f-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Platelets: 312000 10^3/mL"
+    },
+    {
+      "index": 374,
+      "resourceType": "obs",
+      "resourceUuid": "d9f86ea1-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Serum glutamic-pyruvic transaminase: 25.3 IU/L"
+    },
+    {
+      "index": 375,
+      "resourceType": "obs",
+      "resourceUuid": "d9f871bd-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) White blood cells: 5600 10^3/uL"
+    },
+    {
+      "index": 376,
+      "resourceType": "test_order",
+      "resourceUuid": "660e4d05-f4c6-5b4e-b924-8e960ac4f3c8",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Test order: VDRL. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 377,
+      "resourceType": "visit",
+      "resourceUuid": "86d43cba-23b3-5eb3-a128-a3c68ab1c6fd",
+      "date": "2011-05-22",
+      "text": "(2011-05-22) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 378,
+      "resourceType": "drug_order",
+      "resourceUuid": "5ec0dff3-14a6-5504-9c6e-cd8b868a5240",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 11 Days. Quantity: 22 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 379,
+      "resourceType": "drug_order",
+      "resourceUuid": "785a7851-07cd-5436-8b53-abf8687e5d2f",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 11 Days. Quantity: 11 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 380,
+      "resourceType": "drug_order",
+      "resourceUuid": "7ad4d70c-abe3-52fb-ab6c-f232201276b0",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 11 Days. Quantity: 22 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 381,
+      "resourceType": "drug_order",
+      "resourceUuid": "8ee22c6c-e24d-5570-8e4d-bc33c27d50cb",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 11 Days. Quantity: 11 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 382,
+      "resourceType": "encounter",
+      "resourceUuid": "bf9fb498-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)"
+    },
+    {
+      "index": 383,
+      "resourceType": "obs",
+      "resourceUuid": "d0e6f477-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Scheduled visit: No"
+    },
+    {
+      "index": 384,
+      "resourceType": "obs",
+      "resourceUuid": "d0e6f701-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Pay category: Pilot"
+    },
+    {
+      "index": 385,
+      "resourceType": "obs",
+      "resourceUuid": "d0e6f98b-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Discordant couple: Unknown"
+    },
+    {
+      "index": 386,
+      "resourceType": "obs",
+      "resourceUuid": "d0e6fc16-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) New complaints: Yes"
+    },
+    {
+      "index": 387,
+      "resourceType": "obs",
+      "resourceUuid": "d0e7029e-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Antiretroviral adherence in past week: All"
+    },
+    {
+      "index": 388,
+      "resourceType": "obs",
+      "resourceUuid": "d0e7077b-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Arterial blood oxygen saturation (pulse oximeter): 98 %"
+    },
+    {
+      "index": 389,
+      "resourceType": "obs",
+      "resourceUuid": "d0e70915-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Diastolic blood pressure: 60 mmHg"
+    },
+    {
+      "index": 390,
+      "resourceType": "obs",
+      "resourceUuid": "d0e70aa7-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Pulse: 79 beats/min"
+    },
+    {
+      "index": 391,
+      "resourceType": "obs",
+      "resourceUuid": "d0e70c3e-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Systolic blood pressure: 100 mmHg"
+    },
+    {
+      "index": 392,
+      "resourceType": "obs",
+      "resourceUuid": "d0e70dd4-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Temperature (c): 36.2 DEG C"
+    },
+    {
+      "index": 393,
+      "resourceType": "obs",
+      "resourceUuid": "d0e70f91-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Weight (kg): 62 kg"
+    },
+    {
+      "index": 394,
+      "resourceType": "obs",
+      "resourceUuid": "d0e71112-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Current WHO HIV stage: WHO stage 3 adult"
+    },
+    {
+      "index": 395,
+      "resourceType": "obs",
+      "resourceUuid": "d0e71293-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) New WHO/CDC staging criteria met: No"
+    },
+    {
+      "index": 396,
+      "resourceType": "obs",
+      "resourceUuid": "d0e71414-1691-11df-97a5-7038c432aabf",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Return visit date: 2011-05-22"
+    },
+    {
+      "index": 397,
+      "resourceType": "visit",
+      "resourceUuid": "1af9e65a-1105-536f-935f-3676c358b4ab",
+      "date": "2011-05-11",
+      "text": "(2011-05-11) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 398,
+      "resourceType": "condition",
+      "resourceUuid": "b5b04b3e-fc85-5b63-8ca8-dd99d9a960f7",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Condition: Gastroenteritis. Status: INACTIVE. Onset: 2011-04-24. Resolved: 2011-05-08"
+    },
+    {
+      "index": 399,
+      "resourceType": "drug_order",
+      "resourceUuid": "22cc4277-5ad8-5164-926e-3dba788d349e",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 17 Days. Quantity: 34 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 400,
+      "resourceType": "drug_order",
+      "resourceUuid": "558ac566-ff46-54dc-806b-13d91f68f66e",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 17 Days. Quantity: 34 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 401,
+      "resourceType": "drug_order",
+      "resourceUuid": "a6f3b055-4f4a-5407-9c11-dfc10c05d074",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 17 Days. Quantity: 17 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 402,
+      "resourceType": "drug_order",
+      "resourceUuid": "c250eb6b-c5b7-51d0-8bb5-4c968f6a8e7d",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 17 Days. Quantity: 17 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 403,
+      "resourceType": "encounter",
+      "resourceUuid": "bf7a7711-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)"
+    },
+    {
+      "index": 404,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd5c63-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Pay category: Pilot"
+    },
+    {
+      "index": 405,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd5de8-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Discordant couple: Unknown"
+    },
+    {
+      "index": 406,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd5f7a-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) New complaints: Yes"
+    },
+    {
+      "index": 407,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd6291-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Antiretroviral adherence in past week: All"
+    },
+    {
+      "index": 408,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd6877-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Arterial blood oxygen saturation (pulse oximeter): 98 %"
+    },
+    {
+      "index": 409,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd6a09-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Diastolic blood pressure: 60 mmHg"
+    },
+    {
+      "index": 410,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd6b9b-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Pulse: 60 beats/min"
+    },
+    {
+      "index": 411,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd6d2d-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Systolic blood pressure: 110 mmHg"
+    },
+    {
+      "index": 412,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd6ebb-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Temperature (c): 36.2 DEG C"
+    },
+    {
+      "index": 413,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd7049-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Weight (kg): 63.5 kg"
+    },
+    {
+      "index": 414,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd71d7-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Current WHO HIV stage: WHO stage 3 adult"
+    },
+    {
+      "index": 415,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd7369-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) New WHO/CDC staging criteria met: No"
+    },
+    {
+      "index": 416,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd74fb-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Return visit date: 2011-05-22"
+    },
+    {
+      "index": 417,
+      "resourceType": "obs",
+      "resourceUuid": "cbbd8ac0-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Referrals ordered: None"
+    },
+    {
+      "index": 418,
+      "resourceType": "visit",
+      "resourceUuid": "487798f6-5010-5fbd-a1e7-3810be97985d",
+      "date": "2011-04-24",
+      "text": "(2011-04-24) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 419,
+      "resourceType": "condition",
+      "resourceUuid": "308b8656-6bf4-53c8-a51c-975e20766682",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Condition: Otitis media. Status: INACTIVE. Onset: 2011-04-05. Resolved: 2011-04-19"
+    },
+    {
+      "index": 420,
+      "resourceType": "drug_order",
+      "resourceUuid": "131569bf-ee8a-58e0-89d5-ef2adf84e1e7",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 19 Days. Quantity: 19 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 421,
+      "resourceType": "drug_order",
+      "resourceUuid": "358c4f46-158a-5333-8bf7-b6c43d93bb2b",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Drug order: Amoxicillin 500 mg capsule. Dose: 1 Capsule Oral Thrice daily. Duration: 5 Days. Quantity: 15 Capsule. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 422,
+      "resourceType": "drug_order",
+      "resourceUuid": "5fd84454-af08-5aa8-aa9c-1809155ba351",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 19 Days. Quantity: 38 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 423,
+      "resourceType": "drug_order",
+      "resourceUuid": "96bd5c41-09d5-56a0-b75a-c5b4e44c729c",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 19 Days. Quantity: 38 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 424,
+      "resourceType": "drug_order",
+      "resourceUuid": "c025b2fc-01d3-561f-add1-7cf181d7f9da",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 19 Days. Quantity: 19 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 425,
+      "resourceType": "encounter",
+      "resourceUuid": "b743f644-cbf6-571d-807e-8a5a8bd66778",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 426,
+      "resourceType": "encounter",
+      "resourceUuid": "bf659e83-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)"
+    },
+    {
+      "index": 427,
+      "resourceType": "obs",
+      "resourceUuid": "c74705f6-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Scheduled visit: No"
+    },
+    {
+      "index": 428,
+      "resourceType": "obs",
+      "resourceUuid": "c7470773-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Pay category: Pilot"
+    },
+    {
+      "index": 429,
+      "resourceType": "obs",
+      "resourceUuid": "c74708eb-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Discordant couple: Unknown"
+    },
+    {
+      "index": 430,
+      "resourceType": "obs",
+      "resourceUuid": "c7470a68-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) New complaints: Yes"
+    },
+    {
+      "index": 431,
+      "resourceType": "obs",
+      "resourceUuid": "c7470dbf-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Antiretroviral adherence in past week: All"
+    },
+    {
+      "index": 432,
+      "resourceType": "obs",
+      "resourceUuid": "c747126d-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Arterial blood oxygen saturation (pulse oximeter): 98 %"
+    },
+    {
+      "index": 433,
+      "resourceType": "obs",
+      "resourceUuid": "c74713f6-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Diastolic blood pressure: 80 mmHg"
+    },
+    {
+      "index": 434,
+      "resourceType": "obs",
+      "resourceUuid": "c74715b7-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Pulse: 82 beats/min"
+    },
+    {
+      "index": 435,
+      "resourceType": "obs",
+      "resourceUuid": "c7471730-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Systolic blood pressure: 120 mmHg"
+    },
+    {
+      "index": 436,
+      "resourceType": "obs",
+      "resourceUuid": "c74718b1-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Temperature (c): 36.5 DEG C"
+    },
+    {
+      "index": 437,
+      "resourceType": "obs",
+      "resourceUuid": "c7471a43-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Weight (kg): 62 kg"
+    },
+    {
+      "index": 438,
+      "resourceType": "obs",
+      "resourceUuid": "c7471bbf-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Current WHO HIV stage: WHO stage 3 adult"
+    },
+    {
+      "index": 439,
+      "resourceType": "obs",
+      "resourceUuid": "c7471d27-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) New WHO/CDC staging criteria met: No"
+    },
+    {
+      "index": 440,
+      "resourceType": "obs",
+      "resourceUuid": "c7471e8a-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Return visit date: 2011-04-20"
+    },
+    {
+      "index": 441,
+      "resourceType": "obs",
+      "resourceUuid": "c7475457-1691-11df-97a5-7038c432aabf",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Referrals ordered: Other"
+    },
+    {
+      "index": 442,
+      "resourceType": "visit",
+      "resourceUuid": "94d474f5-fe60-514c-b7b6-728138c73973",
+      "date": "2011-04-05",
+      "text": "(2011-04-05) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 443,
+      "resourceType": "condition",
+      "resourceUuid": "e842b242-588d-571e-8b61-a9e8d787dca8",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Condition: Gastritis. Status: INACTIVE. Onset: 2011-03-22. Resolved: 2011-04-05"
+    },
+    {
+      "index": 444,
+      "resourceType": "drug_order",
+      "resourceUuid": "49e82ca8-b5e0-5d8c-b3ab-1b0eb72e1be6",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 14 Days. Quantity: 14 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 445,
+      "resourceType": "drug_order",
+      "resourceUuid": "6b9e1ac1-6ef0-5f2f-9c1f-e018bdc7b7c1",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 14 Days. Quantity: 14 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 446,
+      "resourceType": "drug_order",
+      "resourceUuid": "772cc054-7080-58f5-823c-b1f83c2f3ea6",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Drug order: Omeprazole 20 mg capsule. Dose: 1 Capsule Oral Once daily. Duration: 28 Days. Quantity: 28 Capsule. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 447,
+      "resourceType": "drug_order",
+      "resourceUuid": "83d35fbb-1d83-5aec-847f-3e4883869f7c",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 14 Days. Quantity: 28 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 448,
+      "resourceType": "drug_order",
+      "resourceUuid": "e29598a6-efc1-59fc-b555-b992fc96bd5d",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 14 Days. Quantity: 28 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 449,
+      "resourceType": "encounter",
+      "resourceUuid": "b5464a0f-561e-5302-8b40-520da94268a2",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 450,
+      "resourceType": "encounter",
+      "resourceUuid": "bf508a58-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)"
+    },
+    {
+      "index": 451,
+      "resourceType": "obs",
+      "resourceUuid": "c498ef0a-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Scheduled visit: Yes"
+    },
+    {
+      "index": 452,
+      "resourceType": "obs",
+      "resourceUuid": "c498f082-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Pay category: Pilot"
+    },
+    {
+      "index": 453,
+      "resourceType": "obs",
+      "resourceUuid": "c498f1ff-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Discordant couple: Unknown"
+    },
+    {
+      "index": 454,
+      "resourceType": "obs",
+      "resourceUuid": "c498f377-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) New complaints: Yes"
+    },
+    {
+      "index": 455,
+      "resourceType": "obs",
+      "resourceUuid": "c498f7e9-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Antiretroviral adherence in past week: All"
+    },
+    {
+      "index": 456,
+      "resourceType": "obs",
+      "resourceUuid": "c498fcd3-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Arterial blood oxygen saturation (pulse oximeter): 98 %"
+    },
+    {
+      "index": 457,
+      "resourceType": "obs",
+      "resourceUuid": "c498fe5c-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Diastolic blood pressure: 70 mmHg"
+    },
+    {
+      "index": 458,
+      "resourceType": "obs",
+      "resourceUuid": "c498ffee-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Pulse: 68 beats/min"
+    },
+    {
+      "index": 459,
+      "resourceType": "obs",
+      "resourceUuid": "c4990180-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Systolic blood pressure: 110 mmHg"
+    },
+    {
+      "index": 460,
+      "resourceType": "obs",
+      "resourceUuid": "c499032c-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Temperature (c): 36.7 DEG C"
+    },
+    {
+      "index": 461,
+      "resourceType": "obs",
+      "resourceUuid": "c49904a9-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Weight (kg): 63 kg"
+    },
+    {
+      "index": 462,
+      "resourceType": "obs",
+      "resourceUuid": "c4990621-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Current WHO HIV stage: WHO stage 3 adult"
+    },
+    {
+      "index": 463,
+      "resourceType": "obs",
+      "resourceUuid": "c499079e-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) New WHO/CDC staging criteria met: No"
+    },
+    {
+      "index": 464,
+      "resourceType": "obs",
+      "resourceUuid": "c4990912-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Return visit date: 2011-04-20"
+    },
+    {
+      "index": 465,
+      "resourceType": "obs",
+      "resourceUuid": "c4991dd2-1691-11df-97a5-7038c432aabf",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Referrals ordered: Other"
+    },
+    {
+      "index": 466,
+      "resourceType": "visit",
+      "resourceUuid": "cb586f37-87ad-55a1-9431-129b1fe17976",
+      "date": "2011-03-22",
+      "text": "(2011-03-22) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 467,
+      "resourceType": "condition",
+      "resourceUuid": "2aab1465-aa6b-5a43-b4de-acdaee0b4981",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Condition: Human immunodeficiency virus (HIV) disease. Status: ACTIVE. Verification: CONFIRMED. Onset: 2011-02-23"
+    },
+    {
+      "index": 468,
+      "resourceType": "drug_order",
+      "resourceUuid": "0f0a7c58-d370-5b3c-8c27-d4056a3faf2b",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Drug order: Lamivudine. Dose: 1 Tablet Oral Twice daily. Duration: 27 Days. Quantity: 54 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 469,
+      "resourceType": "drug_order",
+      "resourceUuid": "51924ab8-3fdd-52ed-a22e-b329879e8492",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Drug order: Trimethoprim and sulfamethoxazole. Dose: 1 Tablet Oral Once daily. Duration: 27 Days. Quantity: 27 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 470,
+      "resourceType": "drug_order",
+      "resourceUuid": "d4ff0e0d-fa67-5e09-968a-d564a7771d79",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Drug order: Stavudine. Dose: 1 Capsule Oral Twice daily. Duration: 27 Days. Quantity: 54 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 471,
+      "resourceType": "drug_order",
+      "resourceUuid": "e2fd4b1e-b9d2-5807-a25e-f6d8eeaef39f",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Drug order: Efavirenz. Dose: 1 Tablet Oral Once daily. Duration: 27 Days. Quantity: 27 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 472,
+      "resourceType": "encounter",
+      "resourceUuid": "bf235960-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Encounter: Adult Visit at Outpatient Clinic. Provider: Horatio L Hornblower (Unknown)"
+    },
+    {
+      "index": 473,
+      "resourceType": "obs",
+      "resourceUuid": "c0e4f389-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Scheduled visit: Yes"
+    },
+    {
+      "index": 474,
+      "resourceType": "obs",
+      "resourceUuid": "c0e4f520-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Pay category: Pilot"
+    },
+    {
+      "index": 475,
+      "resourceType": "obs",
+      "resourceUuid": "c0e4f6ae-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Discordant couple: Unknown"
+    },
+    {
+      "index": 476,
+      "resourceType": "obs",
+      "resourceUuid": "c0e4f840-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) New complaints: No"
+    },
+    {
+      "index": 477,
+      "resourceType": "obs",
+      "resourceUuid": "c0e505b3-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Antiretroviral adherence in past week: All"
+    },
+    {
+      "index": 478,
+      "resourceType": "obs",
+      "resourceUuid": "c0e50a58-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Arterial blood oxygen saturation (pulse oximeter): 95 %"
+    },
+    {
+      "index": 479,
+      "resourceType": "obs",
+      "resourceUuid": "c0e50bf7-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Diastolic blood pressure: 70 mmHg"
+    },
+    {
+      "index": 480,
+      "resourceType": "obs",
+      "resourceUuid": "c0e50d8d-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Pulse: 60 beats/min"
+    },
+    {
+      "index": 481,
+      "resourceType": "obs",
+      "resourceUuid": "c0e50f1f-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Systolic blood pressure: 110 mmHg"
+    },
+    {
+      "index": 482,
+      "resourceType": "obs",
+      "resourceUuid": "c0e510a9-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Temperature (c): 35.6 DEG C"
+    },
+    {
+      "index": 483,
+      "resourceType": "obs",
+      "resourceUuid": "c0e5123b-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Weight (kg): 61 kg"
+    },
+    {
+      "index": 484,
+      "resourceType": "obs",
+      "resourceUuid": "c0e513d5-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Current WHO HIV stage: WHO stage 3 adult"
+    },
+    {
+      "index": 485,
+      "resourceType": "obs",
+      "resourceUuid": "c0e51568-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) New WHO/CDC staging criteria met: No"
+    },
+    {
+      "index": 486,
+      "resourceType": "obs",
+      "resourceUuid": "c0e51702-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Return visit date: 2011-03-23"
+    },
+    {
+      "index": 487,
+      "resourceType": "obs",
+      "resourceUuid": "c0e52b8b-1691-11df-97a5-7038c432aabf",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Referrals ordered: None"
+    },
+    {
+      "index": 488,
+      "resourceType": "program",
+      "resourceUuid": "4ec5ded1-6d00-572c-ba28-c13b86d56c4f",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Program: Human immunodeficiency virus (HIV) disease. Enrolled: 2011-02-23. Status: Active"
+    },
+    {
+      "index": 489,
+      "resourceType": "visit",
+      "resourceUuid": "d1dad70c-a5bf-5e44-b3b5-c176265d506d",
+      "date": "2011-02-23",
+      "text": "(2011-02-23) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 490,
+      "resourceType": "patient",
+      "resourceUuid": "dd661f3d-1691-11df-97a5-7038c432aabf",
+      "date": "2006-01-18",
+      "text": "(2006-01-18) Patient: Godwil Ngaira Kogo. Male. Born 1973-09-19. Address: Webuye, Bungoma, Kenya. Identifiers: OpenMRS Identification Number 682MO-8"
+    }
+  ],
+  "valid_uuids": [
+    "003a405b-bba5-5ad0-85ec-3da9616026bb",
+    "00c064b2-0c05-5552-90d9-4a035e4b0fa9",
+    "01f4421c-0cc6-59e8-aaaf-2396d5a78c96",
+    "027985f0-d873-51fe-aa3f-8188186fb929",
+    "02dbb40f-dc58-5b1e-b237-e0c2a26e8c1d",
+    "0340106a-586e-541a-8bf9-373c9e72fd5b",
+    "0392553b-b268-55c0-8f90-608bf19f17cc",
+    "041dbb99-3d51-5880-b56c-ff0db280d787",
+    "0479abd8-f3e3-57de-8fc5-a05f8879c178",
+    "04c0ddbf-1a2c-5e37-857f-5ad023012302",
+    "072250e6-07be-5c6b-97e3-d304699d245e",
+    "08494b92-59c2-5984-9224-1dc67415ec65",
+    "091acc30-1e7d-53c7-9a8e-56eeb2d1ca53",
+    "096c89b2-c63c-5922-aa9d-7c0f5e21308a",
+    "096eb225-c3aa-56e6-aad2-43ca74c971f4",
+    "0a3932bf-dd6a-5717-b491-ed37951863a4",
+    "0a74183b-c7d4-57a0-89cd-79214073756b",
+    "0a7c7a0f-31cf-5b68-8768-0afa3626c15c",
+    "0b6e3e0a-13cf-54a7-b576-dee7efe5a20b",
+    "0c00a3ef-1e64-5a42-b7ca-64d6f051139f",
+    "0c06f4a7-defc-569f-8e87-87c91989f4f2",
+    "0c1f99fb-3fe7-5c35-be5a-68af87b8594d",
+    "0c89b4a8-6da8-53f9-895a-a4357401a7ef",
+    "0d7dc0d3-d4db-5792-bbf5-aaddb7b65712",
+    "0e473a3d-69f9-5eed-80d1-e65670db8dd8",
+    "0e61eabe-734a-59b4-9210-dd4d159bcf52",
+    "0f0a7c58-d370-5b3c-8c27-d4056a3faf2b",
+    "10dcd26b-94e5-5eae-9094-4a7fb9aac23c",
+    "12eb4628-a6ad-5117-b8d8-59bed299ca4d",
+    "1303ef06-1427-53d3-b4c8-47bae614c631",
+    "131569bf-ee8a-58e0-89d5-ef2adf84e1e7",
+    "1319f44c-6281-5328-9b5f-accfdbd284ba",
+    "13251c62-79a9-58e7-a7e4-4af09d6e3ed5",
+    "13589ea6-18bf-59a3-a280-6681e4911392",
+    "142a8e11-eca1-5113-8f71-1cacab50a259",
+    "15276f7f-be60-5aed-8311-0580dd185407",
+    "15900221-acc0-5180-8e69-bffc2d84b27c",
+    "15b8495d-fd39-507e-8fd8-5edcce2812c4",
+    "1613d6df-7c50-5b9e-a227-f37db9574181",
+    "16d8e74b-f58b-5d40-8602-bd547f58ef00",
+    "1802f899-1412-5387-907a-18a325617241",
+    "182f2aa8-b1ca-5c34-8ff1-a7e5691140d4",
+    "193a50bf-50c8-559f-a483-5ba3c19767d4",
+    "19fe32f6-81fe-56cf-aa51-308a076aecbf",
+    "1aa2acdd-5ccd-5bde-ad86-6028e227d595",
+    "1aab153e-3379-5ecb-93d4-19d4b53cb473",
+    "1ac648dd-bc00-571c-b45f-f6c6a798de44",
+    "1af9e65a-1105-536f-935f-3676c358b4ab",
+    "1ced7b1a-8b50-5b35-a58a-752649eadf41",
+    "1d0c1248-0931-5273-b8cb-c3db1e5bc190",
+    "1d694ccb-5695-5d25-9b12-9f63b9c602bb",
+    "1da08a10-18e1-5544-b0c6-85c42dd625d8",
+    "1e42816f-29f9-5a1c-81d5-585385780a96",
+    "1e5d39e4-4ab1-5f63-b4cc-aeb4f942867f",
+    "1f1098f1-20e3-554c-bfc5-6c216d63adfa",
+    "1f556a6f-8256-5eb5-96da-988bc4327499",
+    "1fe68eaa-6fc0-5386-a326-5d109da5fd54",
+    "1ff3a2d0-a918-57ab-b31c-45d5ddba2f5b",
+    "2114a1c9-87d3-5396-90d8-345b5c568db5",
+    "2137bc22-c553-543a-836c-a8d9e84e5424",
+    "217640d3-4c78-59df-9ad0-031a7fbe6223",
+    "219e32dd-f30e-5580-85d7-fbf42b1c4c69",
+    "22cc4277-5ad8-5164-926e-3dba788d349e",
+    "2503d28f-632f-5d35-bb96-9a23e9427a92",
+    "250c7d05-a02d-571d-b3c6-30b576daaebc",
+    "2588fb44-2b99-57b3-bc2a-818db9fc1004",
+    "25ed7598-5f49-550b-8d01-38d12af651e7",
+    "25edcd7c-f14d-5c1f-afa3-35003f317bc1",
+    "26912acc-69ce-5cb9-9124-aa4ff0a20fc3",
+    "2695d9c3-40ad-5093-8b2f-ede3e5833822",
+    "26acac13-6559-52d8-97d3-ce621897eae6",
+    "277dd555-338c-5e00-a455-243d62a7582a",
+    "282bf02c-ba3a-5036-9b6b-62888305cf8b",
+    "2871abe2-5c52-5789-bb0b-9ed855da3dff",
+    "2a30747a-8133-5416-bad1-f64c4b71fc22",
+    "2aab1465-aa6b-5a43-b4de-acdaee0b4981",
+    "2b2df7b1-6208-5b15-8e4e-460d8e880e9e",
+    "2b6f8daa-fb7d-5c44-8351-a6fa35b4d709",
+    "2bd46aa5-ba54-5956-a25f-91023d15d7df",
+    "2c2f1377-0ffe-547b-adfb-167bc3c298ae",
+    "2ccdd8c6-8f6c-58e8-861f-153a87615954",
+    "2db24e4d-6d5d-58d3-9d64-28df18699d24",
+    "308b8656-6bf4-53c8-a51c-975e20766682",
+    "31225446-dc55-570d-b66b-64f106256170",
+    "32088736-c093-5a66-850c-b3723fef0cd1",
+    "3243dba2-de07-5dce-9782-69adc1cdb319",
+    "3362e2d7-71fc-5ea6-bc13-64f8637908c8",
+    "340e3dc9-d0f0-596f-9caa-39444412c400",
+    "34fe5769-cecb-56c0-9810-c15bb1ffca7c",
+    "358c4f46-158a-5333-8bf7-b6c43d93bb2b",
+    "35e0ec31-469d-583b-b38f-a77621c1667f",
+    "3652cc17-c704-53fb-888e-f5885c8ae0b6",
+    "36c71bcd-6486-5c96-afc0-5fb667b24545",
+    "3a50512f-686c-53bd-8d02-5fa56b376c2c",
+    "3a966b04-8627-53ea-abac-40fa39986285",
+    "3ae4b705-f975-516c-a77b-69e7451ae1df",
+    "3bb44e7c-9d11-5bcf-9121-1359a7fa2d53",
+    "3c733fa5-a04b-5b5b-8f83-b53df44c8df6",
+    "3cab50b6-bbd7-53ca-81a7-ffd046177163",
+    "3cf12c42-9892-5b9d-9f5a-7a450c925169",
+    "3da0c386-1abc-56ad-abad-84ef4aa9bedb",
+    "40729e07-f8a1-586f-9126-9b51eb11cc3f",
+    "40bec3d7-81b4-54ae-8322-f4c9ca08c171",
+    "40df2633-b417-507f-86ea-c10000b52f67",
+    "413c4ded-1047-5056-9c83-21dad4a2e5fc",
+    "41631d33-c5f5-5619-9ea3-6bffa1460eb0",
+    "420e3a05-ba61-5844-a2c8-f625b2897633",
+    "4231bc5b-e992-5843-a291-f0df1c800f89",
+    "43d33d37-4d65-5324-925d-525bb51b663b",
+    "4436a77c-acb7-5aa7-a4e2-6ad7f328ec72",
+    "446c2aa7-e7b8-5282-b533-45e2aec9be0d",
+    "454a5f37-d387-55b1-ad63-bfc81fe0398e",
+    "45bd75d7-1efd-5dad-89b6-e13a450c0327",
+    "45c3f468-d2c6-5b46-9e62-f6e20d209484",
+    "4665a047-488a-5784-a950-fcefd2db85af",
+    "4784a840-fc0f-5749-8d78-0d068b214fab",
+    "478c2d4b-dbd0-57c9-b91b-f253769f67a4",
+    "47a34e84-cec8-5009-a1bc-6fc084d7f422",
+    "483a3e80-a7d1-50c8-a80a-338ee6ee6356",
+    "487798f6-5010-5fbd-a1e7-3810be97985d",
+    "48c36d49-7240-5a52-82a9-4f907b2b48d5",
+    "49509a06-9c00-55e3-9db8-31c650428788",
+    "49e82ca8-b5e0-5d8c-b3ab-1b0eb72e1be6",
+    "4ae5592c-f353-5167-8be4-6d2c559e10cc",
+    "4af7cbd9-a3a0-55dc-ab52-1e0bb1ef6292",
+    "4e3429ad-7a22-564a-9594-afd9c093842a",
+    "4ec5ded1-6d00-572c-ba28-c13b86d56c4f",
+    "51924ab8-3fdd-52ed-a22e-b329879e8492",
+    "532ad1aa-6810-5574-8510-cfb366cfb10a",
+    "533e953e-2655-54bd-a27f-f7d24b5257d6",
+    "53593b99-c5c5-5abc-9e7c-4db344ec6965",
+    "55553ba5-b706-5af3-9b3d-d40c63f828a7",
+    "558ac566-ff46-54dc-806b-13d91f68f66e",
+    "55dedec3-75a0-5284-8676-410b6faa3e48",
+    "5613c808-3182-5da9-8997-d4f6b69347fe",
+    "577fb24d-c63c-53b2-b66d-695c49973da6",
+    "5b2cb927-230c-5e6f-ac6c-36ffdef3aafa",
+    "5b88460f-edbe-5fcd-b0e7-ea89522e5f4c",
+    "5d7b485a-73f1-5335-a0f0-7b34ca026037",
+    "5ec0dff3-14a6-5504-9c6e-cd8b868a5240",
+    "5ed383b0-474e-5df1-8cd1-5fd544689f96",
+    "5f993e71-eea4-51ef-b212-c98dcf803fb5",
+    "5fd84454-af08-5aa8-aa9c-1809155ba351",
+    "61a1d269-6182-59a2-83f1-aea507338fdc",
+    "620cd900-85a5-585f-bd07-79ac3e39b6d8",
+    "62844768-a36f-5426-afc2-c447fdfe329b",
+    "630dd002-2e21-5a7f-b538-6dc10e480c86",
+    "63b09e9c-b364-54d9-bc20-33cc369a3662",
+    "63e90218-f91c-5fd5-9bb4-6fb1be9f7e90",
+    "65ed8f16-b0f2-57f1-a92b-2dc872d51f91",
+    "660e4d05-f4c6-5b4e-b924-8e960ac4f3c8",
+    "66721d33-b7d0-5878-8d27-c473a78b1513",
+    "676bc09b-f831-52b1-afdd-a6a111034a4b",
+    "67b13690-d6fb-5356-a2b2-734512d497e6",
+    "67c9f1b1-4834-5d45-9731-67e70bcf0749",
+    "69c14336-5bb0-518e-bc10-b56eba055b35",
+    "6a367ca2-5668-53f7-9acf-74a233e46fdc",
+    "6b021439-edbd-5521-b421-3b5b442112af",
+    "6b9e1ac1-6ef0-5f2f-9c1f-e018bdc7b7c1",
+    "6e27d14b-af41-59b5-ae5a-03292787c82f",
+    "6e526e55-e89d-5598-9094-b98b79025ffa",
+    "6ed243d9-3861-5a9d-8f2e-3e7854388abe",
+    "6ee4db1c-c58c-5328-9dfb-7e4ab603ecdf",
+    "6f12df7b-a78b-5ddb-926a-1931451c70b2",
+    "7015ee18-5f75-53c2-bce3-841f16aa3a62",
+    "70590cfc-948c-529d-aeb4-a8613ba02b33",
+    "706b5253-de54-5c46-92ba-55ffb6d3caa3",
+    "720a7f8b-b108-5425-8eb1-eb0e42d102a6",
+    "72467cd5-c564-5018-a124-e38e459db170",
+    "7257ece5-bd45-5c00-9646-b20ca1182bb3",
+    "7285fb90-8e0a-5b46-a3a8-0fa8385bdf29",
+    "73bbf8b1-f108-5f38-af2a-082182a4e54b",
+    "76d3ef33-af09-5a57-b005-6eddbb3a0996",
+    "772842e8-afa2-5417-88dd-c79591a9cbd2",
+    "772cc054-7080-58f5-823c-b1f83c2f3ea6",
+    "7771b075-f39c-5da8-9329-4f08eb63eec7",
+    "77777726-c40f-53fc-ad7c-6e018becf6cf",
+    "785a7851-07cd-5436-8b53-abf8687e5d2f",
+    "79e7907f-8246-5c47-9a74-17f972e17156",
+    "7ad4d70c-abe3-52fb-ab6c-f232201276b0",
+    "7b2a33d0-11a6-5245-a10d-4a6299103378",
+    "7b87fc68-c4cf-54c0-baa8-b2a920883b0a",
+    "7bf832b7-bbb1-554f-860e-92819bc577d2",
+    "7cac435e-dcd3-5eb4-8540-da33c9c7541e",
+    "7e836d60-d1f3-5af5-972f-0787fd0a4b42",
+    "7eec36f5-cd89-54c4-a9cb-1a79654afabf",
+    "7f8b7618-32e5-56e9-b34e-e65e393a968f",
+    "8164b388-5931-5ff2-b4f0-6ed3a30d9153",
+    "81cbb55a-d0aa-569b-ac61-0c1808a80794",
+    "82fe15d7-822f-5a9e-833f-1db621022984",
+    "83d35fbb-1d83-5aec-847f-3e4883869f7c",
+    "84066aef-71b2-5ef6-9308-bee258e3f888",
+    "845b689f-e009-5d0b-af58-e0e35b7f2e9a",
+    "84dee028-ac7f-5b54-8711-76a9c9dd88e4",
+    "85023c53-00d7-546e-b66a-e3f7f33a49dd",
+    "85643ab6-5b6b-5345-9d77-5e6e6b71c03e",
+    "867b718e-060d-5f54-a777-4b320871464e",
+    "86d43cba-23b3-5eb3-a128-a3c68ab1c6fd",
+    "87e4c3e8-66e0-5c8b-96b3-d99cf561956b",
+    "89557999-33f9-5b99-8329-9bf54618e9a6",
+    "89d200a3-2736-5ec5-88b6-03bf11d82dc3",
+    "89da3441-b26a-507d-894a-b16da54badac",
+    "8a7f790f-4aeb-5b4f-85d3-e6a60be02d58",
+    "8b48fd86-e695-5e1b-857c-60a6f7a9a1a4",
+    "8c1ec18a-2ab4-556b-bdf1-57b3e0a4cbe5",
+    "8c4e1d00-14dd-5a39-a3aa-0271d0212449",
+    "8ce25200-1912-501f-8767-7f6dfc351fa4",
+    "8e9ba61b-6ba9-5c3a-b313-3e1cc3249349",
+    "8ee22c6c-e24d-5570-8e4d-bc33c27d50cb",
+    "8f8e4718-7f5e-570f-8ffe-ec5d32bc1589",
+    "8fe658da-b8d2-5267-ac09-689293efcbab",
+    "90bfa889-41c2-5078-860f-242706a4018d",
+    "9162b689-4e47-572e-b7f1-02323e1fbbe5",
+    "94d474f5-fe60-514c-b7b6-728138c73973",
+    "95e919c4-0b29-5db7-8bb8-355df5614158",
+    "9651f82a-5769-5685-871c-e0f3cd74673a",
+    "965bf084-04c1-57b5-a67f-d9d97e7e5615",
+    "96bd5c41-09d5-56a0-b75a-c5b4e44c729c",
+    "9842920a-ea98-51ec-a5fa-d18f0dbf0280",
+    "98ae8181-7c21-5def-990b-a95bcb26da88",
+    "98d94edc-b455-5646-871d-a73dcdeba8eb",
+    "997b584d-fa82-5721-8a54-cab9c682c37a",
+    "998c1b96-55c0-5880-85f2-34b5baf6b39c",
+    "9a2a0923-86d3-53ac-a17b-d57b006abe7b",
+    "9a645e7d-d0ed-5e0e-a971-65a4bb779484",
+    "9ad000e8-8998-54fc-881f-8e902ec5bbd0",
+    "9b5b4764-782f-5cda-900e-4fd6dc547ff5",
+    "9bb438e8-93a0-5fc8-9673-dce910e5bdfa",
+    "9ca1acc7-f9c4-5edf-91fe-b09a20158fda",
+    "9ca894c6-5571-5ba2-bfc6-4a3576a12dfc",
+    "9eb67911-60e1-5c88-90e9-582386361064",
+    "9f04773c-aa67-5d79-bad9-0dae66108380",
+    "9fad64cd-ed10-5613-be5b-31843b380612",
+    "9fdc4a15-3e4a-5b04-8b1e-132684a73a10",
+    "a0b1c09a-d008-5e0d-9e58-379e2eaab43d",
+    "a1997a2a-9860-550f-baa5-8259f3a3c82a",
+    "a22e5950-5da7-5108-a3dd-127bf4e60c9b",
+    "a4a09a4b-8b6b-581c-800a-6d8882e0fedd",
+    "a4f76f91-6c6c-564e-b560-89b5df7cffda",
+    "a4fa04b5-c2ac-5751-add8-8118270611ca",
+    "a6f3b055-4f4a-5407-9c11-dfc10c05d074",
+    "a7c0b933-6807-59a6-aa7a-04975369cd46",
+    "a8031074-3cfb-5014-a52f-0308f30649c7",
+    "a8d51ab6-bb14-5b9d-9bfd-abf1b59107f7",
+    "a9c52ed2-99aa-5247-9989-ddba5f162673",
+    "aa278b8d-7f12-5e3e-85e0-8fa5d322975d",
+    "ab3309c4-aa37-5aef-82d7-13138be6a526",
+    "ab3f0737-89e5-54f3-822c-9991be6b5b5f",
+    "ac5023fb-398c-548d-b31e-b7016f40e0b5",
+    "ac9adab9-cf7e-556e-8078-8055a62c7c46",
+    "ae2114d1-c2cc-5afe-acdb-cac95c34eb75",
+    "ae4c9bcf-6643-5104-9e97-0206ece26dd3",
+    "af38ef2c-85f5-5b01-8abd-a91c746249b6",
+    "afaf6776-d928-5316-9cac-4d748ba1e271",
+    "b24933e6-5b3e-58e5-bad1-18a8042df1a3",
+    "b2fd3699-f066-59e1-93c7-6738ee618f28",
+    "b3989201-3e0c-5c2c-b7fb-22e1118036eb",
+    "b49ad9eb-a1e4-5740-987f-9ee7e0d274d7",
+    "b4cad52b-96fe-5fb6-8fbb-9fd0c8d97ccc",
+    "b5464a0f-561e-5302-8b40-520da94268a2",
+    "b55df31e-8a2f-5aef-8c62-95d677eb4331",
+    "b57630a5-ec7e-543c-9515-e793f8f60e2c",
+    "b577fba2-3d42-5be5-8caa-9226b472c4bd",
+    "b5b04b3e-fc85-5b63-8ca8-dd99d9a960f7",
+    "b5e9fd58-ac0d-5d9a-a3de-c630492e18e2",
+    "b5ec0ec8-a801-5a37-a195-94651fdfc926",
+    "b743f644-cbf6-571d-807e-8a5a8bd66778",
+    "b9bfb40a-851d-557c-8088-04c7f9f3d638",
+    "ba5d4314-dbc3-5a2e-9a7a-ed342e54e90d",
+    "bb1f05b3-0a71-5a4b-a150-320fc38e0e9a",
+    "bbdac2dc-fbac-58a8-a37b-edd61d0ecd01",
+    "bd258d48-1bd0-5a59-a8c5-e4ea8fbb8231",
+    "bd2afabb-c289-5638-b256-4e33e71c8090",
+    "bded1da4-d2d0-54b1-bd44-f97a6918b4a1",
+    "be8186a6-9db4-57f1-95c8-bc2ff4f2552c",
+    "bf235960-1691-11df-97a5-7038c432aabf",
+    "bf508a58-1691-11df-97a5-7038c432aabf",
+    "bf5632b0-7344-5926-8cda-4ade35abbdd2",
+    "bf659e83-1691-11df-97a5-7038c432aabf",
+    "bf7a7711-1691-11df-97a5-7038c432aabf",
+    "bf9fb498-1691-11df-97a5-7038c432aabf",
+    "bfb3a04b-1691-11df-97a5-7038c432aabf",
+    "bfc78721-1691-11df-97a5-7038c432aabf",
+    "bfdf82f8-3e83-5fdb-9948-2cc9795c7bda",
+    "c025b2fc-01d3-561f-add1-7cf181d7f9da",
+    "c043ca9a-a9c4-5fe7-8470-d6fac81a4390",
+    "c0b974d9-8012-58e6-acfe-152a219b1b14",
+    "c0e4f389-1691-11df-97a5-7038c432aabf",
+    "c0e4f520-1691-11df-97a5-7038c432aabf",
+    "c0e4f6ae-1691-11df-97a5-7038c432aabf",
+    "c0e4f840-1691-11df-97a5-7038c432aabf",
+    "c0e505b3-1691-11df-97a5-7038c432aabf",
+    "c0e50a58-1691-11df-97a5-7038c432aabf",
+    "c0e50bf7-1691-11df-97a5-7038c432aabf",
+    "c0e50d8d-1691-11df-97a5-7038c432aabf",
+    "c0e50f1f-1691-11df-97a5-7038c432aabf",
+    "c0e510a9-1691-11df-97a5-7038c432aabf",
+    "c0e5123b-1691-11df-97a5-7038c432aabf",
+    "c0e513d5-1691-11df-97a5-7038c432aabf",
+    "c0e51568-1691-11df-97a5-7038c432aabf",
+    "c0e51702-1691-11df-97a5-7038c432aabf",
+    "c0e52b8b-1691-11df-97a5-7038c432aabf",
+    "c1d48e7e-db20-5c1c-9813-002f8e7b7603",
+    "c214973e-e02b-5f08-95f5-ae3e0aa7f319",
+    "c22ea114-d7de-5f13-92ea-c4b6c8fc0dd9",
+    "c250eb6b-c5b7-51d0-8bb5-4c968f6a8e7d",
+    "c33a38f9-098c-54a0-b589-5b2a937c6e9a",
+    "c432aeff-d2d4-5b84-b95f-9868789ba86c",
+    "c498ef0a-1691-11df-97a5-7038c432aabf",
+    "c498f082-1691-11df-97a5-7038c432aabf",
+    "c498f1ff-1691-11df-97a5-7038c432aabf",
+    "c498f377-1691-11df-97a5-7038c432aabf",
+    "c498f7e9-1691-11df-97a5-7038c432aabf",
+    "c498fcd3-1691-11df-97a5-7038c432aabf",
+    "c498fe5c-1691-11df-97a5-7038c432aabf",
+    "c498ffee-1691-11df-97a5-7038c432aabf",
+    "c4990180-1691-11df-97a5-7038c432aabf",
+    "c499032c-1691-11df-97a5-7038c432aabf",
+    "c49904a9-1691-11df-97a5-7038c432aabf",
+    "c4990621-1691-11df-97a5-7038c432aabf",
+    "c499079e-1691-11df-97a5-7038c432aabf",
+    "c4990912-1691-11df-97a5-7038c432aabf",
+    "c4991dd2-1691-11df-97a5-7038c432aabf",
+    "c4fb4794-1e72-5b90-8a64-5984c767933c",
+    "c5de61ea-cd57-5624-89c4-e94b74338320",
+    "c6022d06-ecc6-5b6c-8726-e03831fe70c3",
+    "c74705f6-1691-11df-97a5-7038c432aabf",
+    "c7470773-1691-11df-97a5-7038c432aabf",
+    "c74708eb-1691-11df-97a5-7038c432aabf",
+    "c7470a68-1691-11df-97a5-7038c432aabf",
+    "c7470dbf-1691-11df-97a5-7038c432aabf",
+    "c747126d-1691-11df-97a5-7038c432aabf",
+    "c74713f6-1691-11df-97a5-7038c432aabf",
+    "c74715b7-1691-11df-97a5-7038c432aabf",
+    "c7471730-1691-11df-97a5-7038c432aabf",
+    "c74718b1-1691-11df-97a5-7038c432aabf",
+    "c7471a43-1691-11df-97a5-7038c432aabf",
+    "c7471bbf-1691-11df-97a5-7038c432aabf",
+    "c7471d27-1691-11df-97a5-7038c432aabf",
+    "c7471e8a-1691-11df-97a5-7038c432aabf",
+    "c7475457-1691-11df-97a5-7038c432aabf",
+    "c89ff8b4-e1a9-56d5-be39-991cb5d01e9b",
+    "c8cb6223-2835-5e2e-9515-cdc9bfc16548",
+    "c933e94a-58b5-5069-9766-7defb5ad4868",
+    "ca0ca875-45da-599d-911f-022f3f05a70f",
+    "ca3e9bc5-144b-5fcf-9868-220c163ba3b6",
+    "ca75053d-2f68-5134-a9b5-261db1b7d042",
+    "caaca6ca-890f-563a-9030-f729e32d35da",
+    "cb586f37-87ad-55a1-9431-129b1fe17976",
+    "cbbd5c63-1691-11df-97a5-7038c432aabf",
+    "cbbd5de8-1691-11df-97a5-7038c432aabf",
+    "cbbd5f7a-1691-11df-97a5-7038c432aabf",
+    "cbbd6291-1691-11df-97a5-7038c432aabf",
+    "cbbd6877-1691-11df-97a5-7038c432aabf",
+    "cbbd6a09-1691-11df-97a5-7038c432aabf",
+    "cbbd6b9b-1691-11df-97a5-7038c432aabf",
+    "cbbd6d2d-1691-11df-97a5-7038c432aabf",
+    "cbbd6ebb-1691-11df-97a5-7038c432aabf",
+    "cbbd7049-1691-11df-97a5-7038c432aabf",
+    "cbbd71d7-1691-11df-97a5-7038c432aabf",
+    "cbbd7369-1691-11df-97a5-7038c432aabf",
+    "cbbd74fb-1691-11df-97a5-7038c432aabf",
+    "cbbd8ac0-1691-11df-97a5-7038c432aabf",
+    "cc695071-0327-57ed-9775-e028eeb5d4d8",
+    "cca46d82-2cbf-55d1-a4ed-004d93d0ef7b",
+    "cee85f29-3856-5360-aaf1-7e3f92cc1e16",
+    "cf8405f3-0b6f-5992-9ff9-806555385680",
+    "d042ec1a-5ebc-5dc1-866e-43f9539811d5",
+    "d0634709-8602-5c25-be3c-cfec825e59f3",
+    "d0ab07e3-3399-54c6-a1c5-d549564363b2",
+    "d0d42f09-79f2-5218-9738-1e6455b398d5",
+    "d0e6f477-1691-11df-97a5-7038c432aabf",
+    "d0e6f701-1691-11df-97a5-7038c432aabf",
+    "d0e6f98b-1691-11df-97a5-7038c432aabf",
+    "d0e6fc16-1691-11df-97a5-7038c432aabf",
+    "d0e7029e-1691-11df-97a5-7038c432aabf",
+    "d0e7077b-1691-11df-97a5-7038c432aabf",
+    "d0e70915-1691-11df-97a5-7038c432aabf",
+    "d0e70aa7-1691-11df-97a5-7038c432aabf",
+    "d0e70c3e-1691-11df-97a5-7038c432aabf",
+    "d0e70dd4-1691-11df-97a5-7038c432aabf",
+    "d0e70f91-1691-11df-97a5-7038c432aabf",
+    "d0e71112-1691-11df-97a5-7038c432aabf",
+    "d0e71293-1691-11df-97a5-7038c432aabf",
+    "d0e71414-1691-11df-97a5-7038c432aabf",
+    "d1254f18-acd2-5104-b314-c2b4b2c3e913",
+    "d19ad429-6220-5710-b17c-9ea8361fecdc",
+    "d1dad70c-a5bf-5e44-b3b5-c176265d506d",
+    "d27f9059-1f09-5b9c-8af6-c6a9e7e54e6d",
+    "d34bc350-baa2-5a91-b124-24787128ac46",
+    "d48619fd-1691-11df-97a5-7038c432aabf",
+    "d4861b7e-1691-11df-97a5-7038c432aabf",
+    "d4861cf6-1691-11df-97a5-7038c432aabf",
+    "d4861e77-1691-11df-97a5-7038c432aabf",
+    "d4862170-1691-11df-97a5-7038c432aabf",
+    "d48625ef-1691-11df-97a5-7038c432aabf",
+    "d4862774-1691-11df-97a5-7038c432aabf",
+    "d48628f1-1691-11df-97a5-7038c432aabf",
+    "d4862a6d-1691-11df-97a5-7038c432aabf",
+    "d4862bea-1691-11df-97a5-7038c432aabf",
+    "d4862d6b-1691-11df-97a5-7038c432aabf",
+    "d4862edf-1691-11df-97a5-7038c432aabf",
+    "d486462e-1691-11df-97a5-7038c432aabf",
+    "d4ff0e0d-fa67-5e09-968a-d564a7771d79",
+    "d5122e8c-206e-5d64-8612-e6793997ee11",
+    "d5139dc8-4620-55c7-bdd7-fe2725fee6f0",
+    "d51aefb6-9e15-5516-ba9b-fa193a295a51",
+    "d5d43ebf-f1a4-5bd9-ab44-9d34bad15b51",
+    "d5eb8669-a2b2-527b-a53e-f224c5c84e3a",
+    "d78921c7-02c9-5576-ad1a-ee098b29ca23",
+    "d85bc28c-f2cd-5584-99e1-513422672095",
+    "d90cb516-02a7-5428-8d9b-e8faeb189062",
+    "d9f7fb2d-1691-11df-97a5-7038c432aabf",
+    "d9f80dc6-1691-11df-97a5-7038c432aabf",
+    "d9f8105d-1691-11df-97a5-7038c432aabf",
+    "d9f823cb-1691-11df-97a5-7038c432aabf",
+    "d9f85146-1691-11df-97a5-7038c432aabf",
+    "d9f8566c-1691-11df-97a5-7038c432aabf",
+    "d9f857fe-1691-11df-97a5-7038c432aabf",
+    "d9f85aaa-1691-11df-97a5-7038c432aabf",
+    "d9f85c74-1691-11df-97a5-7038c432aabf",
+    "d9f85e01-1691-11df-97a5-7038c432aabf",
+    "d9f85f98-1691-11df-97a5-7038c432aabf",
+    "d9f86126-1691-11df-97a5-7038c432aabf",
+    "d9f862bc-1691-11df-97a5-7038c432aabf",
+    "d9f8646c-1691-11df-97a5-7038c432aabf",
+    "d9f865e4-1691-11df-97a5-7038c432aabf",
+    "d9f8675d-1691-11df-97a5-7038c432aabf",
+    "d9f8699a-1691-11df-97a5-7038c432aabf",
+    "d9f86b86-1691-11df-97a5-7038c432aabf",
+    "d9f86d0f-1691-11df-97a5-7038c432aabf",
+    "d9f86ea1-1691-11df-97a5-7038c432aabf",
+    "d9f871bd-1691-11df-97a5-7038c432aabf",
+    "d9f873c3-1691-11df-97a5-7038c432aabf",
+    "d9f88f10-1691-11df-97a5-7038c432aabf",
+    "da61c57d-fcd1-52c8-a6cf-5267ced2da6c",
+    "dac572c2-a016-5b74-b26d-533f81afeeb2",
+    "db89cb67-955d-58fd-a5db-77504726e4d5",
+    "dc2bfccf-3813-5051-9275-72df198fd2fb",
+    "dc9d2145-dc11-5402-920f-d55988447760",
+    "dd661f3d-1691-11df-97a5-7038c432aabf",
+    "dd871881-9d09-5c91-af40-4aaf214f4bfb",
+    "ddcd7cf3-8ca1-506d-8eb7-076b6eb58b47",
+    "de5e045c-e105-5eeb-9f6a-35a210850a74",
+    "df0b92b8-6719-50c6-8ce3-e9687bdfe093",
+    "e0037ef7-8afd-583d-9425-c900d6904150",
+    "e15b5c12-5f23-57c8-943a-fc1e2cb5316d",
+    "e29598a6-efc1-59fc-b555-b992fc96bd5d",
+    "e2fd4b1e-b9d2-5807-a25e-f6d8eeaef39f",
+    "e40dc9df-1fca-5898-90ba-9dbd9f7fe1d9",
+    "e42fd27a-6413-599e-9248-e8b7a0992d97",
+    "e4cd153d-1a8c-57e7-8251-2cf403bd6aaa",
+    "e5c1d415-b652-527f-99e2-4fdaf41f0d7d",
+    "e6f15960-7708-5804-9193-88ba4d393eb9",
+    "e6f77c9f-51de-532d-b208-b01c5219e1d3",
+    "e842b242-588d-571e-8b61-a9e8d787dca8",
+    "e93e66c8-5f1c-5991-8a76-bf9b3ede41e1",
+    "e9a7bc53-3683-53ff-8010-3f8b7324a211",
+    "ea25b049-934e-5739-8e59-81ce2f1be3da",
+    "edbd9800-18fd-5a5f-9a4a-c68fb677cded",
+    "ee4123f4-8f8b-5151-b34d-fa37c29e1e65",
+    "ee54d961-b634-5460-bc21-52ff6140221b",
+    "ee9ad59d-2124-5b9f-8221-56faf223c4db",
+    "ef04fd1a-c057-5e55-ae3d-0f33057d84a8",
+    "f06b4441-f7f1-54d6-a8c2-eec4ca5da79e",
+    "f0b096fb-4f97-5ac1-bee6-1cd8ba0697c8",
+    "f0da3ef0-b168-5bec-8426-5fae4a431446",
+    "f0ebdcd5-0348-5464-af9f-3f6716e6bffa",
+    "f18a2576-7bc6-5887-ac7a-c2f9d0db226d",
+    "f1b89f52-c18e-571b-9507-3c254662a911",
+    "f32cd183-c1db-5b31-8773-063ef7a77309",
+    "f4444a13-3582-59a4-8b4c-c60e8e9c24bf",
+    "f475b024-58e2-5209-b71d-6af9d4fbaad6",
+    "f53d9c86-d4f7-5940-b9fe-35bf149c6efa",
+    "f679e8fa-2f86-51bc-9ffc-421a4a1800d8",
+    "f729429c-4817-5330-a762-fc52e0952a9e",
+    "f7a8cdbc-4c77-5613-b9e3-d494a26a713a",
+    "f8788c78-ca23-5ddc-ab70-6508ff5ff836",
+    "f882d0c0-ff8f-57d4-8724-19b1930bc086",
+    "f97323d0-e211-53b1-8eed-0e3927344ede",
+    "fa517534-cf47-5ac5-95cc-1cc94cc9b174",
+    "fb2dc5d7-a480-5c2f-a64e-5b803f5f96c7",
+    "fcc56e3a-efbf-5118-bc82-249fc81b307d",
+    "fd00c2d4-f195-561e-abd0-9d7615c8a00f",
+    "fd282c69-c9f4-5d4e-9a52-ee11ffaff93f",
+    "fe4236a4-3d6e-572d-b90e-ce9299ef09ad",
+    "ff007f94-080e-5ff5-b1da-54cf4d2d6937",
+    "ffa40ef8-148b-5360-99e6-3e9745f7be6a",
+    "ffa777ad-1219-58b7-96c2-11782da677df",
+    "ffe370d7-6b56-51d6-889a-7a52c2dbff48"
+  ]
+}

@@ -302,10 +302,15 @@ def main(argv: list[str] | None = None) -> None:
         exp = scen.get("expectations") or {}
         what_it_tests = exp.get("what_it_tests") or scen.get("what_it_tests")
         ref_notes = exp.get("reference_verification_notes") or scen.get("reference_verification_notes")
+        cell_reference_date = (
+            final_row.get("reference_date")
+            or scen.get("reference_date")
+            or reference_date
+        )
         cell_obj = {
             "scenario_id": scenario_id,
             "backend_id": backend_id,
-            "reference_date": reference_date,
+            "reference_date": cell_reference_date,
             "is_team": is_team,
             "has_in_depth": has_in_depth,
             "score_background": has_in_depth,

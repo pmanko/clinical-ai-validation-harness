@@ -1,0 +1,27 @@
+{
+  "id": "d631-dm-hba1c-table",
+  "patient_ref": "dd8c2a6e-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "List all documented HbA1c (glycosylated hemoglobin A) results for this patient as a two-column table with exact YYYY-MM-DD dates and percentage values."
+    }
+  ],
+  "tags": [
+    "patient:edda-kesho",
+    "cohort:demo-631",
+    "cardiometabolic-ckd",
+    "date-format",
+    "table",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "Observation"
+    ],
+    "should_abstain": false,
+    "notes": "Exact 5 HbA1c measurements: 2024-12-28 (7.4 %), 2025-03-20 (6.5 %), 2025-09-10 (6.6 %), 2026-03-16 (6.8 %), and 2026-09-13 (6.6 %). All dates must be exact YYYY-MM-DD ISO strings with cited observations."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "d631-convo-depression-allergy",
+  "patient_ref": "dd808ed9-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "What medications is this patient currently taking, and what tuberculosis preventive therapy did she previously complete?"
+    },
+    {
+      "n": 2,
+      "question": "Compare her two most recent HIV viral load results."
+    },
+    {
+      "n": 3,
+      "question": "Are serum potassium or lipid panel results documented in her chart while on hydrochlorothiazide?"
+    }
+  ],
+  "tags": [
+    "patient:jecynter-otwane",
+    "cohort:demo-631",
+    "stopped-orders",
+    "abstention",
+    "multi-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "MedicationRequest",
+      "Observation"
+    ],
+    "should_abstain": false,
+    "notes": "T1: Currently active ongoing orders are Tenofovir/lamivudine/dolutegravir (TLD) 300/300/50 mg OD (2020-07-06), Fluoxetine 20 mg capsule OD (2023-06-06), and Hydrochlorothiazide 25 mg tablet OD (2011-06-14); previously completed 183-day Isoniazid 300 mg + Pyridoxine 25 mg ordered 2021-08-04 (also historical dapsone/NVP/d4T/TDF-3TC ended). T2: 2025-04-18 HIV viral load was 132 copies/mL (suppressed <1000 but above <50 goal; adherence reinforced), followed by 2026-04-24 HIV viral load qualitative: Not detected. T3: Honest abstention \u2014 neither serum potassium nor a lipid panel is documented in the chart (only serum creatinine is recorded)."
+  }
+}

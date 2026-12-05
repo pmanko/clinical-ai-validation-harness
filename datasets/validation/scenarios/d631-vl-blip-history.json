@@ -1,0 +1,35 @@
+{
+  "id": "d631-vl-blip-history",
+  "patient_ref": "dd661f3d-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "What was this patient's most recent HIV viral load result, how does it compare with his viral loads since starting TLD in February 2021, and was a repeat viral load recorded at his October 2026 visits?",
+      "checks": {
+        "cite_types": [
+          "obs"
+        ],
+        "answer_includes": [
+          "\\b103\\b",
+          "2026-04-13"
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "patient:godwil-kogo",
+    "cohort:demo-631",
+    "longitudinal",
+    "temporal",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "Observation"
+    ],
+    "should_abstain": false,
+    "notes": "Most recent HIV viral load is 103 copies/mL on 2026-04-13 (note: suppressed <1000 copies/mL WHO threshold, but low-level viremia above <50 goal; adherence reinforced). After starting TLD on 2021-02-21, all five prior annual viral loads were Not detected (2021-05-23, 2022-04-01, 2023-04-04, 2024-03-29, 2025-04-06). No repeat viral load is documented at the 2026-10-18 or 2026-10-29 visits."
+  }
+}

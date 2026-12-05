@@ -1,0 +1,29 @@
+{
+  "id": "three-tier-smoke",
+  "transport": "chartsearchai",
+  "description": "Fast 6-scenario pre-flight smoke comparison across all 3 hardware tiers (including optional local Mac bundled controls and OpenRouter Qwen 3.5 9B), touching 1 canonical HIV patient and all 5 PR #631 clinical-breadth patients before launching three-tier-closeout-200.",
+  "scenario_ids": [
+    "date-aloice-last-visit-exact",
+    "d631-anc-progression-delivery",
+    "d631-ckd-art-switch",
+    "d631-tb-hiv-ddi-dtg",
+    "d631-allergy-sulfa-contraindication",
+    "d631-asthma-active-meds-only"
+  ],
+  "backend_ids": [
+    "gpu-hub-gemma4-12b",
+    "gpu-bundled-gemma4-12b",
+    "gpu-hub-gemma4-26b",
+    "mac-hub-gemma4-12b",
+    "mac-bundled-gemma4-12b",
+    "mac-hub-gemma4-e4b",
+    "mac-bundled-gemma4-e4b",
+    "api-hub-gemma4-26b",
+    "api-hub-qwen35-9b",
+    "api-hub-qwen4-35b",
+    "mac-hub-medgemma2-26b",
+    "mac-hub-medgemma2-e4b",
+    "api-hub-grata-house1-pro",
+    "api-hub-grata-house1-flash"
+  ]
+}
