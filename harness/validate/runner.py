@@ -559,7 +559,14 @@ def run_comparison(
 
     if run_dir is not None:
         target_run_dir = Path(run_dir)
-        run_id = str(prior_manifest.get("run_id") or target_run_dir.name)
+        same_as_resume = (
+            effective_resume is not None
+            and target_run_dir.resolve() == effective_resume.resolve()
+        )
+        run_id = str(
+            (prior_manifest.get("run_id") if same_as_resume else None)
+            or target_run_dir.name
+        )
     elif in_place and effective_resume is not None:
         target_run_dir = effective_resume
         run_id = str(prior_manifest.get("run_id") or target_run_dir.name)

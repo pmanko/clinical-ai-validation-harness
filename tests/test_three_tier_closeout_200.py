@@ -587,3 +587,33 @@ def test_openrouter_frontier_vs_openweight_v1_contract():
         (DATA_ROOT / "arm_metadata" / "openrouter-frontier-vs-openweight-v1.json").read_text()
     )
     assert set(arm_meta.keys()) == set(cset.backend_ids)
+
+
+def test_resume_into_distinct_run_dir_stamps_new_run_id_for_blind_map(tmp_path: Path):
+    prior_dir = tmp_path / "run-alpha"
+    run_comparison(
+        comparison_set_id="openrouter-qwen4-gemma4-scale-v1",
+        client=_FakeTierClient("or"),
+        data_root=DATA_ROOT,
+        output_dir=tmp_path,
+        run_dir=prior_dir,
+        backend_ids=["api-hub-gemma4-31b"],
+        scenario_ids=["date-aloice-last-visit-exact"],
+        reference_date="2026-11-26",
+    )
+    next_dir = tmp_path / "run-beta"
+    run_comparison(
+        comparison_set_id="openrouter-frontier-vs-openweight-v1",
+        client=_FakeTierClient("or2"),
+        data_root=DATA_ROOT,
+        output_dir=tmp_path,
+        resume_from=prior_dir,
+        run_dir=next_dir,
+        backend_ids=["api-hub-claude-opus-55"],
+        scenario_ids=["date-aloice-last-visit-exact"],
+        reference_date="2026-11-26",
+    )
+    meta = json.loads((next_dir / "run_meta.json").read_text())
+    assert meta["run_id"] == "run-beta"
+    judge_prep.main([str(next_dir), "--blind"])
+    assert load_map(next_dir) != {}
