@@ -565,3 +565,25 @@ def test_openrouter_qwen4_gemma4_scale_v1_contract():
     )
     assert set(arm_meta.keys()) == set(cset.backend_ids)
     assert all(card["models"][0]["open_weight"] is True for card in arm_meta.values())
+
+
+def test_openrouter_frontier_vs_openweight_v1_contract():
+    cset_path = DATA_ROOT / "comparison_sets" / "openrouter-frontier-vs-openweight-v1.json"
+    cset = load_comparison_set(cset_path)
+    assert cset.id == "openrouter-frontier-vs-openweight-v1"
+    assert cset.transport == "chartsearchai"
+    assert cset.backend_ids == [
+        "api-hub-gemma4-26b",
+        "api-hub-gemma4-31b",
+        "api-hub-qwen4-35b",
+        "api-hub-claude-sonnet-55",
+        "api-hub-claude-opus-55",
+        "api-hub-gemini-4-hydrogen",
+    ]
+    backends = resolve_backends(cset.backend_ids, DATA_ROOT / "backends.json")
+    validate_execution_contract(cset, backends)
+    assert len(cset.scenario_ids) == 12
+    arm_meta = json.loads(
+        (DATA_ROOT / "arm_metadata" / "openrouter-frontier-vs-openweight-v1.json").read_text()
+    )
+    assert set(arm_meta.keys()) == set(cset.backend_ids)

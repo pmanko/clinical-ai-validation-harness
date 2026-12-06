@@ -1,0 +1,197 @@
+{
+  "api-hub-gemma4-26b": {
+    "title": "OpenRouter Cloud API · Hub (Gemma 4 26B A4B)",
+    "short_title": "Open-Weight · Gemma 4 26B",
+    "label": "OpenRouter Cloud API · Hub (Gemma 4 26B A4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "OpenRouter Cloud API · Open-Weight MoE (26B / A4B)",
+    "models": [
+      {
+        "id": "google/gemma-4-26b-a4b-it",
+        "family": "Gemma 4",
+        "params": "26B (A4B active, MoE)",
+        "quant": "BF16/FP8 (OpenRouter)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "google/gemma-4-26b-a4b-it"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "gemma-4-26b",
+      "openrouter_model": "google/gemma-4-26b-a4b-it",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Open-weight Gemma 4 26B A4B sparse MoE ($0.0675/M input) paired against frontier proprietary Cloud APIs"
+    }
+  },
+  "api-hub-gemma4-31b": {
+    "title": "OpenRouter Cloud API · Hub (Gemma 4 31B)",
+    "short_title": "Open-Weight · Gemma 4 31B",
+    "label": "OpenRouter Cloud API · Hub (Gemma 4 31B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "OpenRouter Cloud API · Open-Weight Dense (31B)",
+    "models": [
+      {
+        "id": "google/gemma-4-31b-it",
+        "family": "Gemma 4",
+        "params": "31B (Dense)",
+        "quant": "BF16/FP8 (OpenRouter)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "google/gemma-4-31b-it"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "gemma-4-31b",
+      "openrouter_model": "google/gemma-4-31b-it",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Open-weight Gemma 4 31B dense flagship ($0.20/M input) tested directly against Claude 5.5 and Gemini 4 Hydrogen"
+    }
+  },
+  "api-hub-qwen4-35b": {
+    "title": "OpenRouter Cloud API · Hub (Qwen4 35B A3B)",
+    "short_title": "Open-Weight · Qwen4 35B",
+    "label": "OpenRouter Cloud API · Hub (Qwen4 35B A3B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "OpenRouter Cloud API · Open-Weight MoE (35B / A3B)",
+    "models": [
+      {
+        "id": "qwen/qwen4-35b-a3b",
+        "family": "Qwen4",
+        "params": "35B (A3B active, MoE)",
+        "quant": "BF16/FP8 (OpenRouter)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "qwen/qwen4-35b-a3b"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "qwen-4-35b",
+      "openrouter_model": "qwen/qwen4-35b-a3b",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Open-weight Qwen4 35B A3B MoE ($0.06/M input) paired against proprietary frontier Cloud APIs"
+    }
+  },
+  "api-hub-claude-sonnet-55": {
+    "title": "OpenRouter Cloud API · Hub (Claude Sonnet 5.5)",
+    "short_title": "Proprietary · Claude Sonnet 5.5",
+    "label": "OpenRouter Cloud API · Hub (Claude Sonnet 5.5)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "OpenRouter Cloud API · Proprietary Frontier ($2.00/M)",
+    "models": [
+      {
+        "id": "anthropic/claude-sonnet-5.5",
+        "family": "Anthropic Claude",
+        "params": "Proprietary (Sonnet 5.5)",
+        "quant": "Cloud API (OpenRouter)",
+        "open_weight": false
+      }
+    ],
+    "roles": {
+      "answer": "anthropic/claude-sonnet-5.5"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "claude-sonnet-5.5",
+      "openrouter_model": "anthropic/claude-sonnet-5.5",
+      "reasoning_effort": "minimal",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Proprietary frontier mid-tier reference (Anthropic Claude Sonnet 5.5, $2.00/M input)"
+    }
+  },
+  "api-hub-claude-opus-55": {
+    "title": "OpenRouter Cloud API · Hub (Claude Opus 5.5)",
+    "short_title": "Proprietary · Claude Opus 5.5",
+    "label": "OpenRouter Cloud API · Hub (Claude Opus 5.5)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "OpenRouter Cloud API · Proprietary Frontier ($4.00/M)",
+    "models": [
+      {
+        "id": "anthropic/claude-opus-5.5",
+        "family": "Anthropic Claude",
+        "params": "Proprietary (Opus 5.5)",
+        "quant": "Cloud API (OpenRouter)",
+        "open_weight": false
+      }
+    ],
+    "roles": {
+      "answer": "anthropic/claude-opus-5.5"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "claude-opus-5.5",
+      "openrouter_model": "anthropic/claude-opus-5.5",
+      "reasoning_effort": "minimal",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Proprietary frontier flagship ceiling reference (Anthropic Claude Opus 5.5, $4.00/M input)"
+    }
+  },
+  "api-hub-gemini-4-hydrogen": {
+    "title": "OpenRouter Cloud API · Hub (Gemini 4 Hydrogen)",
+    "short_title": "Proprietary · Gemini 4 Hydrogen",
+    "label": "OpenRouter Cloud API · Hub (Gemini 4 Hydrogen)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier3_cloud_api",
+    "tier_label": "OpenRouter Cloud API · Proprietary Frontier ($1.50/M)",
+    "models": [
+      {
+        "id": "google/gemini-4-hydrogen",
+        "family": "Google Gemini",
+        "params": "Proprietary (Gemini 4 Hydrogen)",
+        "quant": "Cloud API (OpenRouter)",
+        "open_weight": false
+      }
+    ],
+    "roles": {
+      "answer": "google/gemini-4-hydrogen"
+    },
+    "config": {
+      "provider": "hub",
+      "llm_provider": "openrouter",
+      "preset_id": "gemini-4-hydrogen",
+      "openrouter_model": "google/gemini-4-hydrogen",
+      "reasoning_effort": "minimal",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Google proprietary Gemini 4 Hydrogen ($1.50/M input) paired directly against open-weight Google Gemma 4 31B & 26B"
+    }
+  }
+}

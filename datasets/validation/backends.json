@@ -177,6 +177,27 @@
     "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
     "modelName": "qwen-4-35b"
   },
+  "api-hub-claude-sonnet-55": {
+    "label": "OpenRouter Cloud API · Hub (Claude Sonnet 5.5)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "claude-sonnet-5.5"
+  },
+  "api-hub-claude-opus-55": {
+    "label": "OpenRouter Cloud API · Hub (Claude Opus 5.5)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "claude-opus-5.5"
+  },
+  "api-hub-gemini-4-hydrogen": {
+    "label": "OpenRouter Cloud API · Hub (Gemini 4 Hydrogen)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://med-agent-hub:8080/v1/chat/completions",
+    "modelName": "gemini-4-hydrogen"
+  },
   "mac-hub-medgemma2-26b": {
     "label": "Local 64 GB Mac · Hub (MedGemma 2 26B A4B)",
     "kind": "provider_arm",
