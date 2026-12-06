@@ -32,6 +32,7 @@ class Scenario:
     turns: list[Turn]
     tags: list[str] = field(default_factory=list)
     expectations: dict[str, Any] = field(default_factory=dict)
+    reference_date: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Scenario":
@@ -41,12 +42,15 @@ class Scenario:
             raise ValueError(f"scenario {data.get('id')!r}: 'turns' must be a non-empty list")
         turns = [Turn(n=int(t["n"]), question=str(t["question"]), checks=dict(t.get("checks", {})))
                  for t in turns_raw]
+        raw_ref_date = data.get("reference_date")
+        ref_date = str(raw_ref_date).strip() if raw_ref_date else None
         return cls(
             id=str(data["id"]),
             patient_ref=str(data["patient_ref"]),
             turns=turns,
             tags=list(data.get("tags", [])),
             expectations=dict(data.get("expectations", {})),
+            reference_date=ref_date or None,
         )
 
 

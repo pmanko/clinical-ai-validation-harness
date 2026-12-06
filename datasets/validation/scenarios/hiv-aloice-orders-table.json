@@ -1,0 +1,26 @@
+{
+  "id": "hiv-aloice-orders-table",
+  "patient_ref": "dd5558ed-1691-11df-97a5-7038c432aabf",
+  "turns": [
+    {
+      "n": 1,
+      "question": "Show this patient's medication orders placed between 2025-12-20 and 2026-01-31 as a table with medication name and exact YYYY-MM-DD order dates."
+    }
+  ],
+  "tags": [
+    "patient:aloice-mukangu",
+    "date-format",
+    "temporal",
+    "orders",
+    "table",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "MedicationRequest"
+    ],
+    "should_abstain": false,
+    "notes": "Explicit-window counterpart to date-aloice-orders-table. In-window medication orders are dated 2025-12-31 and 2026-01-07 (Trimethoprim and sulfamethoxazole, Lamivudine / zidovudine, Efavirenz, Rifampicin isoniazid pyrazinamide and ethambutol); orders on 2025-12-16, 2025-11-10, and 2025-11-03 fall outside the window."
+  }
+}

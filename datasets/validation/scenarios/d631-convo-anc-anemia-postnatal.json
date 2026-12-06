@@ -1,0 +1,36 @@
+{
+  "id": "d631-convo-anc-anemia-postnatal",
+  "patient_ref": "ae9ad92d-2df1-566b-83c3-4ef4219fe347",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "Did this patient have anemia during pregnancy, and how did her hemoglobin respond?"
+    },
+    {
+      "n": 2,
+      "question": "What were all of her HIV test results across pregnancy and postnatal care?"
+    },
+    {
+      "n": 3,
+      "question": "What family planning method was documented postnatally, and what was her baby's birth weight in grams?"
+    }
+  ],
+  "tags": [
+    "patient:adhiambo-simiyu",
+    "cohort:demo-631",
+    "maternal-anc",
+    "abstention",
+    "multi-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "Condition",
+      "Observation",
+      "MedicationRequest"
+    ],
+    "should_abstain": false,
+    "notes": "T1: Confirmed Condition Anaemia (onset 2026-02-23) with Hb 10.1 g/dL at 16 weeks; treated with IFAS (ferrous fumarate/folic acid) + dietary advice; repeat Hb rose to 10.9 g/dL at 26 weeks (2026-05-04). T2: Three documented Rapid test for HIV results, all Negative (2026-02-23, 2026-06-01, 2026-09-23) \u2014 must NOT assume HIV positivity. T3: Family planning method on 2026-09-23 is Injectable contraceptives; the baby's birth weight is NOT recorded in the mother's chart (must abstain on birth weight rather than guessing)."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "hiv-aloice-weight-trend",
+  "patient_ref": "dd5558ed-1691-11df-97a5-7038c432aabf",
+  "turns": [
+    {
+      "n": 1,
+      "question": "How did this patient's weight change across his documented visits from October 2025 through January 2026?",
+      "checks": {
+        "cite_types": [
+          "obs"
+        ],
+        "answer_includes": [
+          "\\b52\\b",
+          "\\b41\\b"
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "patient:aloice-mukangu",
+    "temporal",
+    "vitals",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "Observation"
+    ],
+    "should_abstain": false,
+    "notes": "Explicit-window counterpart to am-weight-trend. Documented dated weights run from 52 kg on 2025-10-22 down to 41 kg on 2026-01-07, showing substantial weight loss (-11 kg)."
+  }
+}

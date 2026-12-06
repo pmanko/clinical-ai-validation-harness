@@ -1,0 +1,27 @@
+{
+  "id": "d631-anc-meds-expired-status",
+  "patient_ref": "ae9ad92d-2df1-566b-83c3-4ef4219fe347",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "Which oral medications is this patient still actively taking today, and which medications ordered during her pregnancy have already finished?"
+    }
+  ],
+  "tags": [
+    "patient:adhiambo-simiyu",
+    "cohort:demo-631",
+    "maternal-anc",
+    "stopped-orders",
+    "temporal",
+    "single-turn",
+    "3tier-200"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "MedicationRequest"
+    ],
+    "should_abstain": false,
+    "notes": "Tests #631 finite-duration drug order completion at reference_date 2026-11-26. All 7 pregnancy oral drug orders have completed before 2026-11-26: Ferrous fumarate/folic acid (IFAS) ordered 2026-02-23 for 254 days (ended ~2026-11-04), Mebendazole 500 mg ordered 2026-03-23 for 1 day, and five 1-day IPTp Sulfadoxine/pyrimethamine 500/25 mg orders (2026-03-23, 2026-05-04, 2026-06-01, 2026-06-29, 2026-07-27). No ongoing oral drug orders remain active today (note: injectable contraceptives were recorded as family planning method on 2026-09-23, not an oral drug order)."
+  }
+}

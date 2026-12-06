@@ -1,0 +1,32 @@
+{
+  "id": "openrouter-frontier-vs-openweight-v1",
+  "transport": "chartsearchai",
+  "description": "OpenRouter Cloud API frontier proprietary vs. open-weight head-to-head (6 arms × 12 scenarios = 72 judged cells, 21 turns/arm = 126 total turns at unified reference_date 2026-11-26): compares open-weight Gemma 4 31B Dense, Qwen4 35B A3B MoE, and Gemma 4 26B A4B MoE directly against proprietary frontier Claude Opus 5.5, Claude Sonnet 5.5, and Gemini 4 Hydrogen on identical Med Agent Hub full-chart orchestration across 6 canonical HIV scenarios and 6 OpenMRS PR #631 clinical scenarios.",
+  "context": {
+    "text": "For how open-weight ~26B–35B models compare head-to-head against proprietary frontier cloud models under identical Med Agent Hub full-chart grounding and deterministic temporal/safety checks, see",
+    "label": "Answer paths and their evaluation",
+    "url": "https://openclinai.org/chartsearchai/comparing-answer-paths/"
+  },
+  "scenario_ids": [
+    "date-aloice-last-visit-exact",
+    "hiv-zabella-weight-table",
+    "hiv-aloice-orders-window",
+    "abstain-out-of-chart",
+    "convo-safety-escalation",
+    "am-convo-azt-anemia",
+    "d631-anc-meds-expired-status",
+    "d631-ckd-art-switch",
+    "d631-tb-hiv-ddi-dtg",
+    "d631-allergy-sulfa-contraindication",
+    "d631-asthma-active-meds-only",
+    "d631-convo-cardiometabolic-renal"
+  ],
+  "backend_ids": [
+    "api-hub-gemma4-26b",
+    "api-hub-gemma4-31b",
+    "api-hub-qwen4-35b",
+    "api-hub-claude-sonnet-55",
+    "api-hub-claude-opus-55",
+    "api-hub-gemini-4-hydrogen"
+  ]
+}

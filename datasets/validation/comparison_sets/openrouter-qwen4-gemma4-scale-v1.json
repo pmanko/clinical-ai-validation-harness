@@ -1,0 +1,29 @@
+{
+  "id": "openrouter-qwen4-gemma4-scale-v1",
+  "transport": "chartsearchai",
+  "description": "Focused OpenRouter Cloud API frontier open-weight comparison (3 arms × 12 scenarios = 36 judged cells, 21 turns/arm = 63 total turns at unified reference_date 2026-11-26): compares Qwen4 35B A3B (35B MoE / 3B active), Gemma 4 31B (31B Dense flagship), and Gemma 4 26B A4B (26B MoE / 4B active) on identical OpenRouter Cloud API infrastructure and identical Med Agent Hub full-chart orchestration across 6 canonical HIV scenarios and 6 OpenMRS PR #631 multi-program clinical scenarios.",
+  "context": {
+    "text": "For how frontier ~26B–35B open-weight dense and MoE models compare under identical Med Agent Hub full-chart grounding and deterministic temporal/safety checks over an OpenAI-compatible Cloud API, see",
+    "label": "Answer paths and their evaluation",
+    "url": "https://openclinai.org/chartsearchai/comparing-answer-paths/"
+  },
+  "scenario_ids": [
+    "date-aloice-last-visit-exact",
+    "hiv-zabella-weight-table",
+    "hiv-aloice-orders-window",
+    "abstain-out-of-chart",
+    "convo-safety-escalation",
+    "am-convo-azt-anemia",
+    "d631-anc-meds-expired-status",
+    "d631-ckd-art-switch",
+    "d631-tb-hiv-ddi-dtg",
+    "d631-allergy-sulfa-contraindication",
+    "d631-asthma-active-meds-only",
+    "d631-convo-cardiometabolic-renal"
+  ],
+  "backend_ids": [
+    "api-hub-gemma4-26b",
+    "api-hub-gemma4-31b",
+    "api-hub-qwen4-35b"
+  ]
+}

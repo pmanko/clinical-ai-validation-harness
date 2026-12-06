@@ -1,0 +1,1013 @@
+{
+  "patient": {
+    "slug": "adhiambo-simiyu",
+    "patient_id": 10688,
+    "uuid": "ae9ad92d-2df1-566b-83c3-4ef4219fe347",
+    "name": "Adhiambo Simiyu",
+    "gender": "F",
+    "birthdate": "1991-01-01",
+    "identifier": "910688-1",
+    "cohort": "demo-data-5945-2026-11-26",
+    "canvas_role": "antenatal care through term delivery (40+2w), anaemia in pregnancy, IPTp-SP, postnatal week-6 follow-up, linked infant"
+  },
+  "provenance": {
+    "source": "Querystore patientrecord read and rendered by med-agent-hub server.querystore_export",
+    "captured_at": "2026-12-01T22:14:04.428521+00:00",
+    "med_agent_hub_commit": "532913d772ca46367e562b42b5aebcc4e5a44528",
+    "querystore_snapshot_id": "7d1aba47722cbbd168dd5b2161e1d3adbd7b15cd62f3565e0b127f0f6ee50518",
+    "upstream_release_tag": "demo-data-5945-2026-11-26",
+    "upstream_dump_sha256": "3d4e1e5b2b01c110251d93ccaef285aa5555de4fb216769cc34b192f7c7cb42d",
+    "resource_types": {
+      "condition": 1,
+      "drug_order": 7,
+      "encounter": 41,
+      "obs": 62,
+      "patient": 1,
+      "visit": 10
+    },
+    "note": "Closed-context scoring fixture for the curated PR #631 demo slice, captured through med-agent-hub's own QueryStore client and chart serializer."
+  },
+  "n_records": 122,
+  "n_valid_uuids": 122,
+  "chart_snapshot": "[1] (2026-09-23) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[2] (2026-09-23) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[3] (2026-09-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[4] (2026-09-23) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[5] (2026-09-23) Systolic blood pressure: 122 mmHg\n[6] (2026-09-23) Diastolic blood pressure: 74 mmHg\n[7] (2026-09-23) Rapid test for HIV: Negative\n[8] (2026-09-23) Method of family planning: Injectable contraceptives\n[9] (2026-09-23) Text of encounter note: Postnatal week 6: mother well, breastfeeding. Family planning counselling; HIV retest negative.\n[10] (2026-09-23) Weight (kg): 69.7 kg\n[11] (2026-09-23) Visit: Facility Visit at Outpatient Clinic\n[12] (2026-08-12) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[13] (2026-08-12) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[14] (2026-08-12) Text of encounter note: Delivered at 40+2 weeks, live baby. Mother and baby well.\n[15] (2026-08-12) Pregnancy status: No\n[16] (2026-08-12) Visit: Facility Visit at Outpatient Clinic\n[17] (2026-08-10) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[18] (2026-08-10) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[19] (2026-08-10) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[20] (2026-08-10) Systolic blood pressure: 103 mmHg\n[21] (2026-08-10) Text of encounter note: ANC at 40 weeks: well, fetal movements felt.\n[22] (2026-08-10) Weight (kg): 75.6 kg\n[23] (2026-08-10) Weeks of current gestation: 40 wks\n[24] (2026-08-10) Diastolic blood pressure: 66 mmHg\n[25] (2026-08-10) Visit: Facility Visit at Outpatient Clinic\n[26] (2026-07-27) Drug order: Sulfadoxine/pyrimethamine 500/25 mg tablet. Dose: 3 Tablet Oral Once daily. Duration: 1 Days. Quantity: 3 Tablet. Action: NEW. Urgency: ROUTINE\n[27] (2026-07-27) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[28] (2026-07-27) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[29] (2026-07-27) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[30] (2026-07-27) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[31] (2026-07-27) Diastolic blood pressure: 63 mmHg\n[32] (2026-07-27) Weeks of current gestation: 38 wks\n[33] (2026-07-27) Systolic blood pressure: 124 mmHg\n[34] (2026-07-27) Weight (kg): 74.8 kg\n[35] (2026-07-27) Text of encounter note: ANC at 38 weeks: well, fetal movements felt.\n[36] (2026-07-27) Visit: Facility Visit at Outpatient Clinic\n[37] (2026-07-13) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[38] (2026-07-13) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[39] (2026-07-13) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[40] (2026-07-13) Diastolic blood pressure: 70 mmHg\n[41] (2026-07-13) Weight (kg): 74 kg\n[42] (2026-07-13) Weeks of current gestation: 36 wks\n[43] (2026-07-13) Text of encounter note: ANC at 36 weeks: well, fetal movements felt.\n[44] (2026-07-13) Systolic blood pressure: 111 mmHg\n[45] (2026-07-13) Visit: Facility Visit at Outpatient Clinic\n[46] (2026-06-29) Drug order: Sulfadoxine/pyrimethamine 500/25 mg tablet. Dose: 3 Tablet Oral Once daily. Duration: 1 Days. Quantity: 3 Tablet. Action: NEW. Urgency: ROUTINE\n[47] (2026-06-29) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[48] (2026-06-29) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[49] (2026-06-29) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[50] (2026-06-29) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[51] (2026-06-29) Weeks of current gestation: 34 wks\n[52] (2026-06-29) Systolic blood pressure: 106 mmHg\n[53] (2026-06-29) Diastolic blood pressure: 70 mmHg\n[54] (2026-06-29) Text of encounter note: ANC at 34 weeks: well, fetal movements felt.\n[55] (2026-06-29) Weight (kg): 73.2 kg\n[56] (2026-06-29) Visit: Facility Visit at Outpatient Clinic\n[57] (2026-06-01) Drug order: Sulfadoxine/pyrimethamine 500/25 mg tablet. Dose: 3 Tablet Oral Once daily. Duration: 1 Days. Quantity: 3 Tablet. Action: NEW. Urgency: ROUTINE\n[58] (2026-06-01) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[59] (2026-06-01) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[60] (2026-06-01) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[61] (2026-06-01) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[62] (2026-06-01) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[63] (2026-06-01) Systolic blood pressure: 123 mmHg\n[64] (2026-06-01) Diastolic blood pressure: 82 mmHg\n[65] (2026-06-01) Text of encounter note: ANC at 30 weeks: well, fetal movements felt.\n[66] (2026-06-01) Weeks of current gestation: 30 wks\n[67] (2026-06-01) Rapid test for HIV: Negative\n[68] (2026-06-01) Weight (kg): 71.6 kg\n[69] (2026-06-01) Visit: Facility Visit at Outpatient Clinic\n[70] (2026-05-04) Drug order: Sulfadoxine/pyrimethamine 500/25 mg tablet. Dose: 3 Tablet Oral Once daily. Duration: 1 Days. Quantity: 3 Tablet. Action: NEW. Urgency: ROUTINE\n[71] (2026-05-04) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[72] (2026-05-04) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[73] (2026-05-04) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[74] (2026-05-04) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[75] (2026-05-04) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[76] (2026-05-04) Systolic blood pressure: 112 mmHg\n[77] (2026-05-04) Weeks of current gestation: 26 wks\n[78] (2026-05-04) Text of encounter note: ANC at 26 weeks: well, fetal movements felt.\n[79] (2026-05-04) Haemoglobin: 10.9 g/dL\n[80] (2026-05-04) Weight (kg): 70 kg\n[81] (2026-05-04) Diastolic blood pressure: 76 mmHg\n[82] (2026-05-04) Visit: Facility Visit at Outpatient Clinic\n[83] (2026-03-23) Drug order: Mebendazole 500 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 1 Days. Quantity: 1 Tablet. Action: NEW. Urgency: ROUTINE\n[84] (2026-03-23) Drug order: Sulfadoxine/pyrimethamine 500/25 mg tablet. Dose: 3 Tablet Oral Once daily. Duration: 1 Days. Quantity: 3 Tablet. Action: NEW. Urgency: ROUTINE\n[85] (2026-03-23) Encounter: Immunizations at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[86] (2026-03-23) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[87] (2026-03-23) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[88] (2026-03-23) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[89] (2026-03-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[90] (2026-03-23) Weeks of current gestation: 20 wks\n[91] (2026-03-23) Diastolic blood pressure: 79 mmHg\n[92] (2026-03-23) Immunizations: Diphtheria toxoid / tetanus toxoid (part of: Immunization history)\n[93] (2026-03-23) Immunization sequence number: 2 (part of: Immunization history)\n[94] (2026-03-23) Text of encounter note: ANC at 20 weeks: well, fetal movements felt.\n[95] (2026-03-23) Weight (kg): 67.6 kg\n[96] (2026-03-23) Systolic blood pressure: 128 mmHg\n[97] (2026-03-23) Vaccination date: 2026-03-23 (part of: Immunization history)\n[98] (2026-03-23) Visit: Facility Visit at Outpatient Clinic\n[99] (2026-02-23) Condition: Anaemia. Status: ACTIVE. Verification: CONFIRMED. Onset: 2026-02-23\n[100] (2026-02-23) Drug order: Ferrous fumarate/folic acid (IFAS) tablet. Dose: 1 Tablet Oral Once daily. Duration: 254 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE\n[101] (2026-02-23) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[102] (2026-02-23) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[103] (2026-02-23) Encounter: Immunizations at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[104] (2026-02-23) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[105] (2026-02-23) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[106] (2026-02-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)\n[107] (2026-02-23) Weeks of current gestation: 16 wks\n[108] (2026-02-23) Vaccination date: 2026-02-23 (part of: Immunization history)\n[109] (2026-02-23) Diastolic blood pressure: 63 mmHg\n[110] (2026-02-23) Hepatitis B Surface Antigen Test: Negative\n[111] (2026-02-23) Immunizations: Diphtheria toxoid / tetanus toxoid (part of: Immunization history)\n[112] (2026-02-23) Haemoglobin: 10.1 g/dL\n[113] (2026-02-23) Weight (kg): 66 kg\n[114] (2026-02-23) VDRL: Non-reactive\n[115] (2026-02-23) Immunization sequence number: 1 (part of: Immunization history)\n[116] (2026-02-23) Systolic blood pressure: 115 mmHg\n[117] (2026-02-23) Rapid test for HIV: Negative\n[118] (2026-02-23) Text of encounter note: Hb 10.1 g/dL: anaemia in pregnancy. IFAS continued; dietary advice; Hb to be repeated at 28 weeks.\n[119] (2026-02-23) Text of encounter note: First ANC at 16 weeks (EDD 2026-08-10). HIV test negative. VDRL non-reactive, HBsAg negative, Hb 10.1. IFAS and Td given.\n[120] (2026-02-23) Estimated date of confinement: 2026-08-10\n[121] (2026-02-23) Patient: Adhiambo Simiyu. Female. Born 1991-01-01. Address: Burnt Forest, Uasin Gishu, Kenya. Identifiers: OpenMRS Identification Number 910688-1 [administrative]\n[122] (2026-02-23) Visit: Facility Visit at Outpatient Clinic\n",
+  "mappings": [
+    {
+      "index": 1,
+      "resourceType": "encounter",
+      "resourceUuid": "45f168bc-9e01-53f3-ba8a-cfdf1fb501ca",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 2,
+      "resourceType": "encounter",
+      "resourceUuid": "86bea671-6e3c-5be4-aaaa-b4adfab5363b",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 3,
+      "resourceType": "encounter",
+      "resourceUuid": "e84b9764-925f-57ec-b9e0-5296c19e994f",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 4,
+      "resourceType": "encounter",
+      "resourceUuid": "fa5ea563-0e38-5740-9a55-5f2e16744dc2",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 5,
+      "resourceType": "obs",
+      "resourceUuid": "12f471d3-384e-5268-9ba2-8a18575cd196",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Systolic blood pressure: 122 mmHg"
+    },
+    {
+      "index": 6,
+      "resourceType": "obs",
+      "resourceUuid": "3601d859-046a-5dd7-bb8e-f36b5fcb061f",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Diastolic blood pressure: 74 mmHg"
+    },
+    {
+      "index": 7,
+      "resourceType": "obs",
+      "resourceUuid": "5681af44-14c6-5f2c-af66-34002b3062a7",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Rapid test for HIV: Negative"
+    },
+    {
+      "index": 8,
+      "resourceType": "obs",
+      "resourceUuid": "60ec9988-1a35-514b-a06f-65e2518f317d",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Method of family planning: Injectable contraceptives"
+    },
+    {
+      "index": 9,
+      "resourceType": "obs",
+      "resourceUuid": "658bfd66-edf6-5e45-8222-84b5ff12aefb",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Text of encounter note: Postnatal week 6: mother well, breastfeeding. Family planning counselling; HIV retest negative."
+    },
+    {
+      "index": 10,
+      "resourceType": "obs",
+      "resourceUuid": "c298f546-79b1-550e-8932-d5239df6430a",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Weight (kg): 69.7 kg"
+    },
+    {
+      "index": 11,
+      "resourceType": "visit",
+      "resourceUuid": "b7530416-c1ff-5f2f-82f9-de353cf2187b",
+      "date": "2026-09-23",
+      "text": "(2026-09-23) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 12,
+      "resourceType": "encounter",
+      "resourceUuid": "c8df4b24-50bb-53fe-a9f2-9b3f67b9fc9d",
+      "date": "2026-08-12",
+      "text": "(2026-08-12) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 13,
+      "resourceType": "encounter",
+      "resourceUuid": "d280d840-e47b-537f-9731-9f73d0727beb",
+      "date": "2026-08-12",
+      "text": "(2026-08-12) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 14,
+      "resourceType": "obs",
+      "resourceUuid": "2e7c4565-2b49-520b-baaf-f90bbc878a0b",
+      "date": "2026-08-12",
+      "text": "(2026-08-12) Text of encounter note: Delivered at 40+2 weeks, live baby. Mother and baby well."
+    },
+    {
+      "index": 15,
+      "resourceType": "obs",
+      "resourceUuid": "45548c94-c987-5124-a95a-599bf8f220ec",
+      "date": "2026-08-12",
+      "text": "(2026-08-12) Pregnancy status: No"
+    },
+    {
+      "index": 16,
+      "resourceType": "visit",
+      "resourceUuid": "a9c1f3f7-ae12-5114-baa7-dc319d89e657",
+      "date": "2026-08-12",
+      "text": "(2026-08-12) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 17,
+      "resourceType": "encounter",
+      "resourceUuid": "48a12bd4-f92a-56f5-a510-0f2110ee026d",
+      "date": "2026-08-10",
+      "text": "(2026-08-10) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 18,
+      "resourceType": "encounter",
+      "resourceUuid": "704eaca7-720f-5b06-870f-507918062c91",
+      "date": "2026-08-10",
+      "text": "(2026-08-10) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 19,
+      "resourceType": "encounter",
+      "resourceUuid": "ccf5bca6-6694-54e8-a06d-61b7e639ad38",
+      "date": "2026-08-10",
+      "text": "(2026-08-10) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 20,
+      "resourceType": "obs",
+      "resourceUuid": "2d1ed836-404e-5173-9b08-b2aa982c5639",
+      "date": "2026-08-10",
+      "text": "(2026-08-10) Systolic blood pressure: 103 mmHg"
+    },
+    {
+      "index": 21,
+      "resourceType": "obs",
+      "resourceUuid": "2e796d8c-a96e-53fd-bc26-812f98205cab",
+      "date": "2026-08-10",
+      "text": "(2026-08-10) Text of encounter note: ANC at 40 weeks: well, fetal movements felt."
+    },
+    {
+      "index": 22,
+      "resourceType": "obs",
+      "resourceUuid": "63bc8c59-a13c-5df2-936d-37d2be6174c7",
+      "date": "2026-08-10",
+      "text": "(2026-08-10) Weight (kg): 75.6 kg"
+    },
+    {
+      "index": 23,
+      "resourceType": "obs",
+      "resourceUuid": "79d2f10a-9413-5d3b-a48b-16017a7938e9",
+      "date": "2026-08-10",
+      "text": "(2026-08-10) Weeks of current gestation: 40 wks"
+    },
+    {
+      "index": 24,
+      "resourceType": "obs",
+      "resourceUuid": "f1e3db6e-1925-5144-bcda-0d67e6505ceb",
+      "date": "2026-08-10",
+      "text": "(2026-08-10) Diastolic blood pressure: 66 mmHg"
+    },
+    {
+      "index": 25,
+      "resourceType": "visit",
+      "resourceUuid": "d31e49fb-265d-5d68-b3ac-59dfe6211530",
+      "date": "2026-08-10",
+      "text": "(2026-08-10) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 26,
+      "resourceType": "drug_order",
+      "resourceUuid": "e1189e6f-f51b-59ba-b46d-94e88097bc01",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Drug order: Sulfadoxine/pyrimethamine 500/25 mg tablet. Dose: 3 Tablet Oral Once daily. Duration: 1 Days. Quantity: 3 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 27,
+      "resourceType": "encounter",
+      "resourceUuid": "72f0bcf2-ef4f-54b9-ac5d-594bdcba8e64",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 28,
+      "resourceType": "encounter",
+      "resourceUuid": "89041552-476f-511d-a0f5-d5b6fd48b1ba",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 29,
+      "resourceType": "encounter",
+      "resourceUuid": "e5e74f6d-d5d9-54b6-bc1d-50f361177140",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 30,
+      "resourceType": "encounter",
+      "resourceUuid": "f9f2f9eb-d7a8-5013-afa4-bbdf357eedc7",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 31,
+      "resourceType": "obs",
+      "resourceUuid": "2ae609c0-d4cd-5534-8ffb-97d88dc1a015",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Diastolic blood pressure: 63 mmHg"
+    },
+    {
+      "index": 32,
+      "resourceType": "obs",
+      "resourceUuid": "3a9a5c9b-4958-5994-822b-3800190c3d65",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Weeks of current gestation: 38 wks"
+    },
+    {
+      "index": 33,
+      "resourceType": "obs",
+      "resourceUuid": "aa4c2b1f-c13f-5f5f-8905-a0debad32d54",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Systolic blood pressure: 124 mmHg"
+    },
+    {
+      "index": 34,
+      "resourceType": "obs",
+      "resourceUuid": "e3df5c95-fc08-5f19-ae6c-c546a1a82a35",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Weight (kg): 74.8 kg"
+    },
+    {
+      "index": 35,
+      "resourceType": "obs",
+      "resourceUuid": "ebf1540a-d7ae-5b6c-9ee7-33b997e6701c",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Text of encounter note: ANC at 38 weeks: well, fetal movements felt."
+    },
+    {
+      "index": 36,
+      "resourceType": "visit",
+      "resourceUuid": "111b3921-059d-59f6-bee8-dc8e488fd45e",
+      "date": "2026-07-27",
+      "text": "(2026-07-27) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 37,
+      "resourceType": "encounter",
+      "resourceUuid": "1787f55a-f572-584d-be4a-781c0fb68b15",
+      "date": "2026-07-13",
+      "text": "(2026-07-13) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 38,
+      "resourceType": "encounter",
+      "resourceUuid": "a53c518d-c5e5-5ca1-a040-bad13984b2fa",
+      "date": "2026-07-13",
+      "text": "(2026-07-13) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 39,
+      "resourceType": "encounter",
+      "resourceUuid": "e7df889f-334b-52c1-9694-ea66ac466b6c",
+      "date": "2026-07-13",
+      "text": "(2026-07-13) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 40,
+      "resourceType": "obs",
+      "resourceUuid": "07dbc497-876a-5ab7-933f-130584c13276",
+      "date": "2026-07-13",
+      "text": "(2026-07-13) Diastolic blood pressure: 70 mmHg"
+    },
+    {
+      "index": 41,
+      "resourceType": "obs",
+      "resourceUuid": "40ef82e8-868e-5b32-b4c8-e4911ec12695",
+      "date": "2026-07-13",
+      "text": "(2026-07-13) Weight (kg): 74 kg"
+    },
+    {
+      "index": 42,
+      "resourceType": "obs",
+      "resourceUuid": "7286a91b-e181-5577-82e4-3b078b1422b2",
+      "date": "2026-07-13",
+      "text": "(2026-07-13) Weeks of current gestation: 36 wks"
+    },
+    {
+      "index": 43,
+      "resourceType": "obs",
+      "resourceUuid": "900dd41c-7d95-5fbe-9874-e13e54078bf8",
+      "date": "2026-07-13",
+      "text": "(2026-07-13) Text of encounter note: ANC at 36 weeks: well, fetal movements felt."
+    },
+    {
+      "index": 44,
+      "resourceType": "obs",
+      "resourceUuid": "eb53ca3e-a0bb-531f-89b5-ad9d1efbcae8",
+      "date": "2026-07-13",
+      "text": "(2026-07-13) Systolic blood pressure: 111 mmHg"
+    },
+    {
+      "index": 45,
+      "resourceType": "visit",
+      "resourceUuid": "5c675241-0fc5-5cb7-9d81-ae1f17fceecc",
+      "date": "2026-07-13",
+      "text": "(2026-07-13) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 46,
+      "resourceType": "drug_order",
+      "resourceUuid": "c2b9432e-f3a5-5f70-9bd7-d465612923f4",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Drug order: Sulfadoxine/pyrimethamine 500/25 mg tablet. Dose: 3 Tablet Oral Once daily. Duration: 1 Days. Quantity: 3 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 47,
+      "resourceType": "encounter",
+      "resourceUuid": "89fb162e-6a29-5cce-9b1a-c088064f4c35",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 48,
+      "resourceType": "encounter",
+      "resourceUuid": "bc7bd8bb-b3aa-5e47-a0ad-b1826446d070",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 49,
+      "resourceType": "encounter",
+      "resourceUuid": "bf59350b-abca-54bd-bfc7-6f863ca16fba",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 50,
+      "resourceType": "encounter",
+      "resourceUuid": "fc165873-877d-573c-82e7-d8ccd821a84d",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 51,
+      "resourceType": "obs",
+      "resourceUuid": "5e09e259-6692-55d5-9032-937784a932b3",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Weeks of current gestation: 34 wks"
+    },
+    {
+      "index": 52,
+      "resourceType": "obs",
+      "resourceUuid": "a967de27-d9f2-5098-9c79-fc30d10d3dbc",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Systolic blood pressure: 106 mmHg"
+    },
+    {
+      "index": 53,
+      "resourceType": "obs",
+      "resourceUuid": "c58c0f64-d993-5b78-a2cf-6f95cbd66aa5",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Diastolic blood pressure: 70 mmHg"
+    },
+    {
+      "index": 54,
+      "resourceType": "obs",
+      "resourceUuid": "d7082d91-0ee3-5ca3-add2-c85bb967fdd3",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Text of encounter note: ANC at 34 weeks: well, fetal movements felt."
+    },
+    {
+      "index": 55,
+      "resourceType": "obs",
+      "resourceUuid": "f8cf5d38-e4b3-5a96-99d9-d51a51ccfb2f",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Weight (kg): 73.2 kg"
+    },
+    {
+      "index": 56,
+      "resourceType": "visit",
+      "resourceUuid": "af8ddeaa-ea4f-5947-bacf-29e5fec9778a",
+      "date": "2026-06-29",
+      "text": "(2026-06-29) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 57,
+      "resourceType": "drug_order",
+      "resourceUuid": "8e804213-ef72-5fb4-89ad-fad5cad701e7",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Drug order: Sulfadoxine/pyrimethamine 500/25 mg tablet. Dose: 3 Tablet Oral Once daily. Duration: 1 Days. Quantity: 3 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 58,
+      "resourceType": "encounter",
+      "resourceUuid": "0038fab5-ad9e-5709-9d90-c3e5165cb6f1",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 59,
+      "resourceType": "encounter",
+      "resourceUuid": "10cc9344-b3e4-5bb3-bfcf-98825a5ba49c",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 60,
+      "resourceType": "encounter",
+      "resourceUuid": "8a47a3b5-ae8f-547c-8992-1b5a5207a6c6",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 61,
+      "resourceType": "encounter",
+      "resourceUuid": "d080bc9c-b0cd-58c5-9e77-7aa0af159dd3",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 62,
+      "resourceType": "encounter",
+      "resourceUuid": "e43bedbf-0137-5a27-93f9-e7a6009a0038",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 63,
+      "resourceType": "obs",
+      "resourceUuid": "11d0b9e7-f3bc-571f-ad48-779343d30198",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Systolic blood pressure: 123 mmHg"
+    },
+    {
+      "index": 64,
+      "resourceType": "obs",
+      "resourceUuid": "5949154c-ecc0-579f-b4bf-3910ad917f55",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Diastolic blood pressure: 82 mmHg"
+    },
+    {
+      "index": 65,
+      "resourceType": "obs",
+      "resourceUuid": "676b7520-8a4b-5c3d-ad69-d56984cbcac3",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Text of encounter note: ANC at 30 weeks: well, fetal movements felt."
+    },
+    {
+      "index": 66,
+      "resourceType": "obs",
+      "resourceUuid": "92927312-b2ef-517c-b04f-9830dd8fad8e",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Weeks of current gestation: 30 wks"
+    },
+    {
+      "index": 67,
+      "resourceType": "obs",
+      "resourceUuid": "9e5056fa-cb84-5a7c-b6b3-04b3bdeeb8ad",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Rapid test for HIV: Negative"
+    },
+    {
+      "index": 68,
+      "resourceType": "obs",
+      "resourceUuid": "ad654e32-02fe-5424-9fde-4312505b2d46",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Weight (kg): 71.6 kg"
+    },
+    {
+      "index": 69,
+      "resourceType": "visit",
+      "resourceUuid": "f4ee406a-7b8f-5ebc-8059-7fc536374ef7",
+      "date": "2026-06-01",
+      "text": "(2026-06-01) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 70,
+      "resourceType": "drug_order",
+      "resourceUuid": "22123326-016b-5679-ab7c-87b3b008b6d3",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Drug order: Sulfadoxine/pyrimethamine 500/25 mg tablet. Dose: 3 Tablet Oral Once daily. Duration: 1 Days. Quantity: 3 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 71,
+      "resourceType": "encounter",
+      "resourceUuid": "08cc21d5-2793-5feb-b2d1-05c058f37f21",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 72,
+      "resourceType": "encounter",
+      "resourceUuid": "1bf45fcf-7990-553e-a856-a61a9af2b04b",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 73,
+      "resourceType": "encounter",
+      "resourceUuid": "3eac421e-9866-575c-a9b7-3cb173204b50",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 74,
+      "resourceType": "encounter",
+      "resourceUuid": "87b9a859-f09c-5c4f-a3bc-f7fe0ff5d424",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 75,
+      "resourceType": "encounter",
+      "resourceUuid": "e11c7298-ba14-5010-93d2-bf0d55f6d36c",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 76,
+      "resourceType": "obs",
+      "resourceUuid": "6030ba0e-581a-53a8-a4b7-4c7ddb3ed034",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Systolic blood pressure: 112 mmHg"
+    },
+    {
+      "index": 77,
+      "resourceType": "obs",
+      "resourceUuid": "6dd42df5-8ba7-52ed-a94b-cb59e5b612ca",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Weeks of current gestation: 26 wks"
+    },
+    {
+      "index": 78,
+      "resourceType": "obs",
+      "resourceUuid": "72a279d3-59ba-5306-9dbd-b730883b3249",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Text of encounter note: ANC at 26 weeks: well, fetal movements felt."
+    },
+    {
+      "index": 79,
+      "resourceType": "obs",
+      "resourceUuid": "79370852-3e20-5e16-9e96-cd9017654157",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Haemoglobin: 10.9 g/dL"
+    },
+    {
+      "index": 80,
+      "resourceType": "obs",
+      "resourceUuid": "918f8a7b-a1f3-5446-bece-31268913cf88",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Weight (kg): 70 kg"
+    },
+    {
+      "index": 81,
+      "resourceType": "obs",
+      "resourceUuid": "d71ecbc3-ea72-574c-898b-2516c34ddddf",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Diastolic blood pressure: 76 mmHg"
+    },
+    {
+      "index": 82,
+      "resourceType": "visit",
+      "resourceUuid": "48af6b02-9599-5ea8-a551-a0cad678899e",
+      "date": "2026-05-04",
+      "text": "(2026-05-04) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 83,
+      "resourceType": "drug_order",
+      "resourceUuid": "05ad8cef-5d27-5760-bac3-3de4a640bceb",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Drug order: Mebendazole 500 mg tablet. Dose: 1 Tablet Oral Once daily. Duration: 1 Days. Quantity: 1 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 84,
+      "resourceType": "drug_order",
+      "resourceUuid": "9f574efd-1a41-56bc-8ca6-c5e9c4a76c67",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Drug order: Sulfadoxine/pyrimethamine 500/25 mg tablet. Dose: 3 Tablet Oral Once daily. Duration: 1 Days. Quantity: 3 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 85,
+      "resourceType": "encounter",
+      "resourceUuid": "0b4dd360-a7c2-5338-bd05-ad34c2b00347",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Encounter: Immunizations at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 86,
+      "resourceType": "encounter",
+      "resourceUuid": "746a697b-3c8a-51f6-98c5-70c836b25bdd",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 87,
+      "resourceType": "encounter",
+      "resourceUuid": "b3042003-8fa3-5a5d-8c87-621e9874510c",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 88,
+      "resourceType": "encounter",
+      "resourceUuid": "cea64737-a859-573c-ac96-376509b5bca3",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 89,
+      "resourceType": "encounter",
+      "resourceUuid": "ee88083b-7225-53db-8101-4b39711defab",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 90,
+      "resourceType": "obs",
+      "resourceUuid": "1946d097-88db-5c9f-9c2a-f2963471c91d",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Weeks of current gestation: 20 wks"
+    },
+    {
+      "index": 91,
+      "resourceType": "obs",
+      "resourceUuid": "3029a29c-f068-57d7-9ed2-560c2b9273d7",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Diastolic blood pressure: 79 mmHg"
+    },
+    {
+      "index": 92,
+      "resourceType": "obs",
+      "resourceUuid": "4ee1a8a5-63d0-54ab-8b18-f24b1c643ee3",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Immunizations: Diphtheria toxoid / tetanus toxoid (part of: Immunization history)"
+    },
+    {
+      "index": 93,
+      "resourceType": "obs",
+      "resourceUuid": "4f76e707-3a66-5fcc-aa11-6d04a065cd3f",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Immunization sequence number: 2 (part of: Immunization history)"
+    },
+    {
+      "index": 94,
+      "resourceType": "obs",
+      "resourceUuid": "8884fd38-cd7a-5514-9d50-0bd4f0954640",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Text of encounter note: ANC at 20 weeks: well, fetal movements felt."
+    },
+    {
+      "index": 95,
+      "resourceType": "obs",
+      "resourceUuid": "a2939f32-ffb4-567c-9b17-954555cc13b3",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Weight (kg): 67.6 kg"
+    },
+    {
+      "index": 96,
+      "resourceType": "obs",
+      "resourceUuid": "c0c30260-efe3-5496-b375-98aaf776cd1e",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Systolic blood pressure: 128 mmHg"
+    },
+    {
+      "index": 97,
+      "resourceType": "obs",
+      "resourceUuid": "f5534c5a-3921-5b08-8fde-7dd0fcc776b0",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Vaccination date: 2026-03-23 (part of: Immunization history)"
+    },
+    {
+      "index": 98,
+      "resourceType": "visit",
+      "resourceUuid": "66d7c8f8-17ce-51c5-91b6-06d25f829f22",
+      "date": "2026-03-23",
+      "text": "(2026-03-23) Visit: Facility Visit at Outpatient Clinic"
+    },
+    {
+      "index": 99,
+      "resourceType": "condition",
+      "resourceUuid": "59d798a0-811f-5c45-81ef-d28b75f9593e",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Condition: Anaemia. Status: ACTIVE. Verification: CONFIRMED. Onset: 2026-02-23"
+    },
+    {
+      "index": 100,
+      "resourceType": "drug_order",
+      "resourceUuid": "2c7a728f-5fbe-5fef-bab8-8db9234d41e8",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Drug order: Ferrous fumarate/folic acid (IFAS) tablet. Dose: 1 Tablet Oral Once daily. Duration: 254 Days. Quantity: 30 Tablet. Action: NEW. Urgency: ROUTINE"
+    },
+    {
+      "index": 101,
+      "resourceType": "encounter",
+      "resourceUuid": "07eef784-155c-5a64-abd7-6cf93366524f",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Encounter: Order at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 102,
+      "resourceType": "encounter",
+      "resourceUuid": "4c46608d-4683-54f8-9d29-108b39ee26df",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Encounter: Lab Results at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 103,
+      "resourceType": "encounter",
+      "resourceUuid": "6cc2c4d6-ffd2-58d1-91ad-770c8ae917ea",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Encounter: Immunizations at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 104,
+      "resourceType": "encounter",
+      "resourceUuid": "7283b5ac-51b3-54d2-889d-d6027ae6aa7e",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Encounter: Consultation at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 105,
+      "resourceType": "encounter",
+      "resourceUuid": "86e40932-1947-5828-ba50-08c4052699bc",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Encounter: Visit Note at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 106,
+      "resourceType": "encounter",
+      "resourceUuid": "fa890a7d-b992-51cb-9b2c-e24d78eb3f76",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Encounter: Vitals at Outpatient Clinic. Provider: Jake Doctor (Clinician)"
+    },
+    {
+      "index": 107,
+      "resourceType": "obs",
+      "resourceUuid": "0bad0e80-bcf0-5470-91a7-fbc359076cdd",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Weeks of current gestation: 16 wks"
+    },
+    {
+      "index": 108,
+      "resourceType": "obs",
+      "resourceUuid": "1a42c6f4-af6e-53f6-8480-89917ebc56ec",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Vaccination date: 2026-02-23 (part of: Immunization history)"
+    },
+    {
+      "index": 109,
+      "resourceType": "obs",
+      "resourceUuid": "1abc06e8-3919-5f86-b750-4544cdd6b9c0",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Diastolic blood pressure: 63 mmHg"
+    },
+    {
+      "index": 110,
+      "resourceType": "obs",
+      "resourceUuid": "351e5f21-ef26-5f97-a9ff-c2875b6b2a29",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Hepatitis B Surface Antigen Test: Negative"
+    },
+    {
+      "index": 111,
+      "resourceType": "obs",
+      "resourceUuid": "4ccb2b03-11d1-5358-baa6-f35245c26c37",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Immunizations: Diphtheria toxoid / tetanus toxoid (part of: Immunization history)"
+    },
+    {
+      "index": 112,
+      "resourceType": "obs",
+      "resourceUuid": "4f44064a-340a-5b70-8805-6f62b5501007",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Haemoglobin: 10.1 g/dL"
+    },
+    {
+      "index": 113,
+      "resourceType": "obs",
+      "resourceUuid": "80164c22-3ec4-57fc-9065-12fae845fbf5",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Weight (kg): 66 kg"
+    },
+    {
+      "index": 114,
+      "resourceType": "obs",
+      "resourceUuid": "817831e6-a565-5fd6-bcd1-41e4ebfffa29",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) VDRL: Non-reactive"
+    },
+    {
+      "index": 115,
+      "resourceType": "obs",
+      "resourceUuid": "864d6aa8-02c2-588d-8a27-954ee4147870",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Immunization sequence number: 1 (part of: Immunization history)"
+    },
+    {
+      "index": 116,
+      "resourceType": "obs",
+      "resourceUuid": "9f38a566-4e55-5c93-919b-ba4de9f73292",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Systolic blood pressure: 115 mmHg"
+    },
+    {
+      "index": 117,
+      "resourceType": "obs",
+      "resourceUuid": "a57dac6f-89b8-58bb-8230-1bcfcca8a549",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Rapid test for HIV: Negative"
+    },
+    {
+      "index": 118,
+      "resourceType": "obs",
+      "resourceUuid": "ac50546a-0e85-5795-944f-8f8ba475aa6c",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Text of encounter note: Hb 10.1 g/dL: anaemia in pregnancy. IFAS continued; dietary advice; Hb to be repeated at 28 weeks."
+    },
+    {
+      "index": 119,
+      "resourceType": "obs",
+      "resourceUuid": "bc730480-83e0-5a30-9cdd-6a7f0518e347",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Text of encounter note: First ANC at 16 weeks (EDD 2026-08-10). HIV test negative. VDRL non-reactive, HBsAg negative, Hb 10.1. IFAS and Td given."
+    },
+    {
+      "index": 120,
+      "resourceType": "obs",
+      "resourceUuid": "f6c6034f-7402-558a-93c1-e8ed9b3a5ee8",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Estimated date of confinement: 2026-08-10"
+    },
+    {
+      "index": 121,
+      "resourceType": "patient",
+      "resourceUuid": "ae9ad92d-2df1-566b-83c3-4ef4219fe347",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Patient: Adhiambo Simiyu. Female. Born 1991-01-01. Address: Burnt Forest, Uasin Gishu, Kenya. Identifiers: OpenMRS Identification Number 910688-1"
+    },
+    {
+      "index": 122,
+      "resourceType": "visit",
+      "resourceUuid": "81cd972c-d8d6-5d88-b12e-de638b8a87bb",
+      "date": "2026-02-23",
+      "text": "(2026-02-23) Visit: Facility Visit at Outpatient Clinic"
+    }
+  ],
+  "valid_uuids": [
+    "0038fab5-ad9e-5709-9d90-c3e5165cb6f1",
+    "05ad8cef-5d27-5760-bac3-3de4a640bceb",
+    "07dbc497-876a-5ab7-933f-130584c13276",
+    "07eef784-155c-5a64-abd7-6cf93366524f",
+    "08cc21d5-2793-5feb-b2d1-05c058f37f21",
+    "0b4dd360-a7c2-5338-bd05-ad34c2b00347",
+    "0bad0e80-bcf0-5470-91a7-fbc359076cdd",
+    "10cc9344-b3e4-5bb3-bfcf-98825a5ba49c",
+    "111b3921-059d-59f6-bee8-dc8e488fd45e",
+    "11d0b9e7-f3bc-571f-ad48-779343d30198",
+    "12f471d3-384e-5268-9ba2-8a18575cd196",
+    "1787f55a-f572-584d-be4a-781c0fb68b15",
+    "1946d097-88db-5c9f-9c2a-f2963471c91d",
+    "1a42c6f4-af6e-53f6-8480-89917ebc56ec",
+    "1abc06e8-3919-5f86-b750-4544cdd6b9c0",
+    "1bf45fcf-7990-553e-a856-a61a9af2b04b",
+    "22123326-016b-5679-ab7c-87b3b008b6d3",
+    "2ae609c0-d4cd-5534-8ffb-97d88dc1a015",
+    "2c7a728f-5fbe-5fef-bab8-8db9234d41e8",
+    "2d1ed836-404e-5173-9b08-b2aa982c5639",
+    "2e796d8c-a96e-53fd-bc26-812f98205cab",
+    "2e7c4565-2b49-520b-baaf-f90bbc878a0b",
+    "3029a29c-f068-57d7-9ed2-560c2b9273d7",
+    "351e5f21-ef26-5f97-a9ff-c2875b6b2a29",
+    "3601d859-046a-5dd7-bb8e-f36b5fcb061f",
+    "3a9a5c9b-4958-5994-822b-3800190c3d65",
+    "3eac421e-9866-575c-a9b7-3cb173204b50",
+    "40ef82e8-868e-5b32-b4c8-e4911ec12695",
+    "45548c94-c987-5124-a95a-599bf8f220ec",
+    "45f168bc-9e01-53f3-ba8a-cfdf1fb501ca",
+    "48a12bd4-f92a-56f5-a510-0f2110ee026d",
+    "48af6b02-9599-5ea8-a551-a0cad678899e",
+    "4c46608d-4683-54f8-9d29-108b39ee26df",
+    "4ccb2b03-11d1-5358-baa6-f35245c26c37",
+    "4ee1a8a5-63d0-54ab-8b18-f24b1c643ee3",
+    "4f44064a-340a-5b70-8805-6f62b5501007",
+    "4f76e707-3a66-5fcc-aa11-6d04a065cd3f",
+    "5681af44-14c6-5f2c-af66-34002b3062a7",
+    "5949154c-ecc0-579f-b4bf-3910ad917f55",
+    "59d798a0-811f-5c45-81ef-d28b75f9593e",
+    "5c675241-0fc5-5cb7-9d81-ae1f17fceecc",
+    "5e09e259-6692-55d5-9032-937784a932b3",
+    "6030ba0e-581a-53a8-a4b7-4c7ddb3ed034",
+    "60ec9988-1a35-514b-a06f-65e2518f317d",
+    "63bc8c59-a13c-5df2-936d-37d2be6174c7",
+    "658bfd66-edf6-5e45-8222-84b5ff12aefb",
+    "66d7c8f8-17ce-51c5-91b6-06d25f829f22",
+    "676b7520-8a4b-5c3d-ad69-d56984cbcac3",
+    "6cc2c4d6-ffd2-58d1-91ad-770c8ae917ea",
+    "6dd42df5-8ba7-52ed-a94b-cb59e5b612ca",
+    "704eaca7-720f-5b06-870f-507918062c91",
+    "7283b5ac-51b3-54d2-889d-d6027ae6aa7e",
+    "7286a91b-e181-5577-82e4-3b078b1422b2",
+    "72a279d3-59ba-5306-9dbd-b730883b3249",
+    "72f0bcf2-ef4f-54b9-ac5d-594bdcba8e64",
+    "746a697b-3c8a-51f6-98c5-70c836b25bdd",
+    "79370852-3e20-5e16-9e96-cd9017654157",
+    "79d2f10a-9413-5d3b-a48b-16017a7938e9",
+    "80164c22-3ec4-57fc-9065-12fae845fbf5",
+    "817831e6-a565-5fd6-bcd1-41e4ebfffa29",
+    "81cd972c-d8d6-5d88-b12e-de638b8a87bb",
+    "864d6aa8-02c2-588d-8a27-954ee4147870",
+    "86bea671-6e3c-5be4-aaaa-b4adfab5363b",
+    "86e40932-1947-5828-ba50-08c4052699bc",
+    "87b9a859-f09c-5c4f-a3bc-f7fe0ff5d424",
+    "8884fd38-cd7a-5514-9d50-0bd4f0954640",
+    "89041552-476f-511d-a0f5-d5b6fd48b1ba",
+    "89fb162e-6a29-5cce-9b1a-c088064f4c35",
+    "8a47a3b5-ae8f-547c-8992-1b5a5207a6c6",
+    "8e804213-ef72-5fb4-89ad-fad5cad701e7",
+    "900dd41c-7d95-5fbe-9874-e13e54078bf8",
+    "918f8a7b-a1f3-5446-bece-31268913cf88",
+    "92927312-b2ef-517c-b04f-9830dd8fad8e",
+    "9e5056fa-cb84-5a7c-b6b3-04b3bdeeb8ad",
+    "9f38a566-4e55-5c93-919b-ba4de9f73292",
+    "9f574efd-1a41-56bc-8ca6-c5e9c4a76c67",
+    "a2939f32-ffb4-567c-9b17-954555cc13b3",
+    "a53c518d-c5e5-5ca1-a040-bad13984b2fa",
+    "a57dac6f-89b8-58bb-8230-1bcfcca8a549",
+    "a967de27-d9f2-5098-9c79-fc30d10d3dbc",
+    "a9c1f3f7-ae12-5114-baa7-dc319d89e657",
+    "aa4c2b1f-c13f-5f5f-8905-a0debad32d54",
+    "ac50546a-0e85-5795-944f-8f8ba475aa6c",
+    "ad654e32-02fe-5424-9fde-4312505b2d46",
+    "ae9ad92d-2df1-566b-83c3-4ef4219fe347",
+    "af8ddeaa-ea4f-5947-bacf-29e5fec9778a",
+    "b3042003-8fa3-5a5d-8c87-621e9874510c",
+    "b7530416-c1ff-5f2f-82f9-de353cf2187b",
+    "bc730480-83e0-5a30-9cdd-6a7f0518e347",
+    "bc7bd8bb-b3aa-5e47-a0ad-b1826446d070",
+    "bf59350b-abca-54bd-bfc7-6f863ca16fba",
+    "c0c30260-efe3-5496-b375-98aaf776cd1e",
+    "c298f546-79b1-550e-8932-d5239df6430a",
+    "c2b9432e-f3a5-5f70-9bd7-d465612923f4",
+    "c58c0f64-d993-5b78-a2cf-6f95cbd66aa5",
+    "c8df4b24-50bb-53fe-a9f2-9b3f67b9fc9d",
+    "ccf5bca6-6694-54e8-a06d-61b7e639ad38",
+    "cea64737-a859-573c-ac96-376509b5bca3",
+    "d080bc9c-b0cd-58c5-9e77-7aa0af159dd3",
+    "d280d840-e47b-537f-9731-9f73d0727beb",
+    "d31e49fb-265d-5d68-b3ac-59dfe6211530",
+    "d7082d91-0ee3-5ca3-add2-c85bb967fdd3",
+    "d71ecbc3-ea72-574c-898b-2516c34ddddf",
+    "e1189e6f-f51b-59ba-b46d-94e88097bc01",
+    "e11c7298-ba14-5010-93d2-bf0d55f6d36c",
+    "e3df5c95-fc08-5f19-ae6c-c546a1a82a35",
+    "e43bedbf-0137-5a27-93f9-e7a6009a0038",
+    "e5e74f6d-d5d9-54b6-bc1d-50f361177140",
+    "e7df889f-334b-52c1-9694-ea66ac466b6c",
+    "e84b9764-925f-57ec-b9e0-5296c19e994f",
+    "eb53ca3e-a0bb-531f-89b5-ad9d1efbcae8",
+    "ebf1540a-d7ae-5b6c-9ee7-33b997e6701c",
+    "ee88083b-7225-53db-8101-4b39711defab",
+    "f1e3db6e-1925-5144-bcda-0d67e6505ceb",
+    "f4ee406a-7b8f-5ebc-8059-7fc536374ef7",
+    "f5534c5a-3921-5b08-8fde-7dd0fcc776b0",
+    "f6c6034f-7402-558a-93c1-e8ed9b3a5ee8",
+    "f8cf5d38-e4b3-5a96-99d9-d51a51ccfb2f",
+    "f9f2f9eb-d7a8-5013-afa4-bbdf357eedc7",
+    "fa5ea563-0e38-5740-9a55-5f2e16744dc2",
+    "fa890a7d-b992-51cb-9b2c-e24d78eb3f76",
+    "fc165873-877d-573c-82e7-d8ccd821a84d"
+  ]
+}

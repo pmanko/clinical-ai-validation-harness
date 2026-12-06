@@ -1,0 +1,363 @@
+{
+  "mac-hub-qwen4-35b": {
+    "title": "Local 64 GB Mac · Hub (Qwen4 35B A3B)",
+    "short_title": "Mac · Hub Qwen4 35B",
+    "label": "Local 64 GB Mac · Hub (Qwen4 35B A3B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "MoE Peer Tier (3B–4B Active) · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "qwen4-35b",
+        "family": "Qwen4",
+        "params": "35B (A3B active, MoE)",
+        "quant": "Q4_K_M",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "qwen4-35b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "qwen-4-35b",
+      "serving_engine": "llama.cpp",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Local Metal Q4_K_M Qwen4 35B-A3B MoE on Med Agent Hub; paired head-to-head against mac-bundled-qwen4-35b and MoE peers Gemma 4 26B-A4B / MedGemma 2 26B-A4B"
+    }
+  },
+  "mac-bundled-qwen4-35b": {
+    "title": "Local 64 GB Mac · Bundled (Qwen4 35B A3B)",
+    "short_title": "Mac · Bundled Qwen4 35B",
+    "label": "Local 64 GB Mac · Bundled (Qwen4 35B A3B)",
+    "kind": "provider_arm",
+    "path": "bundled",
+    "tier": "tier2_local_mac",
+    "tier_label": "MoE Peer Tier (3B–4B Active) · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "qwen4-35b",
+        "family": "Qwen4",
+        "params": "35B (A3B active, MoE)",
+        "quant": "Q4_K_M",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "qwen4-35b"
+    },
+    "config": {
+      "provider": "bundled",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "off",
+      "drug_safety": false,
+      "comparison_role": "Built-in ChartSearchAI single-pass path on identical local Q4_K_M Qwen4 35B-A3B GGUF; paired against mac-hub-qwen4-35b"
+    }
+  },
+  "mac-hub-gemma4-26b": {
+    "title": "Local 64 GB Mac · Hub (Gemma 4 26B A4B)",
+    "short_title": "Mac · Hub Gemma4 26B",
+    "label": "Local 64 GB Mac · Hub (Gemma 4 26B A4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "MoE Peer Tier (3B–4B Active) · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "gemma-26b",
+        "family": "Gemma 4",
+        "params": "26B (A4B active, MoE)",
+        "quant": "Q4_K_M",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-26b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-26b",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Local Metal Q4_K_M Gemma 4 26B-A4B MoE on Med Agent Hub; paired against mac-bundled-gemma4-26b, Qwen4 35B-A3B, and MedGemma 2 26B-A4B"
+    }
+  },
+  "mac-bundled-gemma4-26b": {
+    "title": "Local 64 GB Mac · Bundled (Gemma 4 26B A4B)",
+    "short_title": "Mac · Bundled Gemma4 26B",
+    "label": "Local 64 GB Mac · Bundled (Gemma 4 26B A4B)",
+    "kind": "provider_arm",
+    "path": "bundled",
+    "tier": "tier2_local_mac",
+    "tier_label": "MoE Peer Tier (3B–4B Active) · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "gemma-26b",
+        "family": "Gemma 4",
+        "params": "26B (A4B active, MoE)",
+        "quant": "Q4_K_M",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-26b"
+    },
+    "config": {
+      "provider": "bundled",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "off",
+      "drug_safety": false,
+      "comparison_role": "Built-in ChartSearchAI single-pass path on identical local Q4_K_M Gemma 4 26B-A4B GGUF; paired against mac-hub-gemma4-26b"
+    }
+  },
+  "mac-hub-medgemma2-26b": {
+    "title": "Local 64 GB Mac · Hub (MedGemma 2 26B A4B)",
+    "short_title": "Mac · Hub MedGemma2 26B",
+    "label": "Local 64 GB Mac · Hub (MedGemma 2 26B A4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "MoE Peer Tier (3B–4B Active) · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "medgemma-2-26b",
+        "family": "MedGemma 2",
+        "params": "26B (A4B active, MoE)",
+        "quant": "Q4_K_M",
+        "license": "Health AI Developer Foundations",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "medgemma-2-26b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "medgemma-2-26b",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Medical domain-specialized Gemma 4 26B-A4B MoE on Med Agent Hub; paired against mac-bundled-medgemma2-26b, Gemma 4 26B-A4B, and Qwen4 35B-A3B"
+    }
+  },
+  "mac-bundled-medgemma2-26b": {
+    "title": "Local 64 GB Mac · Bundled (MedGemma 2 26B A4B)",
+    "short_title": "Mac · Bundled MedGemma2 26B",
+    "label": "Local 64 GB Mac · Bundled (MedGemma 2 26B A4B)",
+    "kind": "provider_arm",
+    "path": "bundled",
+    "tier": "tier2_local_mac",
+    "tier_label": "MoE Peer Tier (3B–4B Active) · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "medgemma-2-26b",
+        "family": "MedGemma 2",
+        "params": "26B (A4B active, MoE)",
+        "quant": "Q4_K_M",
+        "license": "Health AI Developer Foundations",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "medgemma-2-26b"
+    },
+    "config": {
+      "provider": "bundled",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "off",
+      "drug_safety": false,
+      "comparison_role": "Built-in ChartSearchAI single-pass path on identical local Q4_K_M MedGemma 2 26B-A4B GGUF; paired against mac-hub-medgemma2-26b"
+    }
+  },
+  "mac-hub-gemma4-12b": {
+    "title": "Local 64 GB Mac · Hub (Gemma 4 12B)",
+    "short_title": "Mac · Hub Gemma4 12B",
+    "label": "Local 64 GB Mac · Hub (Gemma 4 12B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "12B Dense Clinic Tier · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "gemma-4-12b",
+        "family": "Gemma 4",
+        "params": "12B",
+        "quant": "Q8_0",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-4-12b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-12b",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Clinic workstation 8-bit Gemma 4 12B default on Med Agent Hub; paired directly with mac-bundled-gemma4-12b"
+    }
+  },
+  "mac-bundled-gemma4-12b": {
+    "title": "Local 64 GB Mac · Bundled (Gemma 4 12B)",
+    "short_title": "Mac · Bundled Gemma4 12B",
+    "label": "Local 64 GB Mac · Bundled (Gemma 4 12B)",
+    "kind": "provider_arm",
+    "path": "bundled",
+    "tier": "tier2_local_mac",
+    "tier_label": "12B Dense Clinic Tier · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "gemma-4-12b",
+        "family": "Gemma 4",
+        "params": "12B",
+        "quant": "Q8_0",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-4-12b"
+    },
+    "config": {
+      "provider": "bundled",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "off",
+      "drug_safety": false,
+      "comparison_role": "Built-in ChartSearchAI single-pass path on identical local Q8_0 Gemma 4 12B GGUF; paired directly with mac-hub-gemma4-12b"
+    }
+  },
+  "mac-hub-gemma4-e4b": {
+    "title": "Local 64 GB Mac · Hub (Gemma 4 E4B)",
+    "short_title": "Mac · Hub Gemma4 E4B",
+    "label": "Local 64 GB Mac · Hub (Gemma 4 E4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "Compact E4B Edge Tier · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "gemma-e4b",
+        "family": "Gemma 4",
+        "params": "4B (E4B PLE)",
+        "quant": "Q4_K_M",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-e4b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-e4b",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Lightweight Gemma 4 E4B on Med Agent Hub; paired directly against mac-bundled-gemma4-e4b and MedGemma 2 E4B"
+    }
+  },
+  "mac-bundled-gemma4-e4b": {
+    "title": "Local 64 GB Mac · Bundled (Gemma 4 E4B)",
+    "short_title": "Mac · Bundled Gemma4 E4B",
+    "label": "Local 64 GB Mac · Bundled (Gemma 4 E4B)",
+    "kind": "provider_arm",
+    "path": "bundled",
+    "tier": "tier2_local_mac",
+    "tier_label": "Compact E4B Edge Tier · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "gemma-e4b",
+        "family": "Gemma 4",
+        "params": "4B (E4B PLE)",
+        "quant": "Q4_K_M",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-e4b"
+    },
+    "config": {
+      "provider": "bundled",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "off",
+      "drug_safety": false,
+      "comparison_role": "Built-in ChartSearchAI single-pass path on identical local Q4_K_M Gemma 4 E4B GGUF; paired directly with mac-hub-gemma4-e4b"
+    }
+  },
+  "mac-hub-medgemma2-e4b": {
+    "title": "Local 64 GB Mac · Hub (MedGemma 2 E4B)",
+    "short_title": "Mac · Hub MedGemma2 E4B",
+    "label": "Local 64 GB Mac · Hub (MedGemma 2 E4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "Compact E4B Edge Tier · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "medgemma-2-e4b",
+        "family": "MedGemma 2",
+        "params": "4B (E4B PLE)",
+        "quant": "Q8_0",
+        "license": "Health AI Developer Foundations",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "medgemma-2-e4b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "medgemma-2-e4b",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "Medical domain-specialized MedGemma 2 E4B on Med Agent Hub; paired directly against mac-bundled-medgemma2-e4b and Gemma 4 E4B"
+    }
+  },
+  "mac-bundled-medgemma2-e4b": {
+    "title": "Local 64 GB Mac · Bundled (MedGemma 2 E4B)",
+    "short_title": "Mac · Bundled MedGemma2 E4B",
+    "label": "Local 64 GB Mac · Bundled (MedGemma 2 E4B)",
+    "kind": "provider_arm",
+    "path": "bundled",
+    "tier": "tier2_local_mac",
+    "tier_label": "Compact E4B Edge Tier · 64 GB Apple Silicon Mac",
+    "models": [
+      {
+        "id": "medgemma-2-e4b",
+        "family": "MedGemma 2",
+        "params": "4B (E4B PLE)",
+        "quant": "Q8_0",
+        "license": "Health AI Developer Foundations",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "medgemma-2-e4b"
+    },
+    "config": {
+      "provider": "bundled",
+      "serving_engine": "llama.cpp",
+      "temporal_gate": "off",
+      "drug_safety": false,
+      "comparison_role": "Built-in ChartSearchAI single-pass path on identical local Q8_0 MedGemma 2 E4B GGUF; paired directly with mac-hub-medgemma2-e4b"
+    }
+  }
+}

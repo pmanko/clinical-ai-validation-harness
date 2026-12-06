@@ -1,0 +1,258 @@
+{
+  "gpu-hub-gemma4-e2b": {
+    "title": "CIRG GPU · Hub (Gemma 4 E2B)",
+    "short_title": "GPU · Gemma4 E2B",
+    "label": "CIRG GPU · Hub (Gemma 4 E2B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server (H200)",
+    "size_band": "2B Ultra-Edge",
+    "models": [
+      {
+        "id": "ollama/gemma4:e2b",
+        "family": "Gemma 4",
+        "params": "2B (E2B PLE)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "ollama/gemma4:e2b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-e2b",
+      "upstream_model": "ollama/gemma4:e2b",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "2B ultra-edge lower bound on identical H200 GPU and full-chart Hub answer path"
+    }
+  },
+  "gpu-hub-gemma4-e4b": {
+    "title": "CIRG GPU · Hub (Gemma 4 E4B)",
+    "short_title": "GPU · Gemma4 E4B",
+    "label": "CIRG GPU · Hub (Gemma 4 E4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server (H200)",
+    "size_band": "4B Compact",
+    "models": [
+      {
+        "id": "ollama/gemma4:e4b",
+        "family": "Gemma 4",
+        "params": "4B (E4B PLE)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "ollama/gemma4:e4b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-e4b",
+      "upstream_model": "ollama/gemma4:e4b",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "4B compact general Gemma 4 arm; paired against Qwen3 4B and MedGemma 1.5 4B on H200 GPU, and against Mac Gemma 4 E4B"
+    }
+  },
+  "gpu-hub-qwen3-4b": {
+    "title": "CIRG GPU · Hub (Qwen3 4B)",
+    "short_title": "GPU · Qwen3 4B",
+    "label": "CIRG GPU · Hub (Qwen3 4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server (H200)",
+    "size_band": "4B Compact",
+    "models": [
+      {
+        "id": "ollama/qwen3:4b",
+        "family": "Qwen3",
+        "params": "4B",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "ollama/qwen3:4b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "qwen-3-4b",
+      "upstream_model": "ollama/qwen3:4b",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "4B compact Qwen3 arm (non-thinking); paired against Gemma 4 E4B and MedGemma 1.5 4B"
+    }
+  },
+  "gpu-hub-medgemma15-4b": {
+    "title": "CIRG GPU · Hub (MedGemma 1.5 4B)",
+    "short_title": "GPU · MedGemma1.5 4B",
+    "label": "CIRG GPU · Hub (MedGemma 1.5 4B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server (H200)",
+    "size_band": "4B Compact",
+    "models": [
+      {
+        "id": "ollama/medgemma1.5:latest",
+        "family": "MedGemma",
+        "params": "4B",
+        "license": "Health AI Developer Foundations",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "ollama/medgemma1.5:latest"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "medgemma-1.5-4b",
+      "upstream_model": "ollama/medgemma1.5:latest",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "4B clinical domain-specialized MedGemma 1.5 arm; paired directly against Gemma 4 E4B and Qwen3 4B"
+    }
+  },
+  "gpu-hub-qwen3-8b": {
+    "title": "CIRG GPU · Hub (Qwen3 8B)",
+    "short_title": "GPU · Qwen3 8B",
+    "label": "CIRG GPU · Hub (Qwen3 8B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server (H200)",
+    "size_band": "8B Mid-Small",
+    "models": [
+      {
+        "id": "ollama/qwen3:8b",
+        "family": "Qwen3",
+        "params": "8B",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "ollama/qwen3:8b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "qwen-3-8b",
+      "upstream_model": "ollama/qwen3:8b",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "8B mid-small bridge between 4B compact models and 12B–14B clinic server tier"
+    }
+  },
+  "gpu-hub-gemma4-12b": {
+    "title": "CIRG GPU · Hub (Gemma 4 12B)",
+    "short_title": "GPU · Gemma4 12B",
+    "label": "CIRG GPU · Hub (Gemma 4 12B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server (H200)",
+    "size_band": "12B–14B Clinic Server",
+    "models": [
+      {
+        "id": "gemma-4-12b",
+        "family": "Gemma 4",
+        "params": "12B",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-4-12b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-12b",
+      "upstream_model": "ollama/gemma4:12b",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "12B–14B clinic server Gemma 4 baseline; paired directly against Qwen3 14B"
+    }
+  },
+  "gpu-hub-qwen3-14b": {
+    "title": "CIRG GPU · Hub (Qwen3 14B)",
+    "short_title": "GPU · Qwen3 14B",
+    "label": "CIRG GPU · Hub (Qwen3 14B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server (H200)",
+    "size_band": "12B–14B Clinic Server",
+    "models": [
+      {
+        "id": "ollama/qwen3:14b",
+        "family": "Qwen3",
+        "params": "14B",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "ollama/qwen3:14b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "qwen-3-14b",
+      "upstream_model": "ollama/qwen3:14b",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "12B–14B clinic server Qwen3 arm (non-thinking); paired directly against Gemma 4 12B"
+    }
+  },
+  "gpu-hub-gemma4-26b": {
+    "title": "CIRG GPU · Hub (Gemma 4 26B A4B)",
+    "short_title": "GPU · Gemma4 26B",
+    "label": "CIRG GPU · Hub (Gemma 4 26B)",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier1_cirg_gpu",
+    "tier_label": "Tier 1 · UW CIRG GPU Server (H200)",
+    "size_band": "26B MoE Server",
+    "models": [
+      {
+        "id": "gemma-26b",
+        "family": "Gemma 4",
+        "params": "26B (A4B active, MoE)",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "roles": {
+      "answer": "gemma-26b"
+    },
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-26b",
+      "upstream_model": "ollama/gemma4:26b",
+      "reasoning_effort": "none",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "supplemental_sources": ["knowledge-base", "ddi-service"],
+      "comparison_role": "26B-A4B MoE ceiling on UW CIRG H200 GPU"
+    }
+  }
+}
