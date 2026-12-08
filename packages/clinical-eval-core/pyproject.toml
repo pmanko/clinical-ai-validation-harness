@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clinical-eval-core"
+version = "0.1.0"
+description = "Transport-agnostic clinical AI evaluation runner, deterministic turn checks, blind multi-judge scorer, and JSON v2 report compiler"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MPL-2.0" }
+dependencies = [
+  "requests>=2.32",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["clinical_eval_core*"]
+
+[tool.setuptools.package-data]
+"clinical_eval_core.resources.clinical_answer_scoring" = ["*.txt"]
