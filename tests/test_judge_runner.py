@@ -577,10 +577,18 @@ def test_wheel_bundles_judge_modules_and_rubric_resources_outside_checkout(
     shutil.copy2(jr.HARNESS_ROOT / "pyproject.toml", src_copy / "pyproject.toml")
     shutil.copy2(jr.HARNESS_ROOT / "README.md", src_copy / "README.md")
     shutil.copytree(jr.HARNESS_ROOT / "harness", src_copy / "harness")
+    shutil.copytree(jr.HARNESS_ROOT / "packages", src_copy / "packages")
     wheel_dir = tmp_path / "dist"
     wheel_dir.mkdir()
     uv_bin = shutil.which("uv")
     if uv_bin:
+        subprocess.run(
+            [uv_bin, "build", "--wheel", "--out-dir", str(wheel_dir)],
+            cwd=src_copy / "packages" / "clinical-eval-core",
+            check=True,
+            capture_output=True,
+            text=True,
+        )
         subprocess.run(
             [uv_bin, "build", "--wheel", "--out-dir", str(wheel_dir)],
             cwd=src_copy,
@@ -588,20 +596,27 @@ def test_wheel_bundles_judge_modules_and_rubric_resources_outside_checkout(
             capture_output=True,
             text=True,
         )
-        wheel_path = next(wheel_dir.glob("*.whl"))
-        with zipfile.ZipFile(wheel_path) as zf:
+        core_wheel = next(wheel_dir.glob("clinical_eval_core-*.whl"))
+        root_wheel = next(wheel_dir.glob("clinical_ai_validation_harness-*.whl"))
+        extracted_site = tmp_path / "wheel_site"
+        with zipfile.ZipFile(core_wheel) as zf:
             names = set(zf.namelist())
-            assert "harness/validate/judge_prep.py" in names
-            assert "harness/validate/judge_finalize.py" in names
-            assert "harness/validate/judge_aggregate.py" in names
-            assert "harness/validate/combine_judge_actors.py" in names
-            assert "harness/validate/resources/clinical_answer_scoring/judge.txt" in names
-            assert "harness/validate/resources/clinical_answer_scoring/rubric.txt" in names
-            extracted_site = tmp_path / "wheel_site"
+            assert "clinical_eval_core/judge_prep.py" in names
+            assert "clinical_eval_core/judge_finalize.py" in names
+            assert "clinical_eval_core/judge_aggregate.py" in names
+            assert "clinical_eval_core/combine_judge_actors.py" in names
+            assert "clinical_eval_core/resources/clinical_answer_scoring/judge.txt" in names
+            assert "clinical_eval_core/resources/clinical_answer_scoring/rubric.txt" in names
+            zf.extractall(extracted_site)
+        with zipfile.ZipFile(root_wheel) as zf:
             zf.extractall(extracted_site)
     else:
         extracted_site = tmp_path / "wheel_site"
         shutil.copytree(jr.HARNESS_ROOT / "harness", extracted_site / "harness")
+        shutil.copytree(
+            jr.HARNESS_ROOT / "packages" / "clinical-eval-core" / "src" / "clinical_eval_core",
+            extracted_site / "clinical_eval_core",
+        )
 
     # Execute judge pipeline from the extracted wheel site (no scripts/ and no .claude/)
     assert not (extracted_site / "scripts").exists()

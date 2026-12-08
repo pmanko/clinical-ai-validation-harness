@@ -9,6 +9,7 @@ description = "Cross-project clinical AI validation harness"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+  "clinical-eval-core>=0.1.0",
   "PyYAML>=6.0",
   "requests>=2.32",
 ]
@@ -51,8 +52,11 @@ harness-cli = "harness.cli:main"
 [tool.setuptools.packages.find]
 include = ["harness*"]
 
-[tool.setuptools.package-data]
-"harness.validate.resources.clinical_answer_scoring" = ["*.txt"]
+[tool.uv.workspace]
+members = ["packages/clinical-eval-core"]
+
+[tool.uv.sources]
+clinical-eval-core = { workspace = true }
 
 [tool.pytest.ini_options]
 markers = [

@@ -49,18 +49,16 @@ jobs:
           uv venv
 
       - name: Install harness + test/coverage tooling
-        run: uv pip install -e ".[dev]" playwright pytest-cov diff-cover
+        run: uv pip install -e packages/clinical-eval-core -e ".[dev]" playwright pytest-cov diff-cover
 
       - name: Install Playwright browser (for the report layout test)
         run: uv run --no-sync playwright install --with-deps chromium
 
       - name: Run harness tests with coverage
-        # --cov scope must match what diff-cover gates: the gate counts changed lines in
-        # both harness/ AND scripts/, so instrument BOTH. Without --cov=scripts, changed
-        # scripts/*.py lines show 0% in diff-cover (they're absent from coverage.xml) and
-        # drag the changed-line total below the bar even when they ARE tested.
+        # --cov scope must match what diff-cover gates: instrument core package, harness/, and scripts/.
         run: |
           uv run --no-sync pytest -m 'not slow' --ignore=targets \
+            --cov=packages/clinical-eval-core/src/clinical_eval_core \
             --cov=harness --cov=scripts --cov-report=xml --cov-report=term-missing
 
       - name: Enforce coverage on changed lines

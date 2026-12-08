@@ -6,7 +6,12 @@ import ast
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCAN_ROOTS = (ROOT / "harness", ROOT / "scripts", ROOT / "evals")
+SCAN_ROOTS = (
+    ROOT / "packages" / "clinical-eval-core" / "src",
+    ROOT / "harness",
+    ROOT / "scripts",
+    ROOT / "evals",
+)
 
 
 def _py_files() -> list[Path]:
@@ -32,7 +37,7 @@ def test_exactly_one_jsonl_reader_implementation() -> None:
         names = set(_function_defs(path))
         if "read_jsonl" in names or "_read_jsonl" in names:
             locs.append(path.relative_to(ROOT).as_posix())
-    assert locs == ["harness/common/jsonl.py"], locs
+    assert locs == ["packages/clinical-eval-core/src/clinical_eval_core/common/jsonl.py"], locs
 
 
 def test_esc_and_esc_inline_defined_only_in_text() -> None:
@@ -45,8 +50,8 @@ def test_esc_and_esc_inline_defined_only_in_text() -> None:
             esc_locs.append(rel)
         if "esc_inline" in names:
             esc_inline_locs.append(rel)
-    assert esc_locs == ["harness/common/text.py"], esc_locs
-    assert esc_inline_locs == ["harness/common/text.py"], esc_inline_locs
+    assert esc_locs == ["packages/clinical-eval-core/src/clinical_eval_core/common/text.py"], esc_locs
+    assert esc_inline_locs == ["packages/clinical-eval-core/src/clinical_eval_core/common/text.py"], esc_inline_locs
 
 
 def test_validate_dashboard_has_no_match_trace_def() -> None:

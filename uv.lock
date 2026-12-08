@@ -9,6 +9,12 @@ resolution-markers = [
     "python_full_version < '3.12'",
 ]
 
+[manifest]
+members = [
+    "clinical-ai-validation-harness",
+    "clinical-eval-core",
+]
+
 [[package]]
 name = "annotated-types"
 version = "0.7.0"
@@ -197,6 +203,7 @@ name = "clinical-ai-validation-harness"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "clinical-eval-core" },
     { name = "pyyaml" },
     { name = "requests" },
 ]
@@ -253,6 +260,7 @@ dev = [
 requires-dist = [
     { name = "clinical-ai-validation-harness", extras = ["all"], marker = "extra == 'dev'" },
     { name = "clinical-ai-validation-harness", extras = ["catalyst", "etl", "wahs"], marker = "extra == 'all'" },
+    { name = "clinical-eval-core", editable = "packages/clinical-eval-core" },
     { name = "diff-cover", marker = "extra == 'dev'" },
     { name = "duckdb", marker = "extra == 'etl'", specifier = ">=1.0" },
     { name = "fhir-resources", marker = "extra == 'etl'", specifier = ">=7.0" },
@@ -273,6 +281,26 @@ provides-extras = ["catalyst", "etl", "wahs", "all", "dev"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "playwright", specifier = ">=1.60.0" }]
+
+[[package]]
+name = "clinical-eval-core"
+version = "0.1.0"
+source = { editable = "packages/clinical-eval-core" }
+dependencies = [
+    { name = "requests" },
+]
+
+[package.optional-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
+    { name = "requests", specifier = ">=2.32" },
+]
+provides-extras = ["dev"]
 
 [[package]]
 name = "colorama"
