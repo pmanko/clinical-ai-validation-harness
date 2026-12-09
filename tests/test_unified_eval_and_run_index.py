@@ -375,6 +375,177 @@ def test_write_dashboard_data_always_shards_even_for_single_cell(tmp_path: Path)
     assert not (run_dir / "dashboard-details").exists()
 
 
+def test_core_build_report_writes_dashboard_without_hook_and_excludes_supplemental_from_unresolved(
+    tmp_path: Path,
+) -> None:
+    from clinical_eval_core.config import configure_defaults, get_defaults
+    from clinical_eval_core.dashboard_data import write_dashboard_data as core_write_dashboard_data
+    from clinical_eval_core.report import build_report
+    from clinical_eval_core.runner import run_comparison
+    from clinical_eval_core.transports import ChatResult
+
+    class _FakeClient:
+        def new_session(self, _patient: str, provider: str | None = None, **_kw) -> str:
+            return "sess-1"
+
+        def chat(self, _session: str, _patient: str, _question: str, provider: str | None = None, **_kw) -> ChatResult:
+            return ChatResult(
+                status=200,
+                latency_ms=25,
+                envelope={
+                    "answer": "Take DTG BID [1] per guidance [102] due to interaction [104].",
+                    "references": [
+                        {"index": 1, "resourceType": "drug_order", "resourceUuid": "uuid-real-1", "resolutionStatus": "resolved"},
+                        {"index": 102, "resourceType": "KnowledgeReference", "resourceUuid": "hiv-tb-art-rifampicin-ddi", "resolutionStatus": "resolved"},
+                        {"index": 104, "resourceType": "drug_reference", "resourceUuid": "ddi-ref-1", "resolutionStatus": "resolved"},
+                    ],
+                    "blocks": [],
+                },
+            )
+
+    data_root = tmp_path / "pack"
+    (data_root / "comparison_sets").mkdir(parents=True)
+    (data_root / "scenarios").mkdir()
+    (data_root / "charts").mkdir()
+    (data_root / "backends.json").write_text(
+        json.dumps(
+            {
+                "arm-a": {
+                    "label": "Arm A",
+                    "endpointUrl": "http://localhost:8080",
+                    "modelName": "gemma-4-12b",
+                    "provider": "hub",
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    (data_root / "comparison_sets" / "c1.json").write_text(
+        json.dumps({"id": "c1", "name": "C1", "transport": "chartsearchai", "backend_ids": ["arm-a"], "scenario_ids": ["s1"]}),
+        encoding="utf-8",
+    )
+    (data_root / "scenarios" / "s1.json").write_text(
+        json.dumps({"id": "s1", "patient_ref": "p1", "turns": [{"n": 1, "question": "Q?"}]}),
+        encoding="utf-8",
+    )
+    (data_root / "charts" / "p1.json").write_text(
+        json.dumps({"patient": {"uuid": "p1"}, "valid_uuids": ["uuid-real-1"], "mappings": []}),
+        encoding="utf-8",
+    )
+
+    prev_hook = get_defaults().write_dashboard_hook
+    prev_prefix = get_defaults().schema_prefix
+    prev_start = get_defaults().on_run_started
+    configure_defaults(schema_prefix="clinical_eval", write_dashboard_hook=core_write_dashboard_data, on_run_started=None)
+    try:
+        res = run_comparison(
+            comparison_set_id="c1",
+            client=_FakeClient(),
+            data_root=data_root,
+            output_dir=tmp_path / "out",
+            hardware_metadata={"chip": "M3 Ultra", "memory_gb": 64},
+        )
+        run_dir = res.results_path.parent
+        build_report(run_dir)
+    finally:
+        configure_defaults(schema_prefix=prev_prefix, write_dashboard_hook=prev_hook, on_run_started=prev_start)
+
+    dash = json.loads((run_dir / "dashboard-data.json").read_text(encoding="utf-8"))
+    summary = json.loads((run_dir / "run-summary.json").read_text(encoding="utf-8"))
+    rep = json.loads((run_dir / "report-data.json").read_text(encoding="utf-8"))["runs"][0]
+    assert dash["schema"] == "clinical_eval.dashboard.v2"
+    assert set(dash["detail_shards"]) == {"arm-a"}
+    assert (run_dir / dash["detail_shards"]["arm-a"]).is_file()
+    assert summary["hardware"] == {"chip": "M3 Ultra", "memory_gb": 64}
+    assert rep["summary"][0]["unresolved_chart_refs"] == 0
+    assert rep["summary"][0]["resolved_chart_refs"] == 3
+
+
+def test_core_build_dashboard_data_pools_traces_judges_and_active_cells(tmp_path: Path) -> None:
+    from clinical_eval_core.dashboard_data import build_dashboard_data
+
+    run_dir = tmp_path / "trace_dash_run"
+    (run_dir / "inputs" / "scenarios").mkdir(parents=True)
+    (run_dir / "judges" / "actor-1").mkdir(parents=True)
+    (run_dir / "inputs" / "backends.json").write_text(
+        json.dumps(
+            {
+                "prof-1": {"kind": "product_profile", "modelName": "gemma-4-12b", "label": "Gemma 12B Profile"},
+                "arm-a": {"modelName": "gemma-4-12b", "provider": "hub"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (run_dir / "inputs" / "scenarios" / "s1.json").write_text(
+        json.dumps({"id": "s1", "turns": [{"n": 1}, {"n": 2}]}),
+        encoding="utf-8",
+    )
+    (run_dir / "inputs" / "scenarios" / "s2.json").write_text(
+        json.dumps({"id": "s2", "turns": [{"n": 1}]}),
+        encoding="utf-8",
+    )
+    (run_dir / "events.jsonl").write_text(
+        json.dumps(
+            {
+                "event_type": "run",
+                "run_id": "trace_dash_run",
+                "backend_ids": ["arm-a"],
+                "scenario_ids": ["s1", "s2"],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (run_dir / "results.jsonl").write_text(
+        json.dumps(
+            {
+                "run_id": "trace_dash_run",
+                "scenario_id": "s1",
+                "backend_id": "arm-a",
+                "turn": 1,
+                "started_at": "2026-12-08T00:00:00Z",
+                "ended_at": "2026-12-08T00:00:02Z",
+                "request": {"patient": "p1", "question": "Q1?", "request_id": "req-1", "profile": "gemma-4-12b"},
+                "response": {"answer": "Answer [1].", "references": []},
+                "metrics": {"http_status": 200, "latency_ms": 100, "answer_chars": 11, "citation_count": 0},
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (run_dir / "trace.jsonl").write_text(
+        json.dumps(
+            {
+                "request_id": "req-1",
+                "level_id": "gemma-4-12b",
+                "model": "gemma-4-12b",
+                "transport": "chartsearchai",
+                "steps": [
+                    {"role": "stage_timing", "stage": "context", "duration_ms": 10},
+                    {
+                        "role": "context",
+                        "included": [{"source_id": "obs-1", "reason": "recent"}, ("obs-2", "lab"), "obs-3"],
+                        "excluded": ["obs-4"],
+                    },
+                    {"role": "answer", "text": "Answer [1]."},
+                ],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (run_dir / "judges" / "actor-1" / "judge.jsonl").write_text(
+        json.dumps({"scenario_id": "s1", "backend_id": "arm-a", "accuracy": 9, "completeness": 9, "relevance": 9}) + "\n",
+        encoding="utf-8",
+    )
+    payload = build_dashboard_data(run_dir)
+    assert len(payload["record_pool"]) >= 4
+    assert payload["status"]["profile_titles"] == {"arm-a": "Gemma 12B Profile"}
+    assert "actor-1" in payload["details"]["s1|arm-a"]["judge"]
+    grid_states = {g["scenario"]: g["state"] for g in payload["status"]["grid"]}
+    assert grid_states == {"s1": "running", "s2": "pending"}
+
+
 def test_validate_dashboard_http11_runs_selector_and_sse_stream(tmp_path: Path) -> None:
     vd = _load_validate_dashboard()
     runs_root = tmp_path / "runs"

@@ -58,6 +58,7 @@ _JUDGE_REFERENCE_KEYS = (
     "resourceUuid",
     "uuid",
     "sourceId",
+    "resolutionStatus",
     "date",
     "display",
     "title",

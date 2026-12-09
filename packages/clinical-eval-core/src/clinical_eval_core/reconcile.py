@@ -17,17 +17,37 @@ from __future__ import annotations
 from typing import Any
 
 
+_SUPPLEMENTAL_REF_TYPES = frozenset(
+    {"knowledgereference", "knowledge_reference", "drugreference", "drug_reference"}
+)
+
+
+def is_supplemental_reference(ref: dict[str, Any]) -> bool:
+    """Return True for non-chart knowledge or drug-safety references backed by an ID."""
+    if not isinstance(ref, dict):
+        return False
+    rtype = str(ref.get("resourceType") or ref.get("resource_type") or "").strip().lower()
+    if rtype not in _SUPPLEMENTAL_REF_TYPES:
+        return False
+    status = str(ref.get("resolutionStatus") or ref.get("resolution_status") or "").strip().lower()
+    if status == "unresolved":
+        return False
+    ident = ref.get("resourceUuid") or ref.get("resource_uuid") or ref.get("uuid") or ref.get("sourceId") or ref.get("source_id")
+    return bool(str(ident).strip()) if ident is not None else False
+
+
 def resolve_citations(references: list[dict[str, Any]], valid_uuids: set[str]) -> dict[str, Any]:
     """Layer-1: which references point to a real chart record. `references` is
     chartsearchai's resolved list ({index, resourceUuid, resourceType, date}); a
     reference resolves iff its resourceUuid is in `valid_uuids` (the patient's real
-    record uuids). Returns counts + the unresolved (fabricated) references; rate is
-    None when there are no references (so it never drags an aggregate down)."""
+    record uuids) or it is a grounded supplemental knowledge/drug reference. Returns
+    counts + the unresolved (fabricated) references; rate is None when there are no
+    references (so it never drags an aggregate down)."""
     refs = references or []
     resolved, unresolved = [], []
     for r in refs:
         uuid = r.get("resourceUuid")
-        if uuid and uuid in valid_uuids:
+        if (uuid and uuid in valid_uuids) or is_supplemental_reference(r):
             resolved.append(r)
         else:
             unresolved.append({"index": r.get("index"), "resourceUuid": uuid})

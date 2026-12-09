@@ -330,6 +330,7 @@ def run_comparison(
     resume_from: Path | str | None = None,
     reference_date: str | None = None,
     project_name: str | None = None,
+    hardware_metadata: dict[str, Any] | None = None,
 ) -> RunResult:
     # An explicit "now" for temporal scoring. Unset -> None, so every recorded row's
     # reference_date is absent and downstream falls back to the data era (today's
@@ -412,6 +413,7 @@ def run_comparison(
         reference_date=reference_date,
         backends=backends,
         arm_metadata=arm_metadata,
+        hardware_metadata=hardware_metadata,
     )
     append_event(
         events_path,

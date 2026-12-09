@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .config import EvalCoreDefaults, configure_defaults, discover_repo_root, get_defaults
+from .dashboard_data import build_dashboard_data, write_dashboard_data
 from .transports import (
     ChatResult,
     EvalTransport,
@@ -20,6 +21,7 @@ __all__ = [
     "EvalTransport",
     "OpenAICompatibleClient",
     "TransportSpec",
+    "build_dashboard_data",
     "collapse_turn_stream",
     "configure_defaults",
     "create_transport",
@@ -27,4 +29,5 @@ __all__ = [
     "get_defaults",
     "get_transport_spec",
     "register_transport",
+    "write_dashboard_data",
 ]

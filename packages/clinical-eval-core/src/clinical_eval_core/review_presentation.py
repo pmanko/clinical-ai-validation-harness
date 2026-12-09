@@ -715,8 +715,11 @@ def annotate_sources(
         support_label, support_tone = SUPPORT_LABELS.get(support, (_humanize(support).lower(), "neutral"))
         if support == "contradicted" and source.get("support_detail"):
             support_label = f"contradicts: {source['support_detail']}"
-        if str(source.get("resource_type") or "").lower() == "knowledgereference":
+        rtype_low = str(source.get("resource_type") or "").strip().lower()
+        if rtype_low in {"knowledgereference", "knowledge_reference"}:
             record_label, record_tone = "knowledge reference", "neutral"
+        elif rtype_low in {"drugreference", "drug_reference"}:
+            record_label, record_tone = "drug reference", "neutral"
         else:
             resolution = str(source.get("resolution_status") or "unknown").lower()
             record_label, record_tone = {
@@ -733,12 +736,16 @@ def annotate_sources(
                 "record_tone": record_tone,
             }
         )
-    knowledge = {s["citation_index"] for s in annotated if s["record_label"] == "knowledge reference"}
+    supplemental = {
+        s["citation_index"]
+        for s in annotated
+        if s["record_label"] in {"knowledge reference", "drug reference"}
+    }
     diagnostics = dict(sources_v1.get("diagnostics") or {})
     if diagnostics.get("unresolved_refs"):
-        # A knowledge reference is not a chart record, so it is not an unresolved chart ref.
+        # Knowledge and drug references are external references, not chart records.
         diagnostics["unresolved_refs"] = [
-            ref for ref in diagnostics["unresolved_refs"] if ref not in knowledge
+            ref for ref in diagnostics["unresolved_refs"] if ref not in supplemental
         ]
     return {**sources_v1, "sources": annotated, "diagnostics": diagnostics}
 
