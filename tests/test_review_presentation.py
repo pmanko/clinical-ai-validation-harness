@@ -182,14 +182,15 @@ def test_indepth_section_view_carries_raw_markdown_body_text_without_html():
 def test_sources_say_which_section_cites_them_and_name_knowledge_references():
     annotated = annotate_sources(
         {
-            "diagnostics": {"unresolved_refs": [7]},
+            "diagnostics": {"unresolved_refs": [7, 8]},
             "sources": [
                 {"citation_index": 1, "resource_type": "obs", "resolution_status": "resolved", "support_status": "verified"},
                 {"citation_index": 7, "resource_type": "KnowledgeReference", "resolution_status": "unresolved", "support_status": "unsupported"},
+                {"citation_index": 8, "resource_type": "drug_reference", "resolution_status": "unresolved", "support_status": "verified"},
                 {"citation_index": 9, "resource_type": "obs", "resolution_status": "resolved", "support_status": "unchecked"},
             ]
         },
-        "Answer text [1] [7].",
+        "Answer text [1] [7] [8].",
         [],
         {"answer": "- Point [7].\n- Point [9]."},
     )
@@ -198,10 +199,13 @@ def test_sources_say_which_section_cites_them_and_name_knowledge_references():
 
     assert sources[0]["sections"] == ["Answer"]
     assert sources[1]["sections"] == ["Answer", "In-Depth"]
-    assert sources[2]["sections"] == ["In-Depth"]
+    assert sources[2]["sections"] == ["Answer"]
+    assert sources[3]["sections"] == ["In-Depth"]
     assert sources[1]["record_tone"] == "neutral"
+    assert sources[2]["record_label"] == "drug reference"
+    assert sources[2]["record_tone"] == "neutral"
     assert sources[1]["record_label"] != sources[0]["record_label"]
-    assert [s["support_tone"] for s in sources] == ["success", "danger", "neutral"]
+    assert [s["support_tone"] for s in sources] == ["success", "danger", "success", "neutral"]
 
 
 def test_a_grid_cell_carries_the_worst_status_and_marked_points_across_turns():

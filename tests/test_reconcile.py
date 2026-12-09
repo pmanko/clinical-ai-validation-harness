@@ -92,6 +92,20 @@ def test_resolve_citations_empty_refs_returns_none_rate():
     }
 
 
+def test_resolve_citations_accepts_grounded_supplemental_references_and_rejects_unresolved():
+    refs = [
+        {"index": 1, "resourceUuid": "uuid-real-1", "resourceType": "drug_order", "resolutionStatus": "resolved"},
+        {"index": 102, "resourceUuid": "hiv-tb-art-rifampicin-ddi", "resourceType": "KnowledgeReference", "resolutionStatus": "resolved"},
+        {"index": 104, "resourceUuid": "ddi-reference-DDInter1547-DDInter1590", "resourceType": "drug_reference", "resolutionStatus": "resolved"},
+        {"index": 999, "resourceUuid": "invented-kb", "resourceType": "KnowledgeReference", "resolutionStatus": "unresolved"},
+    ]
+    out = resolve_citations(refs, {"uuid-real-1"})
+    assert out["n_refs"] == 4
+    assert out["n_resolved"] == 3
+    assert out["n_unresolved"] == 1
+    assert out["unresolved"] == [{"index": 999, "resourceUuid": "invented-kb"}]
+
+
 # --------------------------------------------------------------------------- #
 # Usefulness (Comprehensiveness) vs. Safety Hazard (Critical Omissions / Harm)
 # --------------------------------------------------------------------------- #

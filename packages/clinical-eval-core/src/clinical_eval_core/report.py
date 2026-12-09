@@ -24,6 +24,7 @@ from .reconcile import (
     combined_judge_summary,
     has_critical_omission,
     has_severe_harm,
+    is_supplemental_reference,
     scout_summary,
 )
 from .report_data import (
@@ -224,7 +225,11 @@ def _summary_rows(
                         if not isinstance(s_item, dict):
                             continue
                         st = s_item.get("resolution_status")
-                        if st == "resolved":
+                        is_supp = (
+                            s_item.get("record_label") in {"knowledge reference", "drug reference"}
+                            or is_supplemental_reference({**s_item, "resolutionStatus": None})
+                        )
+                        if st == "resolved" or is_supp:
                             resolved_refs += 1
                         elif st == "unresolved":
                             unresolved_refs += 1
