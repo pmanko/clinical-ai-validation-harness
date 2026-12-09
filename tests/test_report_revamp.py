@@ -556,5 +556,49 @@ def test_multiseed_run_blob_seed_replicates_and_actor_flags(tmp_path: Path) -> N
     assert ac["privacy_violation"] is True
 
 
+def test_enrich_and_deduplicate_run_preserves_explicit_zero_chart_ref_counts() -> None:
+    from clinical_eval_core.report_data import enrich_and_deduplicate_run
+
+    run_obj = {
+        "backends": ["arm-a", "arm-b"],
+        "scenarios": [],
+        "summary": [
+            {
+                "backend_id": "arm-a",
+                "turns": 2,
+                "errors": 0,
+                "total_chart_refs": 0,
+                "resolved_chart_refs": 0,
+                "unresolved_chart_refs": 0,
+            },
+            {
+                "backend_id": "arm-b",
+                "turns": 2,
+                "errors": 0,
+            },
+        ],
+        "judge": [
+            {
+                "backend": "arm-a",
+                "citation_resolution": {"n_refs": 5, "n_resolved": 3, "n_unresolved": 2},
+            },
+            {
+                "backend": "arm-b",
+                "citation_resolution": {"n_refs": 4, "n_resolved": 1, "n_unresolved": 3},
+            },
+        ],
+        "judge_rows": [],
+    }
+
+    enrich_and_deduplicate_run(run_obj, force_pool=True)
+
+    by_arm = {row["backend_id"]: row for row in run_obj["summary"]}
+    assert by_arm["arm-a"]["resolved_chart_refs"] == 0
+    assert by_arm["arm-a"]["unresolved_chart_refs"] == 0
+    assert by_arm["arm-b"]["resolved_chart_refs"] == 1
+    assert by_arm["arm-b"]["unresolved_chart_refs"] == 3
+
+
+
 
 

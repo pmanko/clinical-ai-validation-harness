@@ -227,13 +227,13 @@ def enrich_and_deduplicate_run(
             s["valid_turns"] = st.get("valid_turns") or max(0, turns - errors)
         tot_refs = (s.get("total_chart_refs") or 0) or (cr.get("n_refs") or 0)
         s["total_chart_refs"] = tot_refs
-        if not s.get("resolved_chart_refs"):
+        if s.get("resolved_chart_refs") is None:
             if cr.get("n_resolved") is not None:
                 s["resolved_chart_refs"] = cr["n_resolved"]
             else:
                 unres = st.get("unresolved_chart_refs", 0)
                 s["resolved_chart_refs"] = max(0, tot_refs - unres)
-        if not s.get("unresolved_chart_refs"):
+        if s.get("unresolved_chart_refs") is None:
             s["unresolved_chart_refs"] = cr.get("n_unresolved") or st.get("unresolved_chart_refs", 0)
         if s.get("temporal_gate_pass") is None:
             g_warn = s.get("temporal_gate_warn") or 0
