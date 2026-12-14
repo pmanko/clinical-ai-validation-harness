@@ -71,6 +71,18 @@ To regenerate a clinical report from an existing packet:
 uv run harness-cli validate report --run-dir artifacts/validate/your-run-id
 ```
 
+When evaluating a target with `MedLog v0.1` audit logging enabled (`MEDLOG_ENDPOINT` configured on the target engine), `MedAgentHubClient` automatically propagates the harness run UUID as the OpenLineage parent run, sends W3C `traceparent` headers, and records each turn's `x_medlog` receipt in `responses.jsonl`. After deterministic expectations (`validate expect`) and optional blinded judge panels (`validate judge`) complete, verify the ClickHouse event tree and attach post-hoc `user-feedback` (`gen_ai.evaluation.result`) events with:
+
+```sh
+uv run harness-cli validate verify-medlog \
+  --run-dir artifacts/validate/your-run-id \
+  --medlog-endpoint http://127.0.0.1:15000 \
+  --medlog-api-key "$MEDLOG_API_KEY" \
+  --publish-feedback
+```
+
+`validate report` remains strictly offline and regenerates `v2` JSON report packets solely from `<run-dir>` even when `MedLog-system` is stopped or unconfigured.
+
 Replace `your-run-id` with the emitted run directory. Catalyst report inputs are
 shown by `harness-cli catalyst report --help`.
 
