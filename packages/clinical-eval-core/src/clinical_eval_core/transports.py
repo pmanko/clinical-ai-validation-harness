@@ -559,6 +559,8 @@ class OpenAICompatibleClient:
                 envelope["usage"] = completion["usage"]
             if isinstance(completion.get("timings"), dict) and "timings" not in envelope:
                 envelope["timings"] = completion["timings"]
+            if isinstance(completion.get("x_medlog"), dict) and "x_medlog" not in envelope:
+                envelope["x_medlog"] = dict(completion["x_medlog"])
             conversation["messages"] = [
                 *messages,
                 {"role": "assistant", "content": str(envelope.get("answer") or "")},

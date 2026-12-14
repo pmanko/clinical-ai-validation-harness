@@ -1,0 +1,20 @@
+{
+  "id": "medlog-hub-gpu-smoke",
+  "transport": "med-agent-hub",
+  "description": "Bounded 8-cell MedLog v0.1 end-to-end validation across quick deterministic-check and multi-stage verified 12B Hub paths covering lab history, longitudinal weight trend, HIV/TB medication enumeration, and out-of-chart abstention.",
+  "scenario_ids": [
+    "am-cd4-history",
+    "am-weight-trend",
+    "am-medications",
+    "abstain-out-of-chart"
+  ],
+  "temporal_scenario_ids": [
+    "am-cd4-history",
+    "am-weight-trend",
+    "am-medications"
+  ],
+  "backend_ids": [
+    "speed-12b-deterministic-check",
+    "hub-12b-verified"
+  ]
+}

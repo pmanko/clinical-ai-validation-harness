@@ -15,7 +15,13 @@ from .adjudicate import _human_cell_score
 from .bundle import frozen_arm_cards, review_results, run_chart
 from .check_precision import load_scores as load_check_precision
 from .config import get_defaults
-from .hub_trace import load_traces, match_trace, trace_model_for_result, trace_transport_for_result
+from .hub_trace import (
+    load_traces,
+    match_trace,
+    trace_medlog_run_id_for_result,
+    trace_model_for_result,
+    trace_transport_for_result,
+)
 from .judging import judge_summary
 from .reconcile import (
     calibrated_summary,
@@ -145,6 +151,7 @@ def _trace_for_row(r: dict[str, Any], traces: list[dict[str, Any]] | None) -> di
         session=request.get("session"),
         request_id=request.get("request_id"),
         transport=trace_transport_for_result(r),
+        medlog_run_id=trace_medlog_run_id_for_result(r),
     )
 
 

@@ -14,7 +14,12 @@ from .common.dashboard_shards import write_sharded_dashboard_packet
 from .common.jsonl import read_jsonl as _read_jsonl
 from .common.text import esc_inline
 from .config import get_defaults
-from .hub_trace import match_trace, trace_model_for_result, trace_transport_for_result
+from .hub_trace import (
+    match_trace,
+    trace_medlog_run_id_for_result,
+    trace_model_for_result,
+    trace_transport_for_result,
+)
 from .judging import judge_summary
 from .reconcile import combined_judge_summary, scout_summary
 from .response_artifacts import (
@@ -367,6 +372,7 @@ def build_detail_from_rows(
                 session=request.get("session"),
                 request_id=request.get("request_id"),
                 transport=trace_transport_for_result(r),
+                medlog_run_id=trace_medlog_run_id_for_result(r),
             )
             if trace_rows
             else None

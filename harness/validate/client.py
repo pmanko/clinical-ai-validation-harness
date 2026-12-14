@@ -14,7 +14,7 @@ import json
 import os
 import time
 from typing import Any
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid4, uuid5
 
 import requests
 
@@ -378,6 +378,7 @@ class MedAgentHubClient:
         session: requests.Session | None = None,
         chart_client: ChartSearchAiClient | None = None,
     ) -> None:
+        self._explicit_base_url = bool(base_url or os.environ.get("MED_AGENT_HUB_URL"))
         self.base_url = (
             base_url
             or os.environ.get(
@@ -430,6 +431,10 @@ class MedAgentHubClient:
         profile: str | None = None,
         execution: dict[str, Any] | None = None,
         request_id: str | None = None,
+        endpoint_url: str | None = None,
+        lineage_run_id: str | None = None,
+        caller_type: str = "service",
+        caller_id: str = "clinical-ai-validation-harness",
     ) -> ChatResult:
         if not profile:
             raise ValueError("Med Agent Hub comparisons require an explicit profile")
@@ -443,23 +448,51 @@ class MedAgentHubClient:
 
         request_id = request_id or str(uuid4())
         messages = [*conversation["messages"], {"role": "user", "content": question}]
+        context_payload: dict[str, Any] = {
+            "session": session,
+            "request_id": request_id,
+            "caller_type": caller_type,
+            "caller_id": caller_id,
+        }
+        if lineage_run_id:
+            context_payload["lineage_run_id"] = lineage_run_id
         body: dict[str, Any] = {
             "model": profile,
             "stream": False,
             "patient": patient,
             "messages": messages,
-            "context": {"session": session, "request_id": request_id},
+            "context": context_payload,
         }
         if execution is not None:
             body["execution"] = dict(execution)
+        target_url = (
+            self.base_url
+            if self._explicit_base_url
+            else (endpoint_url or self.base_url).rstrip("/")
+        )
+        trace_id = uuid5(
+            NAMESPACE_URL, f"openclinai:{lineage_run_id or session}:{request_id}"
+        ).hex
+        span_id = uuid5(NAMESPACE_URL, f"openclinai:span:{request_id}").hex[:16]
+        req_headers = {"traceparent": f"00-{trace_id}-{span_id}-01"}
         attempt = 0
         started = time.monotonic()
         while True:
             self._throttle()
             try:
-                response = self._session.post(
-                    self.base_url, json=body, timeout=self.timeout
-                )
+                try:
+                    response = self._session.post(
+                        target_url,
+                        json=body,
+                        headers=req_headers,
+                        timeout=self.timeout,
+                    )
+                except TypeError:
+                    response = self._session.post(
+                        target_url,
+                        json=body,
+                        timeout=self.timeout,
+                    )
             except requests.RequestException:
                 self._last_call = time.monotonic()
                 if attempt < self.max_retries:
@@ -502,6 +535,12 @@ class MedAgentHubClient:
                 envelope["usage"] = completion["usage"]
             if isinstance(completion.get("timings"), dict) and "timings" not in envelope:
                 envelope["timings"] = completion["timings"]
+            if isinstance(completion.get("x_medlog"), dict) and completion["x_medlog"]:
+                medlog_meta = dict(completion["x_medlog"])
+                resp_headers = getattr(response, "headers", None) or {}
+                if resp_headers.get("traceparent") and "traceparent" not in medlog_meta:
+                    medlog_meta["traceparent"] = resp_headers["traceparent"]
+                envelope["x_medlog"] = medlog_meta
             conversation["messages"] = [
                 *messages,
                 {"role": "assistant", "content": str(envelope.get("answer") or "")},

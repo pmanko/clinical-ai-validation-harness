@@ -14,7 +14,12 @@ from typing import Any
 from .common.jsonl import read_jsonl
 
 from .context_store import rehydrate_response_envelope
-from .hub_trace import match_trace, trace_model_for_result, trace_transport_for_result
+from .hub_trace import (
+    match_trace,
+    trace_medlog_run_id_for_result,
+    trace_model_for_result,
+    trace_transport_for_result,
+)
 from .sources import load_scenario_chart
 
 
@@ -116,9 +121,10 @@ def capture_traces(run_dir: Path, candidates: list[dict[str, Any]]) -> None:
         requests = [row]
         indepth = row.get("indepth") or {}
         if indepth:
+            indepth_resp = indepth.get("response")
             requests.append({
                 **row,
-                "response": indepth.get("response"),
+                "response": indepth_resp,
                 "request": {
                     **(row.get("request") or {}),
                     "profile": indepth.get("model_name"),
@@ -128,6 +134,12 @@ def capture_traces(run_dir: Path, candidates: list[dict[str, Any]]) -> None:
                 },
                 "started_at": indepth.get("started_at"),
                 "ended_at": indepth.get("ended_at"),
+                "medlog": indepth.get("medlog")
+                or (
+                    indepth_resp.get("x_medlog")
+                    if isinstance(indepth_resp, dict)
+                    else None
+                ),
             })
         for result in requests:
             request = result.get("request") or {}
@@ -138,6 +150,7 @@ def capture_traces(run_dir: Path, candidates: list[dict[str, Any]]) -> None:
                 question=request.get("question"), session=request.get("session"),
                 request_id=request.get("request_id"),
                 transport=trace_transport_for_result(result),
+                medlog_run_id=trace_medlog_run_id_for_result(result),
             )
             if trace is not None and trace not in captured:
                 captured.append(trace)

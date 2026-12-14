@@ -347,3 +347,60 @@ def test_match_trace_does_not_borrow_trace_with_different_question():
         )
         is None
     )
+
+
+def test_match_trace_prefers_exact_medlog_run_id_over_level_and_clock():
+    from harness.validate.hub_trace import match_trace, trace_medlog_run_id_for_result
+
+    target_medlog_id = "11111111-1111-4111-8111-111111111111"
+    other_medlog_id = "22222222-2222-4222-8222-222222222222"
+    traces = [
+        {
+            "level_id": "gemma-4-12b:verified",
+            "ts": "2026-07-14T05:37:50+00:00",
+            "question": "CD4?",
+            "medlog": {"run_id": other_medlog_id},
+            "correlation": {"session": "s1", "request_id": "req-other"},
+        },
+        {
+            "level_id": "renamed-profile-alias",
+            "ts": "2026-07-14T05:39:00+00:00",
+            "question": "CD4?",
+            "medlog": {"run_id": target_medlog_id},
+            "correlation": {"session": "s1", "request_id": "req-target"},
+        },
+    ]
+
+    result_row = {
+        "backend_id": "hub-12b-verified",
+        "response": {"answer": "CD4 72", "x_medlog": {"run_id": target_medlog_id}},
+    }
+    assert trace_medlog_run_id_for_result(result_row) == target_medlog_id
+    matched = match_trace(
+        traces,
+        "hub-12b-verified",
+        "2026-07-14T05:37:40+00:00",
+        "2026-07-14T05:37:52+00:00",
+        question="CD4?",
+        session="s1",
+        request_id="req-target",
+        transport="med-agent-hub",
+        medlog_run_id=target_medlog_id,
+    )
+    assert matched is traces[1]
+
+    # Never borrow another turn's trace when its medlog.run_id mismatches on direct Hub calls.
+    assert (
+        match_trace(
+            [traces[0]],
+            "gemma-4-12b:verified",
+            "2026-07-14T05:37:40+00:00",
+            "2026-07-14T05:37:52+00:00",
+            question="CD4?",
+            session="s1",
+            request_id="req-other",
+            transport="med-agent-hub",
+            medlog_run_id=target_medlog_id,
+        )
+        is None
+    )

@@ -27,6 +27,7 @@ from .bundle import frozen_arm_cards, review_results, run_chart
 from .hub_trace import (
     load_traces,
     match_trace,
+    trace_medlog_run_id_for_result,
     trace_model_for_result,
     trace_transport_for_result,
 )
@@ -295,6 +296,7 @@ def main(argv: list[str] | None = None) -> None:
                 session=(final_row.get("request") or {}).get("session"),
                 request_id=(final_row.get("request") or {}).get("request_id"),
                 transport=trace_transport_for_result(final_row),
+                medlog_run_id=trace_medlog_run_id_for_result(final_row),
             )
             or {}
         )

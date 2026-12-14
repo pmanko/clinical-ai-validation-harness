@@ -320,3 +320,58 @@ def test_get_patient_profile_is_best_effort_and_never_raises():
 
     c._session.get = boom
     assert c.get_patient_profile("uuid-1") == {}  # total failure -> empty, not an exception
+
+
+def test_med_agent_hub_client_sends_medlog_context_headers_and_preserves_receipt(monkeypatch):
+    from harness.validate.client import MedAgentHubClient
+
+    monkeypatch.setenv("MED_AGENT_HUB_URL", "http://explicit-hub:8080/v1/chat/completions")
+    c = MedAgentHubClient(min_interval_s=0, max_retries=1, retry_wait_s=0)
+    captured = {}
+
+    def fake_post(url, json=None, headers=None, timeout=None):
+        captured["url"] = url
+        captured["body"] = json
+        captured["headers"] = headers or {}
+        resp = FakeResp(
+            200,
+            payload={
+                "model": "gemma-4-12b:verified",
+                "choices": [
+                    {
+                        "message": {
+                            "content": '{"answer":"CD4 is 72 [obs#1].","references":[{"index":1}]}'
+                        }
+                    }
+                ],
+                "x_medlog": {
+                    "run_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                    "start_event_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+                    "output_event_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+                },
+            },
+        )
+        resp.headers["traceparent"] = "00-1234567890abcdef1234567890abcdef-1234567890abcdef-01"
+        return resp
+
+    c._session.post = fake_post
+    res = c.chat(
+        "pat-1",
+        "sess-1",
+        "CD4?",
+        profile="gemma-4-12b",
+        execution={"mode": "verified"},
+        endpoint_url="http://ignored-backend:8080/v1/chat/completions",
+        lineage_run_id="exp-run-123",
+    )
+    assert res.status == 200
+    assert captured["url"] == "http://explicit-hub:8080/v1/chat/completions"
+    assert captured["body"]["context"]["caller_type"] == "service"
+    assert captured["body"]["context"]["caller_id"] == "clinical-ai-validation-harness"
+    assert captured["body"]["context"]["lineage_run_id"] == "exp-run-123"
+    assert "traceparent" in captured["headers"]
+    assert res.envelope["x_medlog"]["run_id"] == "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+    assert (
+        res.envelope["x_medlog"]["traceparent"]
+        == "00-1234567890abcdef1234567890abcdef-1234567890abcdef-01"
+    )

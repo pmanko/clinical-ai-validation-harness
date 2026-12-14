@@ -186,6 +186,33 @@ def _build_parser() -> argparse.ArgumentParser:
     val_conc.add_argument("--answer-done-slo-ms", type=float, default=10000.0, help="Answer-done SLO threshold in ms for goodput (default: 10000)")
     val_conc.add_argument("--tpot-slo-ms", type=float, default=50.0, help="TPOT SLO threshold in ms/token for goodput (default: 50)")
 
+    val_medlog = val_sub.add_parser(
+        "verify-medlog",
+        help="Optionally publish post-hoc evaluation summaries and verify 100%% ClickHouse completeness",
+    )
+    val_medlog.add_argument("run_id", nargs="?", help="Run id under <output-dir>/")
+    val_medlog.add_argument("--run-dir", help="Explicit run directory (overrides run_id)")
+    val_medlog.add_argument("--output-dir", default="artifacts/validate")
+    val_medlog.add_argument(
+        "--publish-evals",
+        action="store_true",
+        help="Post post-hoc deterministic and judge summaries to MedLog /event/user-feedback",
+    )
+    val_medlog.add_argument("--medlog-endpoint", help="MedLog event-receiver base URL")
+    val_medlog.add_argument("--medlog-api-key", help="MedLog X-API-Key credential")
+    val_medlog.add_argument("--clickhouse-url", help="ClickHouse HTTP base URL")
+    val_medlog.add_argument(
+        "--no-expect-evaluations",
+        action="store_true",
+        help="Verify Hub lifecycle events without requiring user-feedback evaluation rows",
+    )
+    val_medlog.add_argument(
+        "--timeout-s",
+        type=float,
+        default=25.0,
+        help="Seconds to poll ClickHouse for otelcol flush (default: 25.0)",
+    )
+
     from .catalyst.cli import configure_parser as configure_catalyst_parser
     from .wahs.cli import configure_parser as configure_wahs_parser
 
@@ -453,6 +480,41 @@ def main(
             )
             print(json.dumps(out.summary, indent=2))
             return 0 if out.summary["error_turns"] == 0 else 1
+        if args.validate_action == "verify-medlog":
+            from .validate.medlog_eval import (
+                publish_evaluations_to_medlog,
+                verify_medlog_clickhouse,
+            )
+
+            run_dir = Path(args.run_dir or Path(args.output_dir) / args.run_id)
+            try:
+                if args.publish_evals:
+                    receipt = publish_evaluations_to_medlog(
+                        run_dir,
+                        endpoint=args.medlog_endpoint,
+                        api_key=args.medlog_api_key,
+                    )
+                    print(
+                        f"medlog publish: {receipt['total_cells']} cell(s) "
+                        f"({receipt['published_count']} published, "
+                        f"{receipt['deduplicated_count']} deduplicated) -> "
+                        f"{run_dir / 'medlog_publish_receipt.json'}"
+                    )
+                verification = verify_medlog_clickhouse(
+                    run_dir,
+                    clickhouse_url=args.clickhouse_url,
+                    expect_evaluations=not args.no_expect_evaluations,
+                    timeout_s=args.timeout_s,
+                )
+            except Exception as exc:
+                print(f"verify-medlog failed: {exc}", file=sys.stderr)
+                return 1
+            print(
+                f"verify-medlog passed: {verification['total_cells']} cell(s), "
+                f"counts={json.dumps(verification['counts_by_event_type'], sort_keys=True)} -> "
+                f"{run_dir / 'medlog_verification.json'}"
+            )
+            return 0
         return _not_yet_implemented(f"validate {args.validate_action}")
 
     print(f"unknown command: {args.command}", file=sys.stderr)

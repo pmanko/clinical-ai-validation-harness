@@ -345,6 +345,7 @@ def run_comparison(
         client_takes_provider = "provider" in client_chat_parameters
         client_takes_endpoint_url = "endpoint_url" in client_chat_parameters
         client_takes_execution = "execution" in client_chat_parameters
+        client_takes_lineage_run_id = "lineage_run_id" in client_chat_parameters
     except (ValueError, TypeError):
         # Best-effort capability probe — a non-introspectable client.chat (C-extension,
         # odd __call__) must NOT abort the run; degrade to record-only.
@@ -353,6 +354,7 @@ def run_comparison(
         client_takes_provider = False
         client_takes_endpoint_url = False
         client_takes_execution = False
+        client_takes_lineage_run_id = False
     try:
         session_takes_provider = "provider" in inspect.signature(client.new_session).parameters
     except (ValueError, TypeError):
@@ -524,6 +526,8 @@ def run_comparison(
                     chat_kwargs["endpoint_url"] = backend.endpoint_url
                 if client_takes_execution and backend.execution is not None:
                     chat_kwargs["execution"] = dict(backend.execution)
+                if client_takes_lineage_run_id:
+                    chat_kwargs["lineage_run_id"] = run_id
                 try:
                     res = client.chat(
                         scenario.patient_ref, session_sent, turn.question, **chat_kwargs,
@@ -560,6 +564,8 @@ def run_comparison(
                         id_kwargs["request_id"] = indepth_request_id
                     if client_takes_endpoint_url and backend.indepth_endpoint:
                         id_kwargs["endpoint_url"] = backend.indepth_endpoint
+                    if client_takes_lineage_run_id:
+                        id_kwargs["lineage_run_id"] = run_id
                     indepth_session = session
                     indepth_started = utc_now_iso()
                     try:
@@ -574,6 +580,11 @@ def run_comparison(
                     indepth_ended = utc_now_iso()
                     # Do NOT propagate the In-Depth's session — it is an evaluation artifact, not part of
                     # the conversation; later turns continue from the answer's session (no contamination).
+                    id_medlog = (
+                        ires.envelope.get("x_medlog")
+                        if isinstance(ires.envelope, dict)
+                        else None
+                    )
                     indepth_artifact = {
                         "response": ires.envelope,
                         "latency_ms": ires.latency_ms,
@@ -588,7 +599,17 @@ def run_comparison(
                             if indepth_request_id
                             else {}
                         ),
+                        **(
+                            {"medlog": dict(id_medlog)}
+                            if isinstance(id_medlog, dict) and id_medlog
+                            else {}
+                        ),
                     }
+                x_medlog = (
+                    res.envelope.get("x_medlog")
+                    if isinstance(res.envelope, dict)
+                    else None
+                )
                 row = {
                     "run_id": run_id,
                     "scenario_id": scenario.id,
@@ -609,6 +630,11 @@ def run_comparison(
                     "started_at": started,
                     "ended_at": ended,
                     "reference_date": reference_date,
+                    **(
+                        {"medlog": dict(x_medlog)}
+                        if isinstance(x_medlog, dict) and x_medlog
+                        else {}
+                    ),
                 }
                 if indepth_artifact is not None:
                     row["indepth"] = indepth_artifact
