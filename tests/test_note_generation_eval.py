@@ -453,3 +453,279 @@ def test_ppi_mean_rectifies_judge_bias_on_checklist_rate() -> None:
     assert ppi["point"] == 0.75
     assert ppi["ci_low"] is not None and ppi["ci_high"] is not None
     assert ppi["ci_low"] < ppi["point"] < ppi["ci_high"]
+
+    # Edge cases: empty, judge-only (no human labels), and fully labeled
+    assert ppi_mean({}, {})["point"] is None
+    only_j = ppi_mean({"c0": 0.8, "c1": 0.6}, {})
+    assert only_j["point"] == 0.7 and only_j["ci_low"] is None
+    full_l = ppi_mean({"c0": 0.8, "c1": 0.6}, {"c0": 1.0, "c1": 0.5}, clamp_bounds=(0.0, 1.0))
+    assert full_l["point"] == 0.75 and full_l["ci_low"] is not None
+
+
+def test_openrouter_judge_role_note_eval_cli_and_edge_cases(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import harness.validate.pairwise as compat_pw
+    import clinical_eval_core.note_eval as ne
+    import clinical_eval_core.pairwise as pw
+    from clinical_eval_core.judge_aggregate import aggregate_note_cell
+    from clinical_eval_core.resources import normalize_rubric_profile
+
+    assert compat_pw.bradley_terry_scores is bradley_terry_scores
+    assert normalize_rubric_profile("") == "clinical_answer_scoring"
+    with pytest.raises(ValueError, match="Unsupported rubric profile"):
+        normalize_rubric_profile("unknown_profile")
+    assert run_rubric_profile(None) == "clinical_answer_scoring"
+    bad_meta_dir = tmp_path / "bad-meta"
+    bad_meta_dir.mkdir()
+    (bad_meta_dir / "run_meta.json").write_text("{not-json", encoding="utf-8")
+    assert run_rubric_profile(bad_meta_dir) == "clinical_answer_scoring"
+
+    # Gwet AC1 edge cases
+    assert gwet_ac1([[True]], categories=(True, False)) is None
+    assert gwet_ac1([[True, True], [True, True]]) is None
+
+    # _validate_session_rows error branches for clinical_note_generation
+    exp = [("s1", "a1")]
+    with pytest.raises(ValueError, match="missing 'checklist'"):
+        _validate_session_rows(
+            [{"scenario_id": "s1", "backend_id": "a1", "supported_claim_count": 1, "benign_framing_count": 0, "unsupported_specific_count": 0}],
+            exp,
+            profile=NOTE_GENERATION_PROFILE,
+        )
+    with pytest.raises(ValueError, match="non-negative integer"):
+        _validate_session_rows(
+            [{"scenario_id": "s1", "backend_id": "a1", "supported_claim_count": -1, "benign_framing_count": 0, "unsupported_specific_count": 0, "checklist": _all_true_checklist()}],
+            exp,
+            profile=NOTE_GENERATION_PROFILE,
+        )
+    with pytest.raises(ValueError, match="'checklist' must be an object"):
+        _validate_session_rows(
+            [{"scenario_id": "s1", "backend_id": "a1", "supported_claim_count": 1, "benign_framing_count": 0, "unsupported_specific_count": 0, "checklist": "bad"}],
+            exp,
+            profile=NOTE_GENERATION_PROFILE,
+        )
+    with pytest.raises(ValueError, match="must be boolean"):
+        _validate_session_rows(
+            [{"scenario_id": "s1", "backend_id": "a1", "supported_claim_count": 1, "benign_framing_count": 0, "unsupported_specific_count": 0, "checklist": {**_all_true_checklist(), "non_stigmatizing": "yes"}}],
+            exp,
+            profile=NOTE_GENERATION_PROFILE,
+        )
+    with pytest.raises(ValueError, match="must be a list"):
+        _validate_session_rows(
+            [{"scenario_id": "s1", "backend_id": "a1", "supported_claim_count": 1, "benign_framing_count": 0, "unsupported_specific_count": 0, "checklist": _all_true_checklist(), "unsupported_claims": "bad"}],
+            exp,
+            profile=NOTE_GENERATION_PROFILE,
+        )
+
+    # 1-vs-1 dispute & tiebreak aggregation on note cells + priority reasons
+    r_ok = {
+        "scenario_id": "s1",
+        "backend_id": "a1",
+        "supported_claim_count": 5,
+        "benign_framing_count": 1,
+        "unsupported_specific_count": 0,
+        "checklist": _all_true_checklist(),
+        "note": "ok",
+    }
+    r_bad = {
+        "scenario_id": "s1",
+        "backend_id": "a1",
+        "supported_claim_count": 5,
+        "benign_framing_count": 1,
+        "unsupported_specific_count": 2,
+        "checklist": _all_true_checklist(accurate_chronology=False),
+        "note": "bad",
+    }
+    disputed = aggregate_note_cell([r_ok, r_bad])
+    assert disputed["factual_disputed"] is True
+    assert "accurate_chronology" in disputed["disputed_criteria"]
+    sampled = sample_cells([disputed], mode="triage", seed=1)
+    assert "factual-disputed" in sampled[0]["why_selected"]
+    assert "criteria-disputed" in sampled[0]["why_selected"]
+
+    resolved_tb = aggregate_note_cell([r_ok, r_bad], tiebreak_row=r_ok)
+    assert resolved_tb["factual_gate_passed"] is True
+    assert resolved_tb["checklist"]["accurate_chronology"] is True
+
+    # >5 arms ring+chord schedule and anchor_arms schedule in build_swapped_pairs
+    six_arm_cells = [
+        {"scenario_id": "s1", "backend_id": f"arm_{i}", "snapshot_file": "charts/s1.txt", "answer_section": f"Note {i}"}
+        for i in range(6)
+    ]
+    ring_meta, _, _ = build_swapped_pairs(six_arm_cells, "r6")
+    assert len(ring_meta) > 0
+    anc_meta, _, _ = build_swapped_pairs(six_arm_cells, "r6", anchor_arms=["arm_0"])
+    assert len(anc_meta) == 5
+    assert bradley_terry_scores([], []) == {}
+    assert bradley_terry_scores([], ["only_arm"]) == {"only_arm": 1.0}
+
+    # OpenRouter judge role via dotenv fallback + 400 reasoning fallback
+    fake_home = tmp_path / "home"
+    fake_home.mkdir()
+    (fake_home / ".env").write_text("export OPENROUTER_API_KEY='sk-or-test-key'\n", encoding="utf-8")
+    monkeypatch.setenv("HOME", str(fake_home))
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+
+    post_calls: list[dict] = []
+
+    class FakeResp:
+        def __init__(self, status_code: int, body: dict) -> None:
+            self.status_code = status_code
+            self._body = body
+            self.text = json.dumps(body)
+
+        def json(self) -> dict:
+            return self._body
+
+    def fake_post(url, *, headers=None, json=None, timeout=0):
+        post_calls.append(dict(json or {}))
+        if len(post_calls) == 1 and "reasoning" in (json or {}):
+            return FakeResp(400, {"error": "reasoning unsupported"})
+        return FakeResp(200, {"choices": [{"message": {"content": "```json\n[]\n```"}}]})
+
+    monkeypatch.setattr(jr.requests, "post", fake_post)
+    wdir = tmp_path / "or_work"
+    wdir.mkdir()
+    (wdir / "rubric.md").write_text("Rubric text", encoding="utf-8")
+    out_or = tmp_path / "or_out.md"
+    or_ans = run_judge_role(
+        Namespace(),
+        wdir,
+        "Score staged files",
+        out_or,
+        agent="openrouter",
+        env={"REVIEW_MODEL": "anthropic/claude-sonnet-5.5", "REVIEW_REASONING": "high"},
+    )
+    assert "```json" in or_ans
+    assert len(post_calls) == 2 and "reasoning" not in post_calls[1]
+
+    # Full note_eval.main CLI end-to-end with --pairwise and --reverse-extract
+    e2e_dir = tmp_path / "e2e-packet"
+    (e2e_dir / "charts").mkdir(parents=True)
+    (e2e_dir / "charts" / "s1.txt").write_text("Ground truth chart", encoding="utf-8")
+    (e2e_dir / "run_meta.json").write_text(
+        json.dumps(
+            {
+                "run_id": "e2e-note-run",
+                "rubric_profile": NOTE_GENERATION_PROFILE,
+                "backends": {"a1": {"modelName": "gemma-4-26b"}, "a2": {"modelName": "gpt-6.3"}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    e2e_cells = [
+        {
+            "scenario_id": "s1",
+            "backend_id": "a1",
+            "snapshot_file": "charts/s1.txt",
+            "answer_section": "TLD continued. Patient skipped doses during travel.",
+            "tier1_flags": {"drift_failed": False, "hygiene_failed": True},
+        },
+        {
+            "scenario_id": "s1",
+            "backend_id": "a2",
+            "snapshot_file": "charts/s1.txt",
+            "answer_section": "TLD continued. Patient skipped doses during travel.",
+            "tier1_flags": {"drift_failed": False, "hygiene_failed": False},
+        },
+    ]
+    (e2e_dir / "judge-cells.jsonl").write_text(
+        "\n".join(json.dumps(c) for c in e2e_cells) + "\n", encoding="utf-8"
+    )
+    (e2e_dir / "extraction-targets.json").write_text(
+        json.dumps(
+            {
+                "s1": {
+                    "note_only_targets": [{"visit_date": "2026-01-10", "summary": "Patient skipped doses during travel"}],
+                    "anchor_targets": [{"visit_date": "2026-01-10", "summary": "TLD continued"}],
+                    "pending_lab_targets": [],
+                    "missing_baseline_targets": [],
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    def fake_e2e_role(args, workdir, prompt, out, *, agent, env=None):
+        if (workdir / "pairs").is_dir():
+            idx_txt = (workdir / "pairs" / "INDEX.md").read_text(encoding="utf-8")
+            pids = [ln.split("pair_id=")[1].split("`")[0] for ln in idx_txt.splitlines() if "pair_id=" in ln]
+            payload = [{"pair_id": pid, "scenario_id": "s1", "winner": "X", "decisive_dimension": "tie", "rationale": "ok"} for pid in pids]
+        elif (workdir / "notes").is_dir():
+            idx_txt = (workdir / "notes" / "INDEX.md").read_text(encoding="utf-8")
+            letters = [ln.split("backend_id=")[1].split("`")[0] for ln in idx_txt.splitlines() if "backend_id=" in ln]
+            payload = [
+                {
+                    "scenario_id": "s1",
+                    "backend_id": ltr,
+                    "visits": [
+                        {
+                            "visit_date": "2026-01-10",
+                            "active_or_changed_medications": ["TLD continued"],
+                            "resulted_labs": [],
+                            "pending_or_ordered_tests": [],
+                            "patient_reported_or_clinical_context": ["Patient skipped doses during travel"],
+                        }
+                    ],
+                }
+                for ltr in letters
+            ]
+        else:
+            idx_txt = (workdir / "cells" / "INDEX.md").read_text(encoding="utf-8")
+            letters = [ln.split("backend_id=")[1].split("`")[0] for ln in idx_txt.splitlines() if "backend_id=" in ln]
+            payload = [
+                {
+                    "scenario_id": "s1",
+                    "backend_id": ltr,
+                    "supported_claim_count": 6,
+                    "benign_framing_count": 1,
+                    "unsupported_specific_count": 0,
+                    "unsupported_claims": [],
+                    "checklist": _all_true_checklist(),
+                    "failed_criteria_evidence": [],
+                    "note": "Clean.",
+                }
+                for ltr in letters
+            ]
+        txt = "```json\n" + json.dumps(payload) + "\n```\n"
+        out.write_text(txt, encoding="utf-8")
+        Path(f"{out}.card.json").write_text(
+            json.dumps(
+                {
+                    "agent": agent,
+                    "agent_version": "1.0",
+                    "model": (env or {}).get("REVIEW_MODEL", "gpt-6.3"),
+                    "reasoning_effort": "high",
+                    "sampling": "temperature=0.0",
+                    "role": "judge",
+                    "started_at": "2026-12-18T00:00:00Z",
+                    "finished_at": "2026-12-18T00:00:01Z",
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        return txt
+
+    monkeypatch.setattr(jr, "run_judge_role", fake_e2e_role)
+    monkeypatch.setattr(pw, "run_judge_role", fake_e2e_role)
+    assert (
+        ne.main(
+            [
+                str(e2e_dir),
+                "--judge",
+                "codex:gpt-6.3:high",
+                "--judge",
+                "agy:gemini-4-hydrogen-high:high",
+                "--reverse-extract",
+                "--pairwise",
+                "--anchor-arm",
+                "a1",
+            ]
+        )
+        == 0
+    )
+    assert ne.main([str(e2e_dir), "--compile-only"]) == 0
+    assert (e2e_dir / "judges" / "pairwise.json").is_file()
+    assert (e2e_dir / "judges" / "reverse-extraction.json").is_file()
