@@ -19,6 +19,7 @@ import threading
 import time
 from typing import Any
 
+from .blinding import write_bundles
 from .judging import judge_summary
 from .report import build_report
 from .resources import (
@@ -1299,17 +1300,29 @@ def run_judge_command(args: Any) -> int:
 
     args._judge_stamp = stamp
 
-    need_prep = pending is None or not (run_dir / "judge-cells.jsonl").is_file()
-    if args.blind and not any((run_dir / "judge-bundles").glob("*.jsonl")):
-        need_prep = True
-    if need_prep:
-        prep_cmd = [sys.executable, "-m", "clinical_eval_core.judge_prep", str(run_dir)]
-        if args.blind:
-            prep_cmd.append("--blind")
-        subprocess.run(prep_cmd, check=True, capture_output=True, text=True)
+    profile = run_rubric_profile(run_dir)
+    if profile == NOTE_GENERATION_PROFILE and not (run_dir / "results.jsonl").is_file():
+        cells_file = run_dir / "judge-cells.jsonl"
+        if not cells_file.is_file():
+            raise SystemExit(f"{run_dir}: missing judge-cells.jsonl for {NOTE_GENERATION_PROFILE}")
+        if args.blind and not any((run_dir / "judge-bundles").glob("*.jsonl")):
+            pre_cells = [
+                json.loads(ln)
+                for ln in cells_file.read_text(encoding="utf-8").splitlines()
+                if ln.strip()
+            ]
+            write_bundles(run_dir, pre_cells, run_dir.name)
+    else:
+        need_prep = pending is None or not (run_dir / "judge-cells.jsonl").is_file()
+        if args.blind and not any((run_dir / "judge-bundles").glob("*.jsonl")):
+            need_prep = True
+        if need_prep:
+            prep_cmd = [sys.executable, "-m", "clinical_eval_core.judge_prep", str(run_dir)]
+            if args.blind:
+                prep_cmd.append("--blind")
+            subprocess.run(prep_cmd, check=True, capture_output=True, text=True)
 
     actors = judge_passes(args, run_dir, out_dir, keep)
-    profile = run_rubric_profile(run_dir)
     if profile == DEFAULT_RUBRIC_PROFILE or (run_dir / "results.jsonl").is_file():
         report_path: Path | str = build_report(run_dir)
     else:
