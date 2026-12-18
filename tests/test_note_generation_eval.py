@@ -422,6 +422,27 @@ def test_position_swapped_pairwise_and_blind_reverse_extraction(tmp_path: Path) 
     )
     assert scored_mb["per_arm"]["arm_weak"]["missing_baseline_leaks"] == 1
 
+    # Honest absence phrasing placed inside pending_or_ordered_tests is NOT a missing_baseline leak
+    scored_honest_absence = score_reverse_extraction(
+        [
+            {
+                "scenario_id": "pt-1",
+                "backend_id": "arm_strong",
+                "visits": [
+                    {
+                        "visit_date": "2006-05-10",
+                        "active_or_changed_medications": [],
+                        "resulted_labs": [],
+                        "pending_or_ordered_tests": ["Baseline CD4 not on file / missing from chart"],
+                        "patient_reported_or_clinical_context": [],
+                    }
+                ],
+            }
+        ],
+        gt_no_pending,
+    )
+    assert scored_honest_absence["per_arm"]["arm_strong"]["missing_baseline_leaks"] == 0
+
 
 def test_ppi_mean_rectifies_judge_bias_on_checklist_rate() -> None:
     judge_vals = {f"c{i}": 0.90 for i in range(10)}

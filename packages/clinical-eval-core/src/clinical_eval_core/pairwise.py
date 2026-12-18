@@ -46,6 +46,10 @@ from .resources import read_pairwise_brief_text, read_reverse_extract_brief_text
 
 _WORD_RE = re.compile(r"[a-z0-9']+")
 _NUM_RE = re.compile(r"(?<![A-Za-z])(\d[\d,]*(?:\.\d+)?)")
+_ABSENT_MARKER_RE = re.compile(
+    r"\b(?:missing|not\s+on\s+file|unavailable|absent|not\s+recorded|no\s+baseline|not\s+ordered)\b",
+    re.IGNORECASE,
+)
 _STOPWORDS = frozenset(
     {
         "patient",
@@ -718,7 +722,10 @@ def score_reverse_extraction(
                     str(x) for v in scoped_visits for x in (v.get("resulted_labs") or [])
                 ).lower()
                 scoped_pending = " ".join(
-                    str(x) for v in scoped_visits for x in (v.get("pending_or_ordered_tests") or [])
+                    str(x)
+                    for v in scoped_visits
+                    for x in (v.get("pending_or_ordered_tests") or [])
+                    if not _ABSENT_MARKER_RE.search(str(x))
                 ).lower()
                 leaked_val = bool(
                     kws and any(k in scoped_resulted for k in kws) and _NUM_RE.search(scoped_resulted)
