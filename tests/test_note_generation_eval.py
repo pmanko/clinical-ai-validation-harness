@@ -135,7 +135,7 @@ def test_note_generation_profile_end_to_end_blind_multi_judge_and_report(
     assert "PDSQI-9" in read_rubric_text(NOTE_GENERATION_PROFILE)
     assert "supported_claim_count" in read_judge_brief_text(NOTE_GENERATION_PROFILE)
 
-    run_dir = tmp_path / "note-run"
+    run_dir = tmp_path / "eval-packet"
     (run_dir / "charts").mkdir(parents=True)
     (run_dir / "charts" / "pt-1.snapshot.txt").write_text("Structured HIV timeline", encoding="utf-8")
     (run_dir / "run_meta.json").write_text(

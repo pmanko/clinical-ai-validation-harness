@@ -33,6 +33,7 @@ from typing import Any
 from .blinding import blind_cells, unblind_rows
 from .judge_runner import (
     _chmod_tree_readonly,
+    _effective_run_id,
     _remove_session_inputs,
     _wrap_long_lines,
     last_json,
@@ -437,8 +438,9 @@ def run_pairwise_panel(
         if ln.strip()
     ]
     arms = sorted({str(c["backend_id"]) for c in cells})
+    run_id = _effective_run_id(run_dir)
     pairs_meta, fwd_items, swp_items = build_swapped_pairs(
-        cells, run_dir.name, anchor_arms=anchor_arms
+        cells, run_id, anchor_arms=anchor_arms
     )
     if not pairs_meta:
         return pairwise_summary([], arms)
@@ -735,7 +737,7 @@ def run_reverse_extraction(
     s_dir = out_root / "blind-notes-input"
     out_file = out_root / "reverse-extract.md"
 
-    blind_map, expected = stage_blind_extraction_dir(s_dir, cells, run_dir.name)
+    blind_map, expected = stage_blind_extraction_dir(s_dir, cells, _effective_run_id(run_dir))
     brief = read_reverse_extract_brief_text()
     prompt = (
         brief

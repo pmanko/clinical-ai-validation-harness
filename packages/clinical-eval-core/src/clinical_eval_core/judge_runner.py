@@ -1373,6 +1373,18 @@ def arm_table(run_dir: Path) -> list[str]:
     return lines
 
 
+def _effective_run_id(rd: Path) -> str:
+    meta_path = rd / "run_meta.json"
+    if meta_path.is_file():
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if isinstance(meta, dict) and isinstance(meta.get("run_id"), str) and meta["run_id"].strip():
+                return meta["run_id"].strip()
+        except (OSError, json.JSONDecodeError):
+            pass
+    return rd.name
+
+
 def run_judge_command(args: Any) -> int:
     """Execute `harness-cli validate judge` on a completed run directory."""
     adding = bool(getattr(args, "add", False))
@@ -1418,7 +1430,7 @@ def run_judge_command(args: Any) -> int:
                 for ln in cells_file.read_text(encoding="utf-8").splitlines()
                 if ln.strip()
             ]
-            write_bundles(run_dir, pre_cells, run_dir.name)
+            write_bundles(run_dir, pre_cells, _effective_run_id(run_dir))
     else:
         need_prep = pending is None or not (run_dir / "judge-cells.jsonl").is_file()
         if args.blind and not any((run_dir / "judge-bundles").glob("*.jsonl")):

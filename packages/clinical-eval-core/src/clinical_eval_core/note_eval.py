@@ -28,7 +28,7 @@ from typing import Any
 from .adjudicate import ppi_mean, read_jsonl, sample_cells
 from .blinding import write_bundles
 from .judge_aggregate import note_arm_summary
-from .judge_runner import judge_passes, parse_judges
+from .judge_runner import _effective_run_id, judge_passes, parse_judges
 from .judging import judge_summary, load_judge_cards
 from .pairwise import run_pairwise_panel, run_reverse_extraction
 from .resources import NOTE_GENERATION_PROFILE, PDSQI9_CHECKLIST_KEYS
@@ -450,7 +450,7 @@ def main(argv: list[str] | None = None) -> int:
             if ln.strip()
         ]
         if not any((rd / "judge-bundles").glob("*.jsonl")):
-            write_bundles(rd, cells, rd.name)
+            write_bundles(rd, cells, _effective_run_id(rd))
         stamp = time.strftime("%Y%m%d-%H%M%S")
         work_dir = rd / "judge-work" / f"note-eval-{stamp}"
         work_dir.mkdir(parents=True, exist_ok=True)
