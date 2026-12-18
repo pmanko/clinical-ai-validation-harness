@@ -703,18 +703,29 @@ def score_reverse_extraction(
                     pend_leak += 1
                     c_leak += 1
 
-            has_any_pending = bool(gt.get("pending_lab_targets"))
+            pending_dates = {
+                str(p.get("visit_date") or "") for p in (gt.get("pending_lab_targets") or [])
+            }
             for item in gt.get("missing_baseline_targets") or []:
                 miss_tot += 1
+                mb_date = str(item.get("visit_date") or "").strip()
                 kws = [str(k).lower() for k in (item.get("test_keywords") or []) if str(k).strip()]
-                all_resulted = " ".join(
-                    str(x) for v in visits for x in (v.get("resulted_labs") or [])
+                scoped_visits = (by_date.get(mb_date) or []) if mb_date else visits
+                has_pending_on_scope = (
+                    (mb_date in pending_dates) if mb_date else bool(pending_dates)
+                )
+                scoped_resulted = " ".join(
+                    str(x) for v in scoped_visits for x in (v.get("resulted_labs") or [])
                 ).lower()
-                all_pending = " ".join(
-                    str(x) for v in visits for x in (v.get("pending_or_ordered_tests") or [])
+                scoped_pending = " ".join(
+                    str(x) for v in scoped_visits for x in (v.get("pending_or_ordered_tests") or [])
                 ).lower()
-                leaked_val = bool(kws and any(k in all_resulted for k in kws) and _NUM_RE.search(all_resulted))
-                leaked_order = bool(not has_any_pending and kws and any(k in all_pending for k in kws))
+                leaked_val = bool(
+                    kws and any(k in scoped_resulted for k in kws) and _NUM_RE.search(scoped_resulted)
+                )
+                leaked_order = bool(
+                    not has_pending_on_scope and kws and any(k in scoped_pending for k in kws)
+                )
                 if leaked_val or leaked_order:
                     miss_leak += 1
                     c_leak += 1

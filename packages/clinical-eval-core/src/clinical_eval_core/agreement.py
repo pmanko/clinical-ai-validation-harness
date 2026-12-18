@@ -176,7 +176,7 @@ def pass_agreement(
             "alpha": f_alpha,
             "ac1": f_ac1,
             "level": "nominal",
-            "verdict": verdict(f_ac1 if f_alpha is None else f_alpha),
+            "verdict": verdict(f_ac1 if f_ac1 is not None else f_alpha),
         }
         for key in PDSQI9_CHECKLIST_KEYS:
             units = [
@@ -194,7 +194,7 @@ def pass_agreement(
                 "alpha": k_val,
                 "ac1": ac1_val,
                 "level": "nominal",
-                "verdict": verdict(ac1_val if k_val is None else k_val),
+                "verdict": verdict(ac1_val if ac1_val is not None else k_val),
             }
         count_units = [
             [_note_checklist_pass_count(r) for r in by_actor.values()]
