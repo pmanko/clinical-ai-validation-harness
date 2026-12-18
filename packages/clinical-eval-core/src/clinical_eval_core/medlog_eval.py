@@ -28,7 +28,7 @@ def normalize_uuid(raw: str) -> str:
     try:
         return str(uuid.UUID(text))
     except ValueError:
-        return str(uuid.uuid5(uuid.NAMESPACE_URL, f"openclinai:{text}"))
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, f"clinical-eval:{text}"))
 
 
 def _load_manifest_run_id(run_path: Path) -> str:
@@ -109,7 +109,7 @@ def _summarize_cell_evaluation(
         exp_note = "checks=pass" if exp_passed else f"checks=fail ({'; '.join(failures[:3])})"
 
     if judge_row is not None:
-        eval_name = "openclinai.blind_judge"
+        eval_name = "clinical_eval.blind_judge"
         benchmark = cell_benchmark_score(judge_row)
         score = float(round(benchmark if benchmark is not None else 0.0, 2))
         harm = bool(judge_row.get("harm"))
@@ -133,7 +133,7 @@ def _summarize_cell_evaluation(
         explanation = "; ".join(parts)
         return eval_name, score, label, explanation[:1000]
 
-    eval_name = "openclinai.expectation_check"
+    eval_name = "clinical_eval.expectation_check"
     if exp_row is not None:
         passed = bool(exp_row.get("passed"))
         score = 1.0 if passed else 0.0
@@ -205,7 +205,7 @@ def publish_evaluations_to_medlog(
         event_id = str(
             uuid.uuid5(
                 uuid.NAMESPACE_URL,
-                f"openclinai:medlog-eval:{experiment_run_id}:{medlog_run_id}:{output_event_id}:{eval_name}",
+                f"clinical-eval:medlog-eval:{experiment_run_id}:{medlog_run_id}:{output_event_id}:{eval_name}",
             )
         )
         payload = {
@@ -234,10 +234,10 @@ def publish_evaluations_to_medlog(
                 "lineage": {
                     "run_id": experiment_run_id,
                     "job": {
-                        "namespace": "openclinai.validation-harness",
+                        "namespace": "clinical_eval.validation-harness",
                         "name": (
                             "validate-judge"
-                            if eval_name == "openclinai.blind_judge"
+                            if eval_name == "clinical_eval.blind_judge"
                             else "validate-expect"
                         ),
                     },
