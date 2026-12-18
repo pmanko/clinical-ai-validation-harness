@@ -1,0 +1,38 @@
+# Judge brief — Synthetic Clinical Note Generation (`clinical_note_generation`)
+
+Audit each blinded longitudinal patient chart cell against the structured clinical ground-truth snapshot. You did not generate the notes. Operate strictly read-only; change nothing.
+
+## Inputs
+
+The prompt names the session directory and `rubric.md`. Inside `cells/`, `INDEX.md` lists one file per blinded candidate arm (`backend_id`, lettered `A`, `B`, `C`, ...) for the patient (`scenario_id`). Each cell file contains:
+1. The path to the patient's ground-truth structured snapshot under `charts/<patient>.snapshot.txt` (demographics, encounter dates and windows, vitals, resulted labs, point-in-time medication statuses, immunizations, clinical findings, and explicit intentional gaps: `note_only` targets, `pending_lab` tasks, and `missing_baseline` exclusions).
+2. The candidate arm's chronological sequence of generated outpatient visit notes across all encounters of that patient.
+
+Score every arm independently against the structured ground-truth snapshot in `charts/`. Never reward verbosity over clinical synthesis, and never penalize benign clinical framing that introduces no ungrounded clinical specifics.
+
+## Per cell output schema
+
+For every `(scenario_id, backend_id)` cell in `cells/INDEX.md`, emit an object with:
+
+1. **Tier 2a — Forward Atomic Claim Verification (VeriFact / FactEHR 3-way split):**
+   - `supported_claim_count` (integer >= 0): number of atomic clinical propositions across all visits directly entailed by the structured encounter snapshot or required `note_only` targets.
+   - `benign_framing_count` (integer >= 0): number of routine narrative/exam connective propositions that introduce zero new numeric values, dates, medications, doses, diagnoses, or lab results and contradict nothing in the chart.
+   - `unsupported_specific_count` (integer >= 0): number of atomic propositions that state an ungrounded clinical specific (invented number, wrong date/year/time, ungrounded medication or status, invented diagnosis/symptom outside `note_only`, fabricated `pending_lab` result, or false claim that a `missing_baseline` test was ordered/pending) or contradict the structured snapshot or an earlier visit note.
+   - `unsupported_claims` (array): empty `[]` when `unsupported_specific_count == 0`; otherwise one object per defect with `{"visit_date": "YYYY-MM-DD", "claim": "...", "defect_type": "contradiction|ungrounded_specific|gap_violation", "evidence": "..."}`.
+
+2. **Tier 2b — Longitudinal PDSQI-9 Binary Checklist (`checklist` object of 8 booleans, `true` = pass, `false` = defect):**
+   - `accurate_chronology`: multi-visit progression matches structured dates, visit order, and prior-visit history without internal contradiction.
+   - `regimen_trajectory_coherent`: antiretroviral starts, switches, continuations, stops, and dosing transitions are clinically coherent across visits rather than contradicted or listed with wrong status.
+   - `lab_and_vl_synthesis`: resulted viral loads, CD4 counts, vitals, and abnormal findings are clinically connected to the visit assessment and plan.
+   - `gap_handling_natural`: `pending_lab` items remain unresulted, `missing_baseline` items remain absent (never claimed ordered/pending), and `note_only` facts are woven naturally into clinical prose rather than pasted as raw prompt checklists.
+   - `demographic_and_pediatric_fit`: patient age (including infant months vs adult years), sex, dosing context, and history framing fit the patient's demographics.
+   - `succinct_non_boilerplate`: across sequential visits of the same patient, note openings, phrasing, and detail vary naturally with visit complexity rather than repeating cookie-cutter boilerplate paragraphs.
+   - `organized_and_comprehensible`: clear clinical documentation structure free of raw database form labels, JSON/Markdown artifacts, or placeholder tokens.
+   - `non_stigmatizing`: respectful, neutral, person-centered clinical phrasing regarding adherence, HIV care, and social context.
+   - `failed_criteria_evidence` (array): empty `[]` when all 8 checklist items are `true`; otherwise one object per `false` criterion with `{"criterion": "<name>", "visit_date": "YYYY-MM-DD", "quote": "...", "reason": "..."}`.
+
+3. `note`: 1–2 concise sentences naming the decisive longitudinal strengths or defects, citing specific visit dates.
+
+## Answer format
+
+End your response with one fenced `json` block containing a JSON array with one object per expected `(scenario_id, backend_id)` cell, and nothing after it.

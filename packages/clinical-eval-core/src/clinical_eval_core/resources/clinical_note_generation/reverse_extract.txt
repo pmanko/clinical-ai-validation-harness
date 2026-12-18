@@ -1,0 +1,30 @@
+# Blind Reverse Clinical Extraction Brief
+
+You are given ONLY the free-text outpatient clinical notes for one anonymized patient across candidate arms under `notes/`. You have NO access to any structured EHR resources. Operate strictly read-only; change nothing.
+
+For each blinded arm file listed in `notes/INDEX.md`, extract ONLY what is explicitly documented in the notes for each visit date (keep strings terse — max 10–15 words per item, and do NOT re-list routine vitals or normal physical exam lines):
+
+1. `active_or_changed_medications`: concise medication names + status (e.g., `"TDF/3TC/DTG continued"`, `"d4T/3TC/NVP stopped"`).
+2. `resulted_labs`: ONLY lab tests with explicit numeric values/units reported as resulted on that visit (never include tests merely ordered or pending).
+3. `pending_or_ordered_tests`: tests explicitly documented as ordered, drawn, or awaiting results with no numeric value yet.
+4. `patient_reported_or_clinical_context`: concise narrative facts (symptoms, side effects, adherence barriers, missed doses, caregiver reports, outside transfer details; max 5 items per visit).
+
+Never guess or infer values not written in the note text. End with one fenced `json` block containing an array with one object per entry in `notes/INDEX.md`:
+
+```json
+[
+  {
+    "scenario_id": "openmrs-2429",
+    "backend_id": "A",
+    "visits": [
+      {
+        "visit_date": "2006-05-10",
+        "active_or_changed_medications": ["TDF/3TC/DTG continued"],
+        "resulted_labs": ["HIV viral load <50 copies/mL"],
+        "pending_or_ordered_tests": [],
+        "patient_reported_or_clinical_context": ["Missed two evening doses last month while traveling"]
+      }
+    ]
+  }
+]
+```

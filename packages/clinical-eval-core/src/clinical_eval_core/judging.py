@@ -137,7 +137,13 @@ def judge_card_line(card: dict[str, Any]) -> str:
     return ", ".join(bits)
 
 
-AGENT_NAMES = {"codex": "Codex CLI", "claude": "Claude Code CLI", "gemini": "Gemini CLI"}
+AGENT_NAMES = {
+    "codex": "Codex CLI",
+    "claude": "Claude Code CLI",
+    "gemini": "Gemini CLI",
+    "agy": "Antigravity CLI",
+    "openrouter": "OpenRouter API",
+}
 
 # A model's family from its name: the arms' models are known by name, a judge by its card.
 FAMILY_PREFIXES = (
@@ -152,6 +158,8 @@ FAMILY_PREFIXES = (
 def model_family(name: Any) -> str | None:
     """The family a model name belongs to, or None when the name says nothing (a Hub profile)."""
     text = str(name or "").strip().lower()
+    if "/" in text:
+        text = text.split("/", 1)[-1].strip()
     for prefix, family in FAMILY_PREFIXES:
         if text.startswith(prefix):
             return family
@@ -217,16 +225,26 @@ def judge_summary(run_dir: Path | str) -> dict[str, Any]:
     canon_ids = canonical_actors(run_dir)
     card_by_id = {c["actor_id"]: c for c in cards}
     canonical = [card_by_id.get(a, {"actor_id": a, "canonical": True}) for a in canon_ids]
-    aggregation = str(canonical_record(run_dir).get("aggregation") or "")
+    rec = canonical_record(run_dir)
+    aggregation = str(rec.get("aggregation") or "")
+    profile = str(rec.get("rubric_profile") or "")
     lines = [judge_card_line(c) for c in canonical]
     known_lines = [line for line in lines if line != "judge not recorded"]
     others = [judge_card_line(c) for c in cards if not c["canonical"]]
     if not canonical or not known_lines:
         sentence = "Judge not recorded for this run."
     elif aggregation in ("median-majority", "median-consensus") and len(canonical) > 1:
-        sentence = (f"Judged in {len(canonical)} passes by " + "; ".join(lines)
-                    + "; the headline is the median of each 0-10 axis and the majority of each label"
-                    " across the passes, with strict majority required for confirmed harm (1-vs-1 splits flagged as disputed).")
+        if profile == "clinical_note_generation":
+            sentence = (
+                f"Judged in {len(canonical)} passes by "
+                + "; ".join(lines)
+                + "; the headline is the median claim count and the strict majority of each binary "
+                "PDSQI-9 criterion across passes, with 1-vs-1 splits flagged as disputed."
+            )
+        else:
+            sentence = (f"Judged in {len(canonical)} passes by " + "; ".join(lines)
+                        + "; the headline is the median of each 0-10 axis and the majority of each label"
+                        " across the passes, with strict majority required for confirmed harm (1-vs-1 splits flagged as disputed).")
     else:
         sentence = "Judged by " + "; ".join(lines) + "."
     if others:

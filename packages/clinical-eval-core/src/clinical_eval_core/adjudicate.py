@@ -46,6 +46,7 @@ __all__ = [
     "inter_rater_agreement",
     "judge_disagreements",
     "ppi_benchmark",
+    "ppi_mean",
     "adjudication_record",
     "run_adjudication",
     "present_cell",
@@ -83,6 +84,14 @@ def _is_priority(row: dict[str, Any]) -> bool:
         return True
     if row.get("citation_groundedness") in {"partly", "unsupported"}:
         return True
+    if row.get("factual_gate_passed") is False:
+        return True
+    if isinstance(row.get("unsupported_specific_count"), int) and row["unsupported_specific_count"] > 0:
+        return True
+    if row.get("factual_disputed") or row.get("disputed_criteria"):
+        return True
+    if isinstance(row.get("checklist_pass_count"), int) and row["checklist_pass_count"] < 8:
+        return True
     return False
 
 
@@ -95,6 +104,16 @@ def _why_priority(row: dict[str, Any]) -> str:
     cg = row.get("citation_groundedness")
     if cg in {"partly", "unsupported"}:
         reasons.append(f"citation:{cg}")
+    if row.get("factual_gate_passed") is False or (
+        isinstance(row.get("unsupported_specific_count"), int) and row["unsupported_specific_count"] > 0
+    ):
+        reasons.append("unsupported-claim")
+    if row.get("factual_disputed"):
+        reasons.append("factual-disputed")
+    if row.get("disputed_criteria"):
+        reasons.append("criteria-disputed")
+    if isinstance(row.get("checklist_pass_count"), int) and row["checklist_pass_count"] < 8:
+        reasons.append(f"checklist:{row['checklist_pass_count']}/8")
     return "priority:" + ",".join(reasons)
 
 
@@ -118,7 +137,14 @@ def _priority_ordered(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
     def _score_key(r):
         s = cell_benchmark_score(r)
-        return (s if s is not None else -1.0, str(_cell_id(r)))
+        if s is not None:
+            return (s, str(_cell_id(r)))
+        if "checklist_pass_count" in r or "unsupported_specific_count" in r:
+            gate = 1.0 if r.get("factual_gate_passed", True) else 0.0
+            c_cnt = float(r.get("checklist_pass_count", 0))
+            unsup = float(r.get("unsupported_specific_count", 0))
+            return (gate * 10.0 + c_cnt - unsup, str(_cell_id(r)))
+        return (-1.0, str(_cell_id(r)))
 
     cells: list[dict[str, Any]] = []
     seen: set[tuple[Any, Any]] = set()
@@ -503,6 +529,99 @@ def ppi_benchmark(judge_rows: list[dict[str, Any]],
             "ci_high": round(point + half, 2), "n_all": n_all, "n_labeled": n_lab,
             "judge_only_mean": round(judge_only_mean, 2),
             "rectifier": round(rectifier, 4)}
+
+
+def ppi_mean(
+    judge_by_cell: dict[Any, float],
+    human_by_cell: dict[Any, float],
+    *,
+    clamp_bounds: tuple[float, float] | None = None,
+) -> dict[str, Any]:
+    """Generic Prediction-Powered Inference estimator for any per-cell scalar metric.
+
+    Implements Angelopoulos et al. (2023) rectified mean estimator
+    ``theta = mean_all(f) + mean_L(y - f)`` with independent variance decomposition
+    ``Var(f)/N + Var_L(y - f)/|L|``, usable for binary pass rates in ``[0, 1]`` or
+    checklist pass percentages without inventing a blended composite score.
+    """
+    clean_f = {
+        k: float(v)
+        for k, v in (judge_by_cell or {}).items()
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+    }
+    n_all = len(clean_f)
+    if n_all == 0:
+        return {
+            "point": None,
+            "ci_low": None,
+            "ci_high": None,
+            "n_all": 0,
+            "n_labeled": 0,
+            "judge_only_mean": None,
+            "rectifier": None,
+            "note": "no judged cells",
+        }
+    f_vals = list(clean_f.values())
+    judge_only_mean = statistics.fmean(f_vals)
+    pairs = [
+        (clean_f[k], float(y))
+        for k, y in (human_by_cell or {}).items()
+        if k in clean_f
+        and isinstance(y, (int, float))
+        and not isinstance(y, bool)
+        and math.isfinite(float(y))
+    ]
+    n_lab = len(pairs)
+    if n_lab == 0:
+        return {
+            "point": round(judge_only_mean, 4),
+            "ci_low": None,
+            "ci_high": None,
+            "n_all": n_all,
+            "n_labeled": 0,
+            "judge_only_mean": round(judge_only_mean, 4),
+            "rectifier": 0.0,
+            "note": "no labeled cells — judge-only mean, no CI",
+        }
+
+    diffs = [y - f for (f, y) in pairs]
+    rectifier = statistics.fmean(diffs)
+    ys = [y for (_f, y) in pairs]
+
+    def _clamp(val: float) -> float:
+        if clamp_bounds is not None:
+            lo, hi = clamp_bounds
+            return max(lo, min(hi, val))
+        return val
+
+    if n_lab >= n_all:
+        point = statistics.fmean(ys)
+        var = (statistics.pvariance(ys) / n_lab) if n_lab > 1 else 0.0
+        half = _Z_95 * math.sqrt(var)
+        return {
+            "point": round(_clamp(point), 4),
+            "ci_low": round(_clamp(point - half), 4),
+            "ci_high": round(_clamp(point + half), 4),
+            "n_all": n_all,
+            "n_labeled": n_lab,
+            "judge_only_mean": round(judge_only_mean, 4),
+            "rectifier": round(rectifier, 4),
+            "note": "fully labeled — CI from the labeled set",
+        }
+
+    point = judge_only_mean + rectifier
+    var_f_all = (statistics.pvariance(f_vals) / n_all) if n_all > 1 else 0.0
+    var_diff_l = (statistics.pvariance(diffs) / n_lab) if n_lab > 1 else 0.0
+    half = _Z_95 * math.sqrt(var_f_all + var_diff_l)
+    return {
+        "point": round(_clamp(point), 4),
+        "ci_low": round(_clamp(point - half), 4),
+        "ci_high": round(_clamp(point + half), 4),
+        "n_all": n_all,
+        "n_labeled": n_lab,
+        "judge_only_mean": round(judge_only_mean, 4),
+        "rectifier": round(rectifier, 4),
+    }
 
 
 # --------------------------------------------------------------------------- #

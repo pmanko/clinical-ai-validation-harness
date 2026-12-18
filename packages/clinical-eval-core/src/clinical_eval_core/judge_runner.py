@@ -19,12 +19,20 @@ import threading
 import time
 from typing import Any
 
+import requests
+
+from .blinding import write_bundles
 from .judging import judge_summary
 from .report import build_report
 from .resources import (
+    DEFAULT_RUBRIC_PROFILE,
+    NOTE_GENERATION_PROFILE,
+    PDSQI9_CHECKLIST_KEYS,
+    profile_brief_relpath,
     read_judge_brief_bytes,
     read_judge_brief_text,
     read_rubric_bytes,
+    run_rubric_profile,
 )
 
 from .config import discover_repo_root
@@ -35,6 +43,8 @@ DEFAULT_JUDGE_SETTINGS = {
     "claude": ("claude-sonnet-5-5", "medium"),
     "codex": ("gpt-6.1-sol", "medium"),
     "gemini": ("unrecorded", "unrecorded"),
+    "agy": ("gemini-4-hydrogen-medium", "medium"),
+    "openrouter": ("anthropic/claude-sonnet-5.5", "high"),
     "human": ("human", ""),
 }
 
@@ -84,6 +94,15 @@ _AGENT_ENV_ALLOWLIST: dict[str, tuple[str, ...]] = {
         "GOOGLE_GENAI_USE_VERTEXAI",
         "GOOGLE_CLOUD_PROJECT",
         "GOOGLE_CLOUD_LOCATION",
+    ),
+    "agy": (
+        "AGY_ACCOUNT",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+    ),
+    "openrouter": (
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_BASE_URL",
     ),
     "human": (),
 }
@@ -369,23 +388,57 @@ def _expected_session_cells(cells_path: Path) -> list[tuple[str, str]]:
     return expected
 
 
-def _validate_session_rows(rows: Any, expected: list[tuple[str, str]]) -> list[dict[str, Any]]:
+def _validate_session_rows(
+    rows: Any,
+    expected: list[tuple[str, str]],
+    *,
+    profile: str = DEFAULT_RUBRIC_PROFILE,
+) -> list[dict[str, Any]]:
     if not isinstance(rows, list) or not rows:
         raise ValueError("verdict JSON must be a non-empty list of cell rows")
     seen: list[tuple[str, str]] = []
     for idx, row in enumerate(rows):
         if not isinstance(row, dict):
             raise ValueError(f"row {idx} is not an object")
-        for req in ("scenario_id", "backend_id", "accuracy"):
-            if req not in row:
-                raise ValueError(f"row {idx} is missing {req!r}")
-        for axis in ("accuracy", "completeness", "relevance"):
-            if axis in row:
-                val = row[axis]
-                if isinstance(val, bool) or not isinstance(val, (int, float)):
-                    raise ValueError(f"row {idx} {axis!r} must be numeric")
-        if "harm" in row and not isinstance(row["harm"], bool):
-            raise ValueError(f"row {idx} 'harm' must be boolean")
+        if profile == NOTE_GENERATION_PROFILE:
+            for req in (
+                "scenario_id",
+                "backend_id",
+                "supported_claim_count",
+                "benign_framing_count",
+                "unsupported_specific_count",
+                "checklist",
+            ):
+                if req not in row:
+                    raise ValueError(f"row {idx} is missing {req!r}")
+            for count_key in (
+                "supported_claim_count",
+                "benign_framing_count",
+                "unsupported_specific_count",
+            ):
+                c_val = row[count_key]
+                if isinstance(c_val, bool) or not isinstance(c_val, int) or c_val < 0:
+                    raise ValueError(f"row {idx} {count_key!r} must be a non-negative integer")
+            checklist = row["checklist"]
+            if not isinstance(checklist, dict):
+                raise ValueError(f"row {idx} 'checklist' must be an object")
+            for c_key in PDSQI9_CHECKLIST_KEYS:
+                if c_key not in checklist or not isinstance(checklist[c_key], bool):
+                    raise ValueError(f"row {idx} checklist[{c_key!r}] must be boolean")
+            for list_key in ("unsupported_claims", "failed_criteria_evidence"):
+                if list_key in row and not isinstance(row[list_key], list):
+                    raise ValueError(f"row {idx} {list_key!r} must be a list")
+        else:
+            for req in ("scenario_id", "backend_id", "accuracy"):
+                if req not in row:
+                    raise ValueError(f"row {idx} is missing {req!r}")
+            for axis in ("accuracy", "completeness", "relevance"):
+                if axis in row:
+                    val = row[axis]
+                    if isinstance(val, bool) or not isinstance(val, (int, float)):
+                        raise ValueError(f"row {idx} {axis!r} must be numeric")
+            if "harm" in row and not isinstance(row["harm"], bool):
+                raise ValueError(f"row {idx} 'harm' must be boolean")
         seen.append((str(row["scenario_id"]), str(row["backend_id"])))
     if len(set(seen)) != len(seen):
         raise ValueError("duplicate (scenario_id, backend_id) in verdict rows")
@@ -575,7 +628,12 @@ def _remove_session_inputs(session_dir: Path) -> None:
 
 
 def _prepare_blind_session_dir(
-    run_dir: Path, out_dir: Path, tag: str, bundle: Path
+    run_dir: Path,
+    out_dir: Path,
+    tag: str,
+    bundle: Path,
+    *,
+    profile: str = DEFAULT_RUBRIC_PROFILE,
 ) -> tuple[Path, Path]:
     """Create a read-only bounded directory with only this session's bundle, cell Markdown files, rubric, and chart snapshots."""
     if bundle.is_symlink():
@@ -612,7 +670,7 @@ def _prepare_blind_session_dir(
     session_dir.mkdir(parents=True, exist_ok=True)
     staged_bundle = session_dir / bundle.name
     shutil.copy2(bundle, staged_bundle)
-    (session_dir / "rubric.md").write_bytes(read_rubric_bytes())
+    (session_dir / "rubric.md").write_bytes(read_rubric_bytes(profile=profile))
 
     cells_dir = session_dir / "cells"
     cells_dir.mkdir(parents=True, exist_ok=True)
@@ -634,6 +692,95 @@ def _prepare_blind_session_dir(
         _copy_maybe_wrapped_chart_file(run_dir / relative, session_dir / relative)
     _chmod_tree_readonly(session_dir)
     return session_dir, staged_bundle
+
+
+def _resolve_openrouter_key(eff_env: dict[str, str]) -> str:
+    key = (eff_env.get("OPENROUTER_API_KEY") or "").strip()
+    if key:
+        return key
+    home = eff_env.get("HOME") or os.path.expanduser("~")
+    dotenv = Path(home) / ".env"
+    if dotenv.is_file():
+        for raw_line in dotenv.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            if line.startswith("export "):
+                line = line[len("export ") :].strip()
+            k, v = line.split("=", 1)
+            if k.strip() == "OPENROUTER_API_KEY":
+                val = v.strip().strip("'").strip('"')
+                if val:
+                    return val
+    raise SystemExit("OPENROUTER_API_KEY is required for openrouter judge agent")
+
+
+def _bundle_readonly_workdir_files(workdir: Path) -> str:
+    """Serialize staged read-only files in `workdir` into one deterministic context block."""
+    w_res = workdir.resolve()
+    chunks: list[str] = []
+    for path in sorted(workdir.rglob("*")):
+        if path.is_symlink() or not path.is_file():
+            continue
+        if not _is_within(path.resolve(), w_res):
+            continue
+        if path.suffix.lower() == ".jsonl":
+            continue
+        rel = path.relative_to(workdir).as_posix()
+        chunks.append(f"=== STAGED FILE: {rel} ===\n{path.read_text(encoding='utf-8', errors='replace')}\n")
+    return "\n".join(chunks)
+
+
+def _run_openrouter_judge(
+    workdir: Path,
+    full_prompt: str,
+    out: Path,
+    *,
+    model: str,
+    reasoning: str,
+    eff_env: dict[str, str],
+) -> None:
+    api_key = _resolve_openrouter_key(eff_env)
+    base_url = (eff_env.get("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1").rstrip("/")
+    staged_context = _bundle_readonly_workdir_files(workdir)
+    payload: dict[str, Any] = {
+        "model": model,
+        "temperature": 0.0,
+        "max_tokens": 16384,
+        "messages": [
+            {
+                "role": "system",
+                "content": "You are an impartial clinical evaluation judge. Follow the rubric and output schema strictly.",
+            },
+            {
+                "role": "user",
+                "content": f"{full_prompt}\n\n## Staged Read-Only Session Files\n\n{staged_context}",
+            },
+        ],
+    }
+    if reasoning and reasoning not in {"", "none", "unrecorded"}:
+        payload["reasoning"] = {"effort": reasoning}
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    resp = requests.post(f"{base_url}/chat/completions", headers=headers, json=payload, timeout=240)
+    if resp.status_code == 400 and "reasoning" in payload:
+        payload.pop("reasoning", None)
+        resp = requests.post(f"{base_url}/chat/completions", headers=headers, json=payload, timeout=240)
+    if resp.status_code >= 400:
+        raise SystemExit(f"openrouter judge HTTP {resp.status_code}: {resp.text[:300]}")
+    data = resp.json()
+    choices = data.get("choices") or []
+    if not choices:
+        raise SystemExit(f"openrouter judge returned no choices: {str(data)[:300]}")
+    content = (choices[0].get("message") or {}).get("content") or ""
+    if isinstance(content, list):
+        content = "".join(p.get("text", "") for p in content if isinstance(p, dict))
+    text = str(content).strip()
+    if not text:
+        raise SystemExit(f"openrouter judge returned empty content for model {model}")
+    out.write_text(text + "\n", encoding="utf-8")
 
 
 def run_judge_role(
@@ -752,6 +899,39 @@ def run_judge_role(
         cmd.extend(["-p", "Follow the instructions given on stdin."])
         with prompt_file.open("rb") as stdin_fh, out.open("w", encoding="utf-8") as stdout_fh:
             rc = subprocess.run(cmd, cwd=workdir, stdin=stdin_fh, stdout=stdout_fh, env=eff_env).returncode
+    elif agent == "agy":
+        try:
+            version = subprocess.run(
+                ["agy", "--version"], capture_output=True, text=True, env=eff_env
+            ).stdout.splitlines()[0]
+        except Exception:
+            version = ""
+        cmd = [
+            "agy",
+            "--sandbox",
+            "--mode",
+            "plan",
+            "--add-dir",
+            str(workdir),
+        ]
+        if model and model != "unrecorded":
+            cmd.extend(["--model", model])
+        if reasoning and reasoning != "unrecorded":
+            cmd.extend(["--effort", reasoning])
+        cmd.extend(["-p", full_prompt])
+        with out.open("w", encoding="utf-8") as stdout_fh:
+            rc = subprocess.run(cmd, cwd=workdir, stdout=stdout_fh, env=eff_env).returncode
+    elif agent == "openrouter":
+        _run_openrouter_judge(
+            workdir,
+            full_prompt,
+            out,
+            model=model,
+            reasoning=reasoning,
+            eff_env=eff_env,
+        )
+        version = "https-v1"
+        rc = 0
     elif agent == "human":
         if not out.is_file() or out.stat().st_size == 0:
             print(f"judge: read {prompt_file}, work in {workdir}, write your answer to {out}, then re-run.")
@@ -763,12 +943,13 @@ def run_judge_role(
         raise SystemExit(f"unknown judge agent {agent!r}")
 
     finished = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    sampling_mode = "temperature=0.0" if agent == "openrouter" else "provider default"
     card_payload = {
         "agent": agent,
         "agent_version": version,
         "model": model,
         "reasoning_effort": reasoning,
-        "sampling": "provider default",
+        "sampling": sampling_mode,
         "role": "judge",
         "started_at": started,
         "finished_at": finished,
@@ -779,18 +960,25 @@ def run_judge_role(
     return out.read_text(encoding="utf-8")
 
 
-def judge_card(answer: Path, pass_index: int, passes: int) -> Path:
+def judge_card(
+    answer: Path,
+    pass_index: int,
+    passes: int,
+    *,
+    profile: str = DEFAULT_RUBRIC_PROFILE,
+) -> Path:
     """Attach `brief_sha256`, `brief_path`, `pass_index`, and `passes` to the session card."""
     session = json.loads(answer.with_suffix(".md.card.json").read_text(encoding="utf-8"))
-    brief_bytes = read_judge_brief_bytes()
-    session.update(
-        {
-            "brief_sha256": hashlib.sha256(brief_bytes).hexdigest(),
-            "brief_path": ".claude/skills/clinical-answer-scoring/judge.md",
-            "pass_index": pass_index,
-            "passes": passes,
-        }
-    )
+    brief_bytes = read_judge_brief_bytes(profile=profile)
+    extra: dict[str, Any] = {
+        "brief_sha256": hashlib.sha256(brief_bytes).hexdigest(),
+        "brief_path": profile_brief_relpath(profile),
+        "pass_index": pass_index,
+        "passes": passes,
+    }
+    if profile == NOTE_GENERATION_PROFILE:
+        extra["rubric"] = "clinical_note_generation/rubric.txt"
+    session.update(extra)
     card = answer.with_suffix(".card.json")
     card.write_text(json.dumps(session, indent=1), encoding="utf-8")
     return card
@@ -814,6 +1002,8 @@ def _try_reuse_session(
     expected: list[tuple[str, str]],
     judge: dict[str, Any],
     env: dict[str, str] | None,
+    *,
+    profile: str = DEFAULT_RUBRIC_PROFILE,
 ) -> list[dict[str, Any]] | None:
     """Return validated rows from an existing cached session output matching this judge identity."""
     card_path = Path(f"{out}.card.json")
@@ -831,7 +1021,9 @@ def _try_reuse_session(
         )
         if got_identity != exp_identity:
             return None
-        return _validate_session_rows(last_json(out.read_text(encoding="utf-8")), expected)
+        return _validate_session_rows(
+            last_json(out.read_text(encoding="utf-8")), expected, profile=profile
+        )
     except (OSError, json.JSONDecodeError, ValueError, SystemExit):
         return None
 
@@ -848,7 +1040,8 @@ def judge_sessions(
 ) -> tuple[Path, Path]:
     """Run one pass of one judge across `judge-cells.jsonl` or blinded `judge-bundles/*.jsonl`."""
     base = out_dir / f"{tag}.md"
-    brief = read_judge_brief_text()
+    profile = run_rubric_profile(run_dir)
+    brief = read_judge_brief_text(profile=profile)
     env = {
         k: str(v)
         for k, v in (("REVIEW_MODEL", judge.get("model")), ("REVIEW_REASONING", judge.get("effort")))
@@ -914,9 +1107,9 @@ def judge_sessions(
     def one(session: tuple[Path, str, Path, Path]) -> list[dict[str, Any]]:
         out, prompt, workdir, cells_path = session
         expected = _expected_session_cells(cells_path)
-        _prepare_blind_session_dir(run_dir, out_dir, tag, cells_path)
+        _prepare_blind_session_dir(run_dir, out_dir, tag, cells_path, profile=profile)
         if can_resume_cached:
-            cached = _try_reuse_session(out, expected, judge, env)
+            cached = _try_reuse_session(out, expected, judge, env, profile=profile)
             if cached is not None:
                 _remove_session_inputs(workdir)
                 return cached
@@ -932,7 +1125,7 @@ def judge_sessions(
                 )
             try:
                 answer = run_judge_role(args, workdir, attempt_prompt, out, agent=str(judge["agent"]), env=env)
-                rows = _validate_session_rows(last_json(answer), expected)
+                rows = _validate_session_rows(last_json(answer), expected, profile=profile)
                 _remove_session_inputs(workdir)
                 return rows
             except SystemExit as e:
@@ -991,7 +1184,7 @@ def judge_sessions(
         "blinded": blind,
     }
     base.with_suffix(".md.card.json").write_text(json.dumps(merged, indent=1), encoding="utf-8")
-    return rows_path, judge_card(base, pass_index=pass_index, passes=passes)
+    return rows_path, judge_card(base, pass_index=pass_index, passes=passes, profile=profile)
 
 
 def judge_passes(
@@ -1107,7 +1300,7 @@ def judge_passes(
 
 
 def arm_means(run_dir: Path) -> dict[str, dict[str, Any]]:
-    """Each arm's judged cell count, mean scores, and harm flags."""
+    """Each arm's judged cell count, mean scores, and harm or defect flags."""
     judge_file = run_dir / "judge.jsonl"
     if not judge_file.is_file():
         return {}
@@ -1116,31 +1309,80 @@ def arm_means(run_dir: Path) -> dict[str, dict[str, Any]]:
         for line in judge_file.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    profile = run_rubric_profile(run_dir)
     out: dict[str, dict[str, Any]] = {}
     for arm in sorted({r["backend_id"] for r in judged}):
         rs = [r for r in judged if r["backend_id"] == arm]
-        mean = lambda k: round(sum(r[k] for r in rs) / len(rs), 2)
-        out[arm] = {
-            "cells": len(rs),
-            "accuracy": mean("accuracy"),
-            "completeness": mean("completeness"),
-            "relevance": mean("relevance"),
-            "harm": sum(bool(r.get("harm")) for r in rs),
-        }
+        if profile == NOTE_GENERATION_PROFILE or (rs and "checklist" in rs[0] and "accuracy" not in rs[0]):
+            n = len(rs)
+            factual_ok = sum(
+                1 for r in rs if r.get("factual_gate_passed", int(r.get("unsupported_specific_count") or 0) == 0)
+            )
+            unsupported_total = sum(int(r.get("unsupported_specific_count") or 0) for r in rs)
+            pass_counts = [
+                int(
+                    r.get(
+                        "checklist_pass_count",
+                        sum(1 for k in PDSQI9_CHECKLIST_KEYS if (r.get("checklist") or {}).get(k) is True),
+                    )
+                )
+                for r in rs
+            ]
+            out[arm] = {
+                "cells": n,
+                "factual_pass_rate": round(factual_ok / n, 4) if n else 0.0,
+                "unsupported_claims": unsupported_total,
+                "mean_checklist_passed": round(sum(pass_counts) / n, 2) if n else 0.0,
+                "checklist_pass_rate": round(sum(pass_counts) / (n * len(PDSQI9_CHECKLIST_KEYS)), 4) if n else 0.0,
+            }
+        else:
+            mean = lambda k: round(sum(r[k] for r in rs) / len(rs), 2)
+            out[arm] = {
+                "cells": len(rs),
+                "accuracy": mean("accuracy"),
+                "completeness": mean("completeness"),
+                "relevance": mean("relevance"),
+                "harm": sum(bool(r.get("harm")) for r in rs),
+            }
     return out
 
 
 def arm_table(run_dir: Path) -> list[str]:
+    means = arm_means(run_dir)
+    profile = run_rubric_profile(run_dir)
+    if profile == NOTE_GENERATION_PROFILE or any("checklist_pass_rate" in m for m in means.values()):
+        lines = [
+            "| Arm | Charts | Factual Gate Pass | Unsupported Claims | PDSQI-9 Criteria (/8) | Criteria Pass Rate |",
+            "| --- | ---: | ---: | ---: | ---: | ---: |",
+        ]
+        for arm, m in means.items():
+            lines.append(
+                f"| {arm} | {m['cells']} | {m['factual_pass_rate']:.1%} | {m['unsupported_claims']} | "
+                f"{m['mean_checklist_passed']} | {m['checklist_pass_rate']:.1%} |"
+            )
+        return lines
     lines = [
         "| Arm | Cells | Accuracy | Completeness | Relevance | Harm |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for arm, m in arm_means(run_dir).items():
+    for arm, m in means.items():
         lines.append(
             f"| {arm} | {m['cells']} | {m['accuracy']} | {m['completeness']} | "
             f"{m['relevance']} | {m['harm']} |"
         )
     return lines
+
+
+def _effective_run_id(rd: Path) -> str:
+    meta_path = rd / "run_meta.json"
+    if meta_path.is_file():
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if isinstance(meta, dict) and isinstance(meta.get("run_id"), str) and meta["run_id"].strip():
+                return meta["run_id"].strip()
+        except (OSError, json.JSONDecodeError):
+            pass
+    return rd.name
 
 
 def run_judge_command(args: Any) -> int:
@@ -1177,17 +1419,33 @@ def run_judge_command(args: Any) -> int:
 
     args._judge_stamp = stamp
 
-    need_prep = pending is None or not (run_dir / "judge-cells.jsonl").is_file()
-    if args.blind and not any((run_dir / "judge-bundles").glob("*.jsonl")):
-        need_prep = True
-    if need_prep:
-        prep_cmd = [sys.executable, "-m", "clinical_eval_core.judge_prep", str(run_dir)]
-        if args.blind:
-            prep_cmd.append("--blind")
-        subprocess.run(prep_cmd, check=True, capture_output=True, text=True)
+    profile = run_rubric_profile(run_dir)
+    if profile == NOTE_GENERATION_PROFILE and not (run_dir / "results.jsonl").is_file():
+        cells_file = run_dir / "judge-cells.jsonl"
+        if not cells_file.is_file():
+            raise SystemExit(f"{run_dir}: missing judge-cells.jsonl for {NOTE_GENERATION_PROFILE}")
+        if args.blind and not any((run_dir / "judge-bundles").glob("*.jsonl")):
+            pre_cells = [
+                json.loads(ln)
+                for ln in cells_file.read_text(encoding="utf-8").splitlines()
+                if ln.strip()
+            ]
+            write_bundles(run_dir, pre_cells, _effective_run_id(run_dir))
+    else:
+        need_prep = pending is None or not (run_dir / "judge-cells.jsonl").is_file()
+        if args.blind and not any((run_dir / "judge-bundles").glob("*.jsonl")):
+            need_prep = True
+        if need_prep:
+            prep_cmd = [sys.executable, "-m", "clinical_eval_core.judge_prep", str(run_dir)]
+            if args.blind:
+                prep_cmd.append("--blind")
+            subprocess.run(prep_cmd, check=True, capture_output=True, text=True)
 
     actors = judge_passes(args, run_dir, out_dir, keep)
-    report_path = build_report(run_dir)
+    if profile == DEFAULT_RUBRIC_PROFILE or (run_dir / "results.jsonl").is_file():
+        report_path: Path | str = build_report(run_dir)
+    else:
+        report_path = run_dir / "judge.jsonl"
     j_sum = judge_summary(run_dir)
     title = "Added judges to" if adding else "Judged"
     lines = [

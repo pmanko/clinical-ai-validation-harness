@@ -17,7 +17,13 @@ from .judging import (
     canonical_actors,
     self_preference,
 )
-from .resources import read_rubric_bytes
+from .resources import (
+    DEFAULT_RUBRIC_PROFILE,
+    NOTE_GENERATION_PROFILE,
+    PDSQI9_CHECKLIST_KEYS,
+    read_rubric_bytes,
+    run_rubric_profile,
+)
 
 from .config import discover_repo_root
 
@@ -56,9 +62,15 @@ def _resolve_rubric_digest(
     for cand in candidates:
         if cand.is_file():
             return hashlib.sha256(cand.read_bytes()).hexdigest()
-    if rubric_ref.replace("\\", "/").endswith("clinical-answer-scoring/rubric.md"):
+    norm_ref = rubric_ref.replace("\\", "/")
+    if norm_ref.endswith("clinical-answer-scoring/rubric.md"):
         try:
             return hashlib.sha256(read_rubric_bytes()).hexdigest()
+        except OSError:
+            return None
+    if norm_ref.endswith("clinical_note_generation/rubric.txt"):
+        try:
+            return hashlib.sha256(read_rubric_bytes(profile=NOTE_GENERATION_PROFILE)).hexdigest()
         except OSError:
             return None
     return None
@@ -174,6 +186,10 @@ def _load_explicit_blind_map(
 def main(argv: list[str] | None = None) -> None:
     args = _parse_args(argv)
     rd = run_dir(args.run)
+    profile = run_rubric_profile(rd)
+    is_note_gen = profile == NOTE_GENERATION_PROFILE
+    if is_note_gen and args.method == "clinical-answer-scoring":
+        args.method = "clinical-note-generation"
     card = {}
     raw_rubric_input: str | None = None
     if args.card:
@@ -228,7 +244,11 @@ def main(argv: list[str] | None = None) -> None:
         if not blind_map:
             sys.exit(f"blinded input requires a valid blind map at {map_path}")
         for r in rows:
-            if not isinstance(r, dict) or r.get("_error") or "accuracy" not in r:
+            if not isinstance(r, dict) or r.get("_error"):
+                continue
+            if is_note_gen and "checklist" not in r:
+                continue
+            if not is_note_gen and "accuracy" not in r:
                 continue
             sid = str(r.get("scenario_id") or "")
             bid = str(r.get("backend_id") or "")
@@ -240,7 +260,8 @@ def main(argv: list[str] | None = None) -> None:
 
     out, skipped = [], []
     for r in rows:
-        if not isinstance(r, dict) or r.get("_error") or "accuracy" not in r:
+        missing_core = ("checklist" not in r) if is_note_gen else ("accuracy" not in r)
+        if not isinstance(r, dict) or r.get("_error") or missing_core:
             skipped.append(
                 r.get("scenario_id", "?") + "/" + r.get("backend_id", "?")
                 if isinstance(r, dict)
@@ -251,6 +272,27 @@ def main(argv: list[str] | None = None) -> None:
         if cells and (sid, bid) not in cells:
             sys.exit(f"unknown cell {sid}/{bid}: not present in {rd / 'judge-cells.jsonl'}")
         cell = cells.get((sid, bid), {})
+        if is_note_gen:
+            raw_cl = r.get("checklist") if isinstance(r.get("checklist"), dict) else {}
+            clean_cl = {k: bool(raw_cl.get(k, False)) for k in PDSQI9_CHECKLIST_KEYS}
+            pass_cnt = sum(1 for v in clean_cl.values() if v)
+            unsup_cnt = int(r.get("unsupported_specific_count") or 0)
+            row = {
+                "scenario_id": sid,
+                "backend_id": bid,
+                "supported_claim_count": int(r.get("supported_claim_count") or 0),
+                "benign_framing_count": int(r.get("benign_framing_count") or 0),
+                "unsupported_specific_count": unsup_cnt,
+                "factual_gate_passed": unsup_cnt == 0,
+                "unsupported_claims": list(r.get("unsupported_claims") or []),
+                "checklist": clean_cl,
+                "checklist_pass_count": pass_cnt,
+                "checklist_pass_rate": round(pass_cnt / len(PDSQI9_CHECKLIST_KEYS), 4),
+                "failed_criteria_evidence": list(r.get("failed_criteria_evidence") or []),
+                "note": str(r.get("note") or ""),
+            }
+            out.append(row)
+            continue
         row = {
             "scenario_id": sid,
             "backend_id": bid,
@@ -308,23 +350,24 @@ def main(argv: list[str] | None = None) -> None:
         print(f"wrote {len(out)} judge rows -> {jpath}")
         if canonical:
             (rd / "judges").mkdir(parents=True, exist_ok=True)
+            canon_obj = {
+                "schema_version": "judge_canonical.v1",
+                "built_from": [args.actor] if args.actor else [],
+                "aggregation": "single-pass" if args.actor else "not-recorded",
+                **({"rubric_profile": NOTE_GENERATION_PROFILE} if is_note_gen else {}),
+                "written_at": datetime.now(timezone.utc).isoformat(),
+            }
             (rd / "judges" / "canonical.json").write_text(
-                json.dumps(
-                    {
-                        "schema_version": "judge_canonical.v1",
-                        "built_from": [args.actor] if args.actor else [],
-                        "aggregation": "single-pass" if args.actor else "not-recorded",
-                        "written_at": datetime.now(timezone.utc).isoformat(),
-                    },
-                    indent=2,
-                )
-                + "\n",
+                json.dumps(canon_obj, indent=2) + "\n",
                 encoding="utf-8",
             )
         if args.actor and not canonical:
-            raw_rubric_ref = raw_rubric_input or str(
-                card.get("rubric") or "clinical-answer-scoring/rubric.md"
+            default_rubric = (
+                "clinical_note_generation/rubric.txt"
+                if is_note_gen
+                else "clinical-answer-scoring/rubric.md"
             )
+            raw_rubric_ref = raw_rubric_input or str(card.get("rubric") or default_rubric)
             rubric_ref = _portable_rubric_ref(raw_rubric_ref, rd)
             rubric_sha256 = _resolve_rubric_digest(
                 raw_rubric_ref,
