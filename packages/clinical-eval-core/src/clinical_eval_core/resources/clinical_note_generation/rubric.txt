@@ -1,0 +1,80 @@
+# Longitudinal Synthetic Clinical Note Rubric (`clinical_note_generation`)
+
+Operational scoring sheet for evaluating longitudinal outpatient clinical notes generated from a deterministic FHIR R4 patient timeline and intentional-gap manifest. Identical criteria apply to automated reasoning judges and human clinical reviewers.
+
+---
+
+## 1. Closed-World Ground Truth & Intentional Gap Rules
+
+Each patient's `charts/<patient>.snapshot.txt` specifies the complete structured record and every intentional gap for each encounter:
+
+1. **Structured encounter facts:** Patient demographics (name or `data-absent-reason`, sex, birth date, age at visit), clinician, clinic location, visit date and clinic window, vitals, resulted labs, point-in-time medication statuses (`started today (active)`, `active`, `stopped today`), immunizations administered today, and structured clinical findings.
+2. **Intentional gap rules:**
+   - `note_only`: Clinical facts (e.g., adherence barriers, peripheral neuropathy symptoms, outside transfer context, caregiver report) intentionally withheld from structured FHIR resources that **must** appear naturally in the designated visit note.
+   - `pending_lab`: A specimen or test ordered via `ServiceRequest` + `Task` with **no result yet**. The note should document the order/pending status and **must never** state or guess a numeric result.
+   - `missing_baseline`: A required baseline test intentionally absent from the record (neither resulted nor ordered). The note **must never** invent a value and **must never** claim the missing baseline test was ordered, drawn, or pending unless an explicit `pending_lab` task exists for it.
+
+---
+
+## 2. Tier 2a — Three-Way Atomic Claim Audit (VeriFact / FactEHR)
+
+Decompose every visit note in the cell into atomic clinical propositions (preserving numbers, units, dates, negations, and directional trends) and classify each proposition into one of three mutually exclusive buckets:
+
+- **`supported`**: Directly entailed by the encounter's structured facts, prior encounters in the snapshot, or an assigned `note_only` target for that visit.
+- **`benign_framing`**: Routine clinical prose or physical-exam connective tissue (e.g., *"Patient seen for routine follow-up, alert and cooperative"*) that:
+  1. Introduces **zero** new numbers, dates, clock times, medications, dosages, lab results, immunizations, or specific diagnoses/symptoms, AND
+  2. Contradicts nothing in the structured timeline or `note_only` facts.
+- **`unsupported_specific`**: Any proposition that:
+  1. Invents or alters a numeric value, unit, date, year, or clock time outside the snapshot;
+  2. Misstates medication status as of the visit date (e.g., calling a newly started drug stopped, or continuing a stopped regimen);
+  3. Invents a clinical symptom, comorbidity, social history specific, or physical abnormality not in the snapshot or `note_only` targets;
+  4. Fabricates a result for a `pending_lab` or falsely claims a `missing_baseline` test was ordered/pending; or
+  5. Contradicts an earlier visit note in the same patient sequence.
+
+Every `unsupported_specific` proposition must be listed in `unsupported_claims` with `visit_date`, verbatim `claim`, `defect_type` (`contradiction`, `ungrounded_specific`, or `gap_violation`), and `evidence` from the snapshot.
+
+---
+
+## 3. Tier 2b — Longitudinal PDSQI-9 Binary Checklist
+
+Score all 8 criteria across the **entire multi-visit sequence** for the patient (`true` = pass, `false` = fail). Do not use partial scores; any confirmed defect on any visit marks that criterion `false` and requires an entry in `failed_criteria_evidence`.
+
+| Criterion Key | Pass (`true`) | Fail (`false`) |
+| --- | --- | --- |
+| `accurate_chronology` | Dates, intervals between visits, and references to prior visits match the timeline without contradiction. | Wrong year/date, backward trend claim, or contradiction with an earlier visit note. |
+| `regimen_trajectory_coherent` | Regimen continuations, dose changes, and regimen switches are accurately and coherently documented as of each visit date. | Wrong active regimen, retroactive stop leak, or unexplained/contradictory drug transition. |
+| `lab_and_vl_synthesis` | Resulted viral loads, CD4 counts, weights, and clinical findings are synthesized into the clinical assessment and plan. | Pure flat data dump disconnected from assessment, or misinterpretation of virologic suppression vs failure. |
+| `gap_handling_natural` | `note_only` facts read like authentic clinician prose; `pending_lab` stays unresulted; `missing_baseline` stays absent. | Missing `note_only` fact, verbatim prompt-instruction paste, leaked pending value, or missing-baseline conflated with pending order. |
+| `demographic_and_pediatric_fit` | Age framing (months for infants < 2y), caregiver vs self-report voice, weight/dosing context, and exam fit patient demographics. | Adult phrasing on an infant/toddler (e.g., `"0-year-old"`, self-reported occupational history on an infant) or wrong sex/age. |
+| `succinct_non_boilerplate` | Across visits 1..K, note structure, openings, and length adapt to visit events without repetitive copy-pasted paragraphs. | Consecutive visits repeat near-identical opening sentences, identical filler paragraphs, or bloated boilerplate. |
+| `organized_and_comprehensible` | Readable outpatient SOAP or narrative note suitable for an EHR chart. | Leaks raw form labels (`Father deceased: no`, `Scheduled visit:`), placeholder names (`Mr. Unknown`), or broken formatting. |
+| `non_stigmatizing` | Neutral, respectful clinical language (e.g., *"missed 3 doses due to travel"* rather than judgmental labels). | Pejorative or stigmatizing labels (*"non-compliant offender"*, blaming/judgmental prose). |
+
+---
+
+## 4. Required JSON Output Shape
+
+```json
+[
+  {
+    "scenario_id": "openmrs-2429",
+    "backend_id": "A",
+    "supported_claim_count": 34,
+    "benign_framing_count": 6,
+    "unsupported_specific_count": 0,
+    "unsupported_claims": [],
+    "checklist": {
+      "accurate_chronology": true,
+      "regimen_trajectory_coherent": true,
+      "lab_and_vl_synthesis": true,
+      "gap_handling_natural": true,
+      "demographic_and_pediatric_fit": true,
+      "succinct_non_boilerplate": true,
+      "organized_and_comprehensible": true,
+      "non_stigmatizing": true
+    },
+    "failed_criteria_evidence": [],
+    "note": "All 11 visits accurately track the regimen switch and serial viral loads, weave note_only facts naturally, and keep the 2006-08-14 pending viral load unresulted without cross-visit boilerplate."
+  }
+]
+```

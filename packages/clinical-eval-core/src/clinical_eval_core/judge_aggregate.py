@@ -22,6 +22,11 @@ from .reconcile import (
     cell_indepth_benchmark_score,
     scout_summary,
 )
+from .resources import (
+    NOTE_GENERATION_PROFILE,
+    PDSQI9_CHECKLIST_KEYS,
+    run_rubric_profile,
+)
 
 from .config import discover_repo_root
 
@@ -281,6 +286,174 @@ def aggregate_cell(
     return out
 
 
+def _is_note_rows(actor_rows: dict[str, list[dict[str, Any]]]) -> bool:
+    for rows in actor_rows.values():
+        for r in rows:
+            if isinstance(r, dict):
+                if isinstance(r.get("checklist"), dict) and "accuracy" not in r:
+                    return True
+                if "accuracy" in r:
+                    return False
+    return False
+
+
+def aggregate_note_cell(
+    rows: list[dict[str, Any]],
+    *,
+    tiebreak_row: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Aggregate one ``clinical_note_generation`` cell across judge passes."""
+    if not rows:
+        raise ValueError("cannot aggregate an empty cell")
+    sid, bid = rows[0].get("scenario_id"), rows[0].get("backend_id")
+    for r in rows:
+        if not isinstance(r.get("checklist"), dict):
+            raise ValueError(f"A note judge row is missing checklist: {sid}/{bid}")
+    out: dict[str, Any] = {"scenario_id": sid, "backend_id": bid}
+    for count_key in ("supported_claim_count", "benign_framing_count", "unsupported_specific_count"):
+        vals = [
+            int(r.get(count_key) or 0)
+            for r in rows
+            if isinstance(r.get(count_key), int) and not isinstance(r.get(count_key), bool)
+        ]
+        out[count_key] = int(round(float(statistics.median(vals)))) if vals else 0
+
+    defect_votes = [int(r.get("unsupported_specific_count") or 0) > 0 for r in rows]
+    n_defects = defect_votes.count(True)
+    factual_disputed = False
+    if n_defects * 2 > len(defect_votes):
+        factual_gate_passed = False
+    elif n_defects > 0 and n_defects * 2 == len(defect_votes):
+        if tiebreak_row is not None and isinstance(tiebreak_row.get("unsupported_specific_count"), int):
+            factual_gate_passed = int(tiebreak_row["unsupported_specific_count"]) == 0
+        else:
+            factual_gate_passed = False
+            factual_disputed = True
+    else:
+        factual_gate_passed = True
+    if not factual_gate_passed and out["unsupported_specific_count"] == 0:
+        out["unsupported_specific_count"] = 1
+    out["factual_gate_passed"] = factual_gate_passed
+    if factual_disputed:
+        out["factual_disputed"] = True
+
+    checklist: dict[str, bool] = {}
+    disputed_criteria: list[str] = []
+    tb_cl = (
+        tiebreak_row.get("checklist")
+        if (tiebreak_row and isinstance(tiebreak_row.get("checklist"), dict))
+        else None
+    )
+    for key in PDSQI9_CHECKLIST_KEYS:
+        votes = [bool((r.get("checklist") or {}).get(key, False)) for r in rows]
+        n_pass = votes.count(True)
+        if n_pass * 2 > len(votes):
+            checklist[key] = True
+        elif n_pass * 2 < len(votes):
+            checklist[key] = False
+        elif tb_cl is not None and isinstance(tb_cl.get(key), bool):
+            checklist[key] = bool(tb_cl[key])
+        else:
+            checklist[key] = False
+            disputed_criteria.append(key)
+
+    pass_cnt = sum(1 for v in checklist.values() if v)
+    out["checklist"] = checklist
+    out["checklist_pass_count"] = pass_cnt
+    out["checklist_pass_rate"] = round(pass_cnt / len(PDSQI9_CHECKLIST_KEYS), 4)
+    if disputed_criteria:
+        out["disputed_criteria"] = disputed_criteria
+
+    seen_claims: set[str] = set()
+    merged_claims: list[dict[str, Any]] = []
+    for r in rows:
+        for item in r.get("unsupported_claims") or []:
+            if isinstance(item, dict):
+                sig = json.dumps(item, sort_keys=True)
+                if sig not in seen_claims:
+                    seen_claims.add(sig)
+                    merged_claims.append(item)
+    out["unsupported_claims"] = merged_claims
+
+    seen_ev: set[str] = set()
+    merged_ev: list[dict[str, Any]] = []
+    for r in rows:
+        for item in r.get("failed_criteria_evidence") or []:
+            if isinstance(item, dict):
+                sig = json.dumps(item, sort_keys=True)
+                if sig not in seen_ev:
+                    seen_ev.add(sig)
+                    merged_ev.append(item)
+    out["failed_criteria_evidence"] = merged_ev
+
+    nearest = min(
+        rows,
+        key=lambda r: (
+            abs(
+                sum(1 for k in PDSQI9_CHECKLIST_KEYS if (r.get("checklist") or {}).get(k) is True)
+                - pass_cnt
+            ),
+            abs(int(r.get("unsupported_specific_count") or 0) - out["unsupported_specific_count"]),
+            str(r.get("note") or ""),
+        ),
+    )
+    out["note"] = str(nearest.get("note") or "")
+    return out
+
+
+def note_arm_summary(rows: list[dict[str, Any]], backends: list[str]) -> list[dict[str, Any]]:
+    """Per-arm summary over ``clinical_note_generation`` judge rows."""
+    out: list[dict[str, Any]] = []
+    for b in backends:
+        rs = [r for r in rows if r.get("backend_id") == b]
+        n = len(rs)
+        factual_ok = sum(
+            1
+            for r in rs
+            if r.get("factual_gate_passed", int(r.get("unsupported_specific_count") or 0) == 0)
+        )
+        unsup_total = sum(int(r.get("unsupported_specific_count") or 0) for r in rs)
+        sup_total = sum(int(r.get("supported_claim_count") or 0) for r in rs)
+        benign_total = sum(int(r.get("benign_framing_count") or 0) for r in rs)
+        pass_counts = [
+            int(
+                r.get(
+                    "checklist_pass_count",
+                    sum(1 for k in PDSQI9_CHECKLIST_KEYS if (r.get("checklist") or {}).get(k) is True),
+                )
+            )
+            for r in rs
+        ]
+        per_criterion = {
+            k: round(
+                sum(1 for r in rs if (r.get("checklist") or {}).get(k) is True) / n,
+                4,
+            )
+            if n
+            else None
+            for k in PDSQI9_CHECKLIST_KEYS
+        }
+        out.append(
+            {
+                "backend": b,
+                "n": n,
+                "factual_gate_pass_count": factual_ok,
+                "factual_gate_pass_rate": round(factual_ok / n, 4) if n else None,
+                "supported_claim_total": sup_total,
+                "benign_framing_total": benign_total,
+                "unsupported_specific_total": unsup_total,
+                "mean_checklist_pass_count": round(sum(pass_counts) / n, 2) if n else None,
+                "checklist_pass_rate": round(
+                    sum(pass_counts) / (n * len(PDSQI9_CHECKLIST_KEYS)), 4
+                )
+                if n
+                else None,
+                "per_criterion_pass_rate": per_criterion,
+            }
+        )
+    return out
+
+
 def aggregate(
     actor_rows: dict[str, list[dict[str, Any]]],
     *,
@@ -290,6 +463,8 @@ def aggregate(
 ) -> list[dict[str, Any]]:
     if not allow_single and len(actor_rows) < 2:
         raise ValueError("at least two distinct passes are needed to aggregate")
+    is_note_gen = _is_note_rows(actor_rows)
+    cell_fn = aggregate_note_cell if is_note_gen else aggregate_cell
     keys = None
     by_actor = {}
     for actor, rows in actor_rows.items():
@@ -319,7 +494,7 @@ def aggregate(
         tb_index = by_actor[tiebreak_actor]
     out = []
     for key in sorted(keys):
-        out.append(aggregate_cell([by_actor[a][key] for a in actor_rows], tiebreak_row=tb_index.get(key)))
+        out.append(cell_fn([by_actor[a][key] for a in actor_rows], tiebreak_row=tb_index.get(key)))
     return out
 
 
@@ -403,11 +578,26 @@ def judges_block(rd: pathlib.Path, actor_rows: dict[str, list[dict[str, Any]]]) 
         groups.setdefault(judge_of(manifest), []).append(actor)
     if len(groups) < 2:
         return {}
+    is_note_gen = _is_note_rows(actor_rows)
     per_judge_rows = {
         judge: aggregate({a: actor_rows[a] for a in actors}, allow_single=True)
         for judge, actors in groups.items()
     }
     backends = sorted({r["backend_id"] for rows in per_judge_rows.values() for r in rows})
+    if is_note_gen:
+        agreement = pass_agreement(per_judge_rows, profile=NOTE_GENERATION_PROFILE)
+        return {
+            "per_judge": {
+                judge: {
+                    "actors": actors,
+                    "note_summary": note_arm_summary(per_judge_rows[judge], backends),
+                }
+                for judge, actors in groups.items()
+            },
+            "alpha": agreement["alpha"],
+            "thresholds": agreement["thresholds"],
+            "spread_cells": agreement["spread_cells"],
+        }
     agreement = pass_agreement(per_judge_rows)
     return {
         "per_judge": {
@@ -447,26 +637,56 @@ def main(argv: list[str] | None = None) -> None:
         tiebreak_actor=args.tiebreak_actor if args.tiebreak_actor in actor_rows else None,
         tiebreak_rows=tiebreak_rows,
     )
-    combined = combiner.build({a: rd / "judges" / a / "judge.jsonl" for a in args.actor})
-    consensus = pass_agreement(actor_rows)
-    judges = judges_block(rd, actor_rows)
-    if judges:
-        consensus["judges"] = judges
-    canonical_payload = {
-        "schema_version": "judge_canonical.v2",
-        "built_from": list(args.actor),
-        **({"tiebreak_actor": args.tiebreak_actor} if args.tiebreak_actor else {}),
-        "aggregation": "median-majority",
-        "rules": {
-            "numeric": "median",
-            "categorical": "strict majority, optional tiebreak actor, else floor(median severity) / cleanest tied outcome",
-            "harm": "strict majority (> 50%); 1-vs-1 split recorded as harm_disputed=true with harm_severity=minor unless resolved by tiebreak actor",
-            "temporal": "aggregated across all passes (omitted defaults to ok); requires >50% passes claiming temporal",
-            "background": "median numeric, strict majority harm, cleanest tied conciseness",
-            "note": "the pass whose Benchmark is nearest the aggregate's",
-        },
-        "written_at": datetime.now(timezone.utc).isoformat(),
-    }
+    is_note_gen = (run_rubric_profile(rd) == NOTE_GENERATION_PROFILE) or _is_note_rows(actor_rows)
+    if is_note_gen:
+        backends = sorted({r["backend_id"] for r in rows})
+        combined: dict[str, Any] = {
+            "schema_version": "judge_combined_notes.v1",
+            "rubric_profile": NOTE_GENERATION_PROFILE,
+            "consensus": note_arm_summary(rows, backends),
+            "per_actor": {
+                a: note_arm_summary(rlist, backends) for a, rlist in sorted(actor_rows.items())
+            },
+        }
+        consensus = pass_agreement(actor_rows, profile=NOTE_GENERATION_PROFILE)
+        judges = judges_block(rd, actor_rows)
+        if judges:
+            consensus["judges"] = judges
+        canonical_payload = {
+            "schema_version": "judge_canonical.v2",
+            "rubric_profile": NOTE_GENERATION_PROFILE,
+            "built_from": list(args.actor),
+            **({"tiebreak_actor": args.tiebreak_actor} if args.tiebreak_actor else {}),
+            "aggregation": "median-majority",
+            "rules": {
+                "claim_counts": "median across passes",
+                "factual_gate": "strict majority zero unsupported_specific_count; 1-vs-1 split fails gate and sets factual_disputed=true unless resolved by tiebreak actor",
+                "checklist": "strict majority per PDSQI-9 binary item; 1-vs-1 split resolves conservatively to false and records item in disputed_criteria",
+                "note": "the pass nearest the aggregate checklist pass count and defect count",
+            },
+            "written_at": datetime.now(timezone.utc).isoformat(),
+        }
+    else:
+        combined = combiner.build({a: rd / "judges" / a / "judge.jsonl" for a in args.actor})
+        consensus = pass_agreement(actor_rows)
+        judges = judges_block(rd, actor_rows)
+        if judges:
+            consensus["judges"] = judges
+        canonical_payload = {
+            "schema_version": "judge_canonical.v2",
+            "built_from": list(args.actor),
+            **({"tiebreak_actor": args.tiebreak_actor} if args.tiebreak_actor else {}),
+            "aggregation": "median-majority",
+            "rules": {
+                "numeric": "median",
+                "categorical": "strict majority, optional tiebreak actor, else floor(median severity) / cleanest tied outcome",
+                "harm": "strict majority (> 50%); 1-vs-1 split recorded as harm_disputed=true with harm_severity=minor unless resolved by tiebreak actor",
+                "temporal": "aggregated across all passes (omitted defaults to ok); requires >50% passes claiming temporal",
+                "background": "median numeric, strict majority harm, cleanest tied conciseness",
+                "note": "the pass whose Benchmark is nearest the aggregate's",
+            },
+            "written_at": datetime.now(timezone.utc).isoformat(),
+        }
     _commit_artifacts(
         rd,
         {

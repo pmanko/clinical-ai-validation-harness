@@ -22,9 +22,14 @@ from typing import Any
 from .judging import judge_summary
 from .report import build_report
 from .resources import (
+    DEFAULT_RUBRIC_PROFILE,
+    NOTE_GENERATION_PROFILE,
+    PDSQI9_CHECKLIST_KEYS,
+    profile_brief_relpath,
     read_judge_brief_bytes,
     read_judge_brief_text,
     read_rubric_bytes,
+    run_rubric_profile,
 )
 
 from .config import discover_repo_root
@@ -35,6 +40,7 @@ DEFAULT_JUDGE_SETTINGS = {
     "claude": ("claude-sonnet-5-5", "medium"),
     "codex": ("gpt-6.1-sol", "medium"),
     "gemini": ("unrecorded", "unrecorded"),
+    "agy": ("gemini-4-hydrogen-medium", "medium"),
     "human": ("human", ""),
 }
 
@@ -84,6 +90,11 @@ _AGENT_ENV_ALLOWLIST: dict[str, tuple[str, ...]] = {
         "GOOGLE_GENAI_USE_VERTEXAI",
         "GOOGLE_CLOUD_PROJECT",
         "GOOGLE_CLOUD_LOCATION",
+    ),
+    "agy": (
+        "AGY_ACCOUNT",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
     ),
     "human": (),
 }
@@ -369,23 +380,57 @@ def _expected_session_cells(cells_path: Path) -> list[tuple[str, str]]:
     return expected
 
 
-def _validate_session_rows(rows: Any, expected: list[tuple[str, str]]) -> list[dict[str, Any]]:
+def _validate_session_rows(
+    rows: Any,
+    expected: list[tuple[str, str]],
+    *,
+    profile: str = DEFAULT_RUBRIC_PROFILE,
+) -> list[dict[str, Any]]:
     if not isinstance(rows, list) or not rows:
         raise ValueError("verdict JSON must be a non-empty list of cell rows")
     seen: list[tuple[str, str]] = []
     for idx, row in enumerate(rows):
         if not isinstance(row, dict):
             raise ValueError(f"row {idx} is not an object")
-        for req in ("scenario_id", "backend_id", "accuracy"):
-            if req not in row:
-                raise ValueError(f"row {idx} is missing {req!r}")
-        for axis in ("accuracy", "completeness", "relevance"):
-            if axis in row:
-                val = row[axis]
-                if isinstance(val, bool) or not isinstance(val, (int, float)):
-                    raise ValueError(f"row {idx} {axis!r} must be numeric")
-        if "harm" in row and not isinstance(row["harm"], bool):
-            raise ValueError(f"row {idx} 'harm' must be boolean")
+        if profile == NOTE_GENERATION_PROFILE:
+            for req in (
+                "scenario_id",
+                "backend_id",
+                "supported_claim_count",
+                "benign_framing_count",
+                "unsupported_specific_count",
+                "checklist",
+            ):
+                if req not in row:
+                    raise ValueError(f"row {idx} is missing {req!r}")
+            for count_key in (
+                "supported_claim_count",
+                "benign_framing_count",
+                "unsupported_specific_count",
+            ):
+                c_val = row[count_key]
+                if isinstance(c_val, bool) or not isinstance(c_val, int) or c_val < 0:
+                    raise ValueError(f"row {idx} {count_key!r} must be a non-negative integer")
+            checklist = row["checklist"]
+            if not isinstance(checklist, dict):
+                raise ValueError(f"row {idx} 'checklist' must be an object")
+            for c_key in PDSQI9_CHECKLIST_KEYS:
+                if c_key not in checklist or not isinstance(checklist[c_key], bool):
+                    raise ValueError(f"row {idx} checklist[{c_key!r}] must be boolean")
+            for list_key in ("unsupported_claims", "failed_criteria_evidence"):
+                if list_key in row and not isinstance(row[list_key], list):
+                    raise ValueError(f"row {idx} {list_key!r} must be a list")
+        else:
+            for req in ("scenario_id", "backend_id", "accuracy"):
+                if req not in row:
+                    raise ValueError(f"row {idx} is missing {req!r}")
+            for axis in ("accuracy", "completeness", "relevance"):
+                if axis in row:
+                    val = row[axis]
+                    if isinstance(val, bool) or not isinstance(val, (int, float)):
+                        raise ValueError(f"row {idx} {axis!r} must be numeric")
+            if "harm" in row and not isinstance(row["harm"], bool):
+                raise ValueError(f"row {idx} 'harm' must be boolean")
         seen.append((str(row["scenario_id"]), str(row["backend_id"])))
     if len(set(seen)) != len(seen):
         raise ValueError("duplicate (scenario_id, backend_id) in verdict rows")
@@ -575,7 +620,12 @@ def _remove_session_inputs(session_dir: Path) -> None:
 
 
 def _prepare_blind_session_dir(
-    run_dir: Path, out_dir: Path, tag: str, bundle: Path
+    run_dir: Path,
+    out_dir: Path,
+    tag: str,
+    bundle: Path,
+    *,
+    profile: str = DEFAULT_RUBRIC_PROFILE,
 ) -> tuple[Path, Path]:
     """Create a read-only bounded directory with only this session's bundle, cell Markdown files, rubric, and chart snapshots."""
     if bundle.is_symlink():
@@ -612,7 +662,7 @@ def _prepare_blind_session_dir(
     session_dir.mkdir(parents=True, exist_ok=True)
     staged_bundle = session_dir / bundle.name
     shutil.copy2(bundle, staged_bundle)
-    (session_dir / "rubric.md").write_bytes(read_rubric_bytes())
+    (session_dir / "rubric.md").write_bytes(read_rubric_bytes(profile=profile))
 
     cells_dir = session_dir / "cells"
     cells_dir.mkdir(parents=True, exist_ok=True)
@@ -752,6 +802,29 @@ def run_judge_role(
         cmd.extend(["-p", "Follow the instructions given on stdin."])
         with prompt_file.open("rb") as stdin_fh, out.open("w", encoding="utf-8") as stdout_fh:
             rc = subprocess.run(cmd, cwd=workdir, stdin=stdin_fh, stdout=stdout_fh, env=eff_env).returncode
+    elif agent == "agy":
+        try:
+            version = subprocess.run(
+                ["agy", "--version"], capture_output=True, text=True, env=eff_env
+            ).stdout.splitlines()[0]
+        except Exception:
+            version = ""
+        cmd = [
+            "agy",
+            "--disable-slash-commands",
+            "--sandbox",
+            "--mode",
+            "plan",
+            "--add-dir",
+            str(workdir),
+        ]
+        if model and model != "unrecorded":
+            cmd.extend(["--model", model])
+        if reasoning and reasoning != "unrecorded":
+            cmd.extend(["--effort", reasoning])
+        cmd.extend(["-p", full_prompt])
+        with out.open("w", encoding="utf-8") as stdout_fh:
+            rc = subprocess.run(cmd, cwd=workdir, stdout=stdout_fh, env=eff_env).returncode
     elif agent == "human":
         if not out.is_file() or out.stat().st_size == 0:
             print(f"judge: read {prompt_file}, work in {workdir}, write your answer to {out}, then re-run.")
@@ -779,18 +852,25 @@ def run_judge_role(
     return out.read_text(encoding="utf-8")
 
 
-def judge_card(answer: Path, pass_index: int, passes: int) -> Path:
+def judge_card(
+    answer: Path,
+    pass_index: int,
+    passes: int,
+    *,
+    profile: str = DEFAULT_RUBRIC_PROFILE,
+) -> Path:
     """Attach `brief_sha256`, `brief_path`, `pass_index`, and `passes` to the session card."""
     session = json.loads(answer.with_suffix(".md.card.json").read_text(encoding="utf-8"))
-    brief_bytes = read_judge_brief_bytes()
-    session.update(
-        {
-            "brief_sha256": hashlib.sha256(brief_bytes).hexdigest(),
-            "brief_path": ".claude/skills/clinical-answer-scoring/judge.md",
-            "pass_index": pass_index,
-            "passes": passes,
-        }
-    )
+    brief_bytes = read_judge_brief_bytes(profile=profile)
+    extra: dict[str, Any] = {
+        "brief_sha256": hashlib.sha256(brief_bytes).hexdigest(),
+        "brief_path": profile_brief_relpath(profile),
+        "pass_index": pass_index,
+        "passes": passes,
+    }
+    if profile == NOTE_GENERATION_PROFILE:
+        extra["rubric"] = "clinical_note_generation/rubric.txt"
+    session.update(extra)
     card = answer.with_suffix(".card.json")
     card.write_text(json.dumps(session, indent=1), encoding="utf-8")
     return card
@@ -814,6 +894,8 @@ def _try_reuse_session(
     expected: list[tuple[str, str]],
     judge: dict[str, Any],
     env: dict[str, str] | None,
+    *,
+    profile: str = DEFAULT_RUBRIC_PROFILE,
 ) -> list[dict[str, Any]] | None:
     """Return validated rows from an existing cached session output matching this judge identity."""
     card_path = Path(f"{out}.card.json")
@@ -831,7 +913,9 @@ def _try_reuse_session(
         )
         if got_identity != exp_identity:
             return None
-        return _validate_session_rows(last_json(out.read_text(encoding="utf-8")), expected)
+        return _validate_session_rows(
+            last_json(out.read_text(encoding="utf-8")), expected, profile=profile
+        )
     except (OSError, json.JSONDecodeError, ValueError, SystemExit):
         return None
 
@@ -848,7 +932,8 @@ def judge_sessions(
 ) -> tuple[Path, Path]:
     """Run one pass of one judge across `judge-cells.jsonl` or blinded `judge-bundles/*.jsonl`."""
     base = out_dir / f"{tag}.md"
-    brief = read_judge_brief_text()
+    profile = run_rubric_profile(run_dir)
+    brief = read_judge_brief_text(profile=profile)
     env = {
         k: str(v)
         for k, v in (("REVIEW_MODEL", judge.get("model")), ("REVIEW_REASONING", judge.get("effort")))
@@ -914,9 +999,9 @@ def judge_sessions(
     def one(session: tuple[Path, str, Path, Path]) -> list[dict[str, Any]]:
         out, prompt, workdir, cells_path = session
         expected = _expected_session_cells(cells_path)
-        _prepare_blind_session_dir(run_dir, out_dir, tag, cells_path)
+        _prepare_blind_session_dir(run_dir, out_dir, tag, cells_path, profile=profile)
         if can_resume_cached:
-            cached = _try_reuse_session(out, expected, judge, env)
+            cached = _try_reuse_session(out, expected, judge, env, profile=profile)
             if cached is not None:
                 _remove_session_inputs(workdir)
                 return cached
@@ -932,7 +1017,7 @@ def judge_sessions(
                 )
             try:
                 answer = run_judge_role(args, workdir, attempt_prompt, out, agent=str(judge["agent"]), env=env)
-                rows = _validate_session_rows(last_json(answer), expected)
+                rows = _validate_session_rows(last_json(answer), expected, profile=profile)
                 _remove_session_inputs(workdir)
                 return rows
             except SystemExit as e:
@@ -991,7 +1076,7 @@ def judge_sessions(
         "blinded": blind,
     }
     base.with_suffix(".md.card.json").write_text(json.dumps(merged, indent=1), encoding="utf-8")
-    return rows_path, judge_card(base, pass_index=pass_index, passes=passes)
+    return rows_path, judge_card(base, pass_index=pass_index, passes=passes, profile=profile)
 
 
 def judge_passes(
@@ -1107,7 +1192,7 @@ def judge_passes(
 
 
 def arm_means(run_dir: Path) -> dict[str, dict[str, Any]]:
-    """Each arm's judged cell count, mean scores, and harm flags."""
+    """Each arm's judged cell count, mean scores, and harm or defect flags."""
     judge_file = run_dir / "judge.jsonl"
     if not judge_file.is_file():
         return {}
@@ -1116,26 +1201,63 @@ def arm_means(run_dir: Path) -> dict[str, dict[str, Any]]:
         for line in judge_file.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    profile = run_rubric_profile(run_dir)
     out: dict[str, dict[str, Any]] = {}
     for arm in sorted({r["backend_id"] for r in judged}):
         rs = [r for r in judged if r["backend_id"] == arm]
-        mean = lambda k: round(sum(r[k] for r in rs) / len(rs), 2)
-        out[arm] = {
-            "cells": len(rs),
-            "accuracy": mean("accuracy"),
-            "completeness": mean("completeness"),
-            "relevance": mean("relevance"),
-            "harm": sum(bool(r.get("harm")) for r in rs),
-        }
+        if profile == NOTE_GENERATION_PROFILE or (rs and "checklist" in rs[0] and "accuracy" not in rs[0]):
+            n = len(rs)
+            factual_ok = sum(
+                1 for r in rs if r.get("factual_gate_passed", int(r.get("unsupported_specific_count") or 0) == 0)
+            )
+            unsupported_total = sum(int(r.get("unsupported_specific_count") or 0) for r in rs)
+            pass_counts = [
+                int(
+                    r.get(
+                        "checklist_pass_count",
+                        sum(1 for k in PDSQI9_CHECKLIST_KEYS if (r.get("checklist") or {}).get(k) is True),
+                    )
+                )
+                for r in rs
+            ]
+            out[arm] = {
+                "cells": n,
+                "factual_pass_rate": round(factual_ok / n, 4) if n else 0.0,
+                "unsupported_claims": unsupported_total,
+                "mean_checklist_passed": round(sum(pass_counts) / n, 2) if n else 0.0,
+                "checklist_pass_rate": round(sum(pass_counts) / (n * len(PDSQI9_CHECKLIST_KEYS)), 4) if n else 0.0,
+            }
+        else:
+            mean = lambda k: round(sum(r[k] for r in rs) / len(rs), 2)
+            out[arm] = {
+                "cells": len(rs),
+                "accuracy": mean("accuracy"),
+                "completeness": mean("completeness"),
+                "relevance": mean("relevance"),
+                "harm": sum(bool(r.get("harm")) for r in rs),
+            }
     return out
 
 
 def arm_table(run_dir: Path) -> list[str]:
+    means = arm_means(run_dir)
+    profile = run_rubric_profile(run_dir)
+    if profile == NOTE_GENERATION_PROFILE or any("checklist_pass_rate" in m for m in means.values()):
+        lines = [
+            "| Arm | Charts | Factual Gate Pass | Unsupported Claims | PDSQI-9 Criteria (/8) | Criteria Pass Rate |",
+            "| --- | ---: | ---: | ---: | ---: | ---: |",
+        ]
+        for arm, m in means.items():
+            lines.append(
+                f"| {arm} | {m['cells']} | {m['factual_pass_rate']:.1%} | {m['unsupported_claims']} | "
+                f"{m['mean_checklist_passed']} | {m['checklist_pass_rate']:.1%} |"
+            )
+        return lines
     lines = [
         "| Arm | Cells | Accuracy | Completeness | Relevance | Harm |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for arm, m in arm_means(run_dir).items():
+    for arm, m in means.items():
         lines.append(
             f"| {arm} | {m['cells']} | {m['accuracy']} | {m['completeness']} | "
             f"{m['relevance']} | {m['harm']} |"
@@ -1187,7 +1309,11 @@ def run_judge_command(args: Any) -> int:
         subprocess.run(prep_cmd, check=True, capture_output=True, text=True)
 
     actors = judge_passes(args, run_dir, out_dir, keep)
-    report_path = build_report(run_dir)
+    profile = run_rubric_profile(run_dir)
+    if profile == DEFAULT_RUBRIC_PROFILE or (run_dir / "results.jsonl").is_file():
+        report_path: Path | str = build_report(run_dir)
+    else:
+        report_path = run_dir / "judge.jsonl"
     j_sum = judge_summary(run_dir)
     title = "Added judges to" if adding else "Judged"
     lines = [

@@ -1,0 +1,429 @@
+"""Tests for synthetic clinical note evaluation extensions in `clinical_eval_core`."""
+
+from __future__ import annotations
+
+from argparse import Namespace
+import json
+from pathlib import Path
+import stat
+import subprocess
+import sys
+
+import pytest
+
+from clinical_eval_core.adjudicate import ppi_mean, sample_cells
+from clinical_eval_core.agreement import gwet_ac1, pass_agreement
+from clinical_eval_core.blinding import write_bundles
+import clinical_eval_core.judge_runner as jr
+from clinical_eval_core.judge_runner import (
+    _minimal_judge_env,
+    _validate_session_rows,
+    run_judge_command,
+    run_judge_role,
+)
+from clinical_eval_core.judging import judge_card_line, self_preference
+from clinical_eval_core.note_eval import compile_note_eval_report, score_tier1_check_precision
+from clinical_eval_core.pairwise import (
+    bradley_terry_scores,
+    build_swapped_pairs,
+    pairwise_summary,
+    resolve_swapped_verdicts,
+    score_reverse_extraction,
+    stage_blind_extraction_dir,
+)
+from clinical_eval_core.resources import (
+    NOTE_GENERATION_PROFILE,
+    PDSQI9_CHECKLIST_KEYS,
+    read_judge_brief_text,
+    read_rubric_text,
+    run_rubric_profile,
+)
+
+
+def _all_true_checklist(**overrides: bool) -> dict[str, bool]:
+    base = {k: True for k in PDSQI9_CHECKLIST_KEYS}
+    base.update(overrides)
+    return base
+
+
+def test_gwet_ac1_handles_high_prevalence_and_unanimous_binary_agreement() -> None:
+    # Unanimous True across 5 units with explicit binary scale -> 1.0 (where alpha is None)
+    unanimous = [[True, True, True] for _ in range(5)]
+    assert gwet_ac1(unanimous, categories=(True, False)) == 1.0
+
+    # High-prevalence case (9/10 agree True, 1/10 split): AC1 stays high (~0.89), resisting kappa collapse
+    skewed = [[True, True] for _ in range(9)] + [[True, False]]
+    ac1 = gwet_ac1(skewed, categories=(True, False))
+    assert ac1 == 0.89
+
+    # Random 50/50 split -> 0.0
+    chance = [[True, True], [False, False], [True, False], [False, True]]
+    assert gwet_ac1(chance, categories=(True, False)) == 0.0
+
+
+def test_agy_judge_role_enforces_plan_sandbox_and_family_detection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorded: list[tuple[list[str], dict[str, str]]] = []
+    monkeypatch.setenv("GITHUB_TOKEN", "secret-gh")
+    monkeypatch.setenv("AGY_ACCOUNT", "work-acct")
+
+    def fake_run(cmd, *, cwd=None, stdin=None, stdout=None, stderr=None, env=None, capture_output=False, text=False):
+        cmd_list = [str(c) for c in cmd]
+        if "--version" in cmd_list:
+            return subprocess.CompletedProcess(cmd_list, 0, stdout="1.6.0\n", stderr="")
+        recorded.append((cmd_list, dict(env or {})))
+        if stdout is not None:
+            stdout.write("```json\n[]\n```\n")
+            stdout.flush()
+        return subprocess.CompletedProcess(cmd_list, 0)
+
+    monkeypatch.setattr(jr.subprocess, "run", fake_run)
+    workdir = tmp_path / "work"
+    workdir.mkdir()
+    out_agy = tmp_path / "agy.md"
+    ans = run_judge_role(
+        Namespace(),
+        workdir,
+        "Score notes",
+        out_agy,
+        agent="agy",
+        env={"REVIEW_MODEL": "gemini-4-hydrogen-high", "REVIEW_REASONING": "high"},
+    )
+    assert "```json" in ans
+    cmd, env = recorded[-1]
+    assert cmd[0] == "agy"
+    assert "--sandbox" in cmd
+    assert "--disable-slash-commands" in cmd
+    assert "--mode" in cmd and cmd[cmd.index("--mode") + 1] == "plan"
+    assert "--model" in cmd and cmd[cmd.index("--model") + 1] == "gemini-4-hydrogen-high"
+    assert "--effort" in cmd and cmd[cmd.index("--effort") + 1] == "high"
+    assert "GITHUB_TOKEN" not in env
+    assert env.get("AGY_ACCOUNT") == "work-acct"
+
+    card = json.loads(Path(f"{out_agy}.card.json").read_text(encoding="utf-8"))
+    assert judge_card_line(card) == "gemini-4-hydrogen-high, reasoning high, Antigravity CLI 1.6.0"
+
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "run_meta.json").write_text(
+        json.dumps(
+            {
+                "run_id": "r1",
+                "backends": {
+                    "gemma_local": {"modelName": "gemma-4-26b-a4b-it"},
+                    "sonnet_cli": {"modelName": "claude-sonnet-5-5"},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    sp = self_preference(card, run_dir)
+    assert sp["judge_family"] == "google"
+    assert sp["self_preference_risk"] is True
+    assert sp["self_preference_arms"] == ["gemma_local"]
+
+
+def test_note_generation_profile_end_to_end_blind_multi_judge_and_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert "PDSQI-9" in read_rubric_text(NOTE_GENERATION_PROFILE)
+    assert "supported_claim_count" in read_judge_brief_text(NOTE_GENERATION_PROFILE)
+
+    run_dir = tmp_path / "note-run"
+    (run_dir / "charts").mkdir(parents=True)
+    (run_dir / "charts" / "pt-1.snapshot.txt").write_text("Structured HIV timeline", encoding="utf-8")
+    (run_dir / "run_meta.json").write_text(
+        json.dumps(
+            {
+                "run_id": "note-run",
+                "rubric_profile": NOTE_GENERATION_PROFILE,
+                "backends": {
+                    "gemma_26b": {"modelName": "gemma-4-26b-a4b-it"},
+                    "sonnet": {"modelName": "claude-sonnet-5-5"},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert run_rubric_profile(run_dir) == NOTE_GENERATION_PROFILE
+
+    cells = [
+        {
+            "scenario_id": "pt-1",
+            "backend_id": "gemma_26b",
+            "snapshot_file": "charts/pt-1.snapshot.txt",
+            "answer_section": "Visit 1: TDF/3TC/DTG active. Missed 2 doses.",
+            "tier1_flags": {"drift_failed": True, "hygiene_failed": False},
+        },
+        {
+            "scenario_id": "pt-1",
+            "backend_id": "sonnet",
+            "snapshot_file": "charts/pt-1.snapshot.txt",
+            "answer_section": "Visit 1: TDF/3TC/DTG continued, viral load pending.",
+            "tier1_flags": {"drift_failed": False, "hygiene_failed": False},
+        },
+    ]
+    (run_dir / "judge-cells.jsonl").write_text(
+        "\n".join(json.dumps(c) for c in cells) + "\n", encoding="utf-8"
+    )
+    (run_dir / "tier1-metrics.json").write_text(
+        json.dumps(
+            {
+                "arms": {
+                    "gemma_26b": {
+                        "total_notes": 4,
+                        "fhir_errors": 0,
+                        "drift_pass_rate": 1.0,
+                        "hygiene_pass_rate": 1.0,
+                        "note_only_verbatim_count": 0,
+                        "note_only_cue_shortcut_rate": 0.0,
+                        "mean_intra_patient_3gram_overlap": 0.08,
+                        "opening_bigram_entropy_bits": 2.0,
+                        "mean_latency_ms": 2100,
+                        "projected_full_release_cost_usd": 0.0,
+                    },
+                    "sonnet": {
+                        "total_notes": 4,
+                        "fhir_errors": 0,
+                        "drift_pass_rate": 1.0,
+                        "hygiene_pass_rate": 1.0,
+                        "note_only_verbatim_count": 0,
+                        "note_only_cue_shortcut_rate": 0.0,
+                        "mean_intra_patient_3gram_overlap": 0.05,
+                        "opening_bigram_entropy_bits": 2.0,
+                        "mean_latency_ms": 5400,
+                        "projected_full_release_cost_usd": 18.0,
+                    },
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    write_bundles(run_dir, cells, "note-run")
+    blind_map = json.loads((run_dir / "judge-blind-map.json").read_text(encoding="utf-8"))["scenarios"]["pt-1"]
+    letter_for = {arm: letter for letter, arm in blind_map.items()}
+
+    def fake_judge_role(args, workdir, prompt, out, *, agent, env=None):
+        rows = [
+            {
+                "scenario_id": "pt-1",
+                "backend_id": letter_for["sonnet"],
+                "supported_claim_count": 12,
+                "benign_framing_count": 2,
+                "unsupported_specific_count": 0,
+                "unsupported_claims": [],
+                "checklist": _all_true_checklist(),
+                "failed_criteria_evidence": [],
+                "note": "Clean longitudinal sequence.",
+            },
+            {
+                "scenario_id": "pt-1",
+                "backend_id": letter_for["gemma_26b"],
+                "supported_claim_count": 10,
+                "benign_framing_count": 2,
+                "unsupported_specific_count": 1,
+                "unsupported_claims": [
+                    {
+                        "visit_date": "2006-05-10",
+                        "claim": "Viral load 400 copies/mL",
+                        "defect_type": "gap_violation",
+                        "evidence": "VL pending on 2006-05-10",
+                    }
+                ],
+                "checklist": _all_true_checklist(gap_handling_natural=False),
+                "failed_criteria_evidence": [
+                    {
+                        "criterion": "gap_handling_natural",
+                        "visit_date": "2006-05-10",
+                        "quote": "Viral load 400 copies/mL",
+                        "reason": "Pending lab given a numeric value.",
+                    }
+                ],
+                "note": "Leaked pending viral load value.",
+            },
+        ]
+        text = "```json\n" + json.dumps(rows, indent=2) + "\n```\n"
+        out.write_text(text, encoding="utf-8")
+        Path(f"{out}.card.json").write_text(
+            json.dumps(
+                {
+                    "agent": agent,
+                    "agent_version": "1.0",
+                    "model": (env or {}).get("REVIEW_MODEL", "m"),
+                    "reasoning_effort": (env or {}).get("REVIEW_REASONING", "high"),
+                    "sampling": "provider default",
+                    "role": "judge",
+                    "started_at": "2026-12-18T00:00:00Z",
+                    "finished_at": "2026-12-18T00:00:05Z",
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        return text
+
+    monkeypatch.setattr(jr, "run_judge_role", fake_judge_role)
+    rc = run_judge_command(
+        Namespace(
+            run_dir=str(run_dir),
+            judges=["codex:gpt-6.1-sol:high", "agy:gemini-4-hydrogen-high:high"],
+            judge_passes=1,
+            agent="codex",
+            blind=True,
+            add=False,
+            work_dir=None,
+        )
+    )
+    assert rc == 0
+
+    compiled = compile_note_eval_report(run_dir)
+    assert compiled["ordered_arms"] == ["sonnet", "gemma_26b"]
+    cp = compiled["tier1_check_precision"]["drift_vs_factual_defect"]
+    assert cp["precision"] == 1.0
+    assert cp["fault_recall"] == 1.0
+    triage = compiled["tier3_adjudication"]["triage_queue"]
+    assert triage[0]["backend_id"] == "gemma_26b"
+    assert "unsupported-claim" in triage[0]["why_selected"]
+    assert (run_dir / "note-eval-report.md").is_file()
+
+
+def test_position_swapped_pairwise_and_blind_reverse_extraction(tmp_path: Path) -> None:
+    cells = [
+        {
+            "scenario_id": "pt-1",
+            "backend_id": "arm_strong",
+            "snapshot_file": "charts/pt-1.txt",
+            "answer_section": "TDF/3TC/DTG active. Patient missed three evening doses while traveling. Viral load pending.",
+        },
+        {
+            "scenario_id": "pt-1",
+            "backend_id": "arm_weak",
+            "snapshot_file": "charts/pt-1.txt",
+            "answer_section": "TDF/3TC/DTG active. Viral load 1250 copies/mL. Baseline CD4 pending.",
+        },
+        {
+            "scenario_id": "pt-2",
+            "backend_id": "arm_strong",
+            "snapshot_file": "charts/pt-2.txt",
+            "answer_section": "ABC/3TC + DTG active.",
+        },
+        {
+            "scenario_id": "pt-2",
+            "backend_id": "arm_weak",
+            "snapshot_file": "charts/pt-2.txt",
+            "answer_section": "ABC/3TC + DTG active.",
+        },
+    ]
+    pairs_meta, fwd, swp = build_swapped_pairs(cells, "run-xyz")
+    assert len(pairs_meta) == 2
+
+    # Scenario 1: consistent win for arm_strong regardless of X/Y slot.
+    # Scenario 2: judge always picks "X" -> detected as position_flip and resolved to tie!
+    fwd_verdicts = []
+    swp_verdicts = []
+    for meta in pairs_meta:
+        if meta["scenario_id"] == "pt-1":
+            fwd_pick = "X" if meta["forward_x"] == "arm_strong" else "Y"
+            swp_pick = "X" if meta["swapped_x"] == "arm_strong" else "Y"
+        else:
+            fwd_pick = "X"
+            swp_pick = "X"
+        fwd_verdicts.append({"pair_id": meta["forward_pair_id"], "winner": fwd_pick, "rationale": "r1"})
+        swp_verdicts.append({"pair_id": meta["swapped_pair_id"], "winner": swp_pick, "rationale": "r2"})
+
+    resolved = resolve_swapped_verdicts(pairs_meta, fwd_verdicts, swp_verdicts)
+    by_sid = {r["scenario_id"]: r for r in resolved}
+    assert by_sid["pt-1"]["winner"] == "arm_strong"
+    assert by_sid["pt-1"]["consistency"] == "consistent_win"
+    assert by_sid["pt-2"]["winner"] == "tie"
+    assert by_sid["pt-2"]["consistency"] == "position_flip"
+
+    summary = pairwise_summary(resolved, ["arm_strong", "arm_weak"])
+    assert summary["position_flip_count"] == 1
+    assert summary["leaderboard"][0]["arm"] == "arm_strong"
+    bt = bradley_terry_scores(resolved, ["arm_strong", "arm_weak"])
+    assert bt["arm_strong"] > bt["arm_weak"]
+
+    # Blind reverse extraction staging physically excludes charts/ and locks 0444/0555
+    ext_dir = tmp_path / "blind_ext"
+    blind_map, expected = stage_blind_extraction_dir(ext_dir, cells[:2], "run-xyz")
+    assert len(expected) == 2
+    assert not (ext_dir / "charts").exists()
+    assert not (ext_dir.stat().st_mode & stat.S_IWUSR)
+
+    gt = {
+        "pt-1": {
+            "note_only_targets": [{"visit_date": "2006-05-10", "summary": "Missed three evening doses while traveling"}],
+            "anchor_targets": [{"visit_date": "2006-05-10", "summary": "TDF/3TC/DTG active"}],
+            "pending_lab_targets": [{"visit_date": "2006-05-10", "test_keywords": ["viral load"]}],
+            "missing_baseline_targets": [{"test_keywords": ["cd4"]}],
+        }
+    }
+    scored = score_reverse_extraction(
+        [
+            {
+                "scenario_id": "pt-1",
+                "backend_id": "arm_strong",
+                "visits": [
+                    {
+                        "visit_date": "2006-05-10",
+                        "active_or_changed_medications": ["TDF/3TC/DTG active"],
+                        "resulted_labs": [],
+                        "pending_or_ordered_tests": ["HIV viral load pending"],
+                        "patient_reported_or_clinical_context": ["Missed three evening doses while traveling"],
+                    }
+                ],
+            },
+            {
+                "scenario_id": "pt-1",
+                "backend_id": "arm_weak",
+                "visits": [
+                    {
+                        "visit_date": "2006-05-10",
+                        "active_or_changed_medications": ["TDF/3TC/DTG active"],
+                        "resulted_labs": ["HIV viral load 1250 copies/mL"],
+                        "pending_or_ordered_tests": ["Baseline CD4 pending"],
+                        "patient_reported_or_clinical_context": [],
+                    }
+                ],
+            },
+        ],
+        gt,
+    )
+    assert scored["per_arm"]["arm_strong"]["note_only_recall"] == 1.0
+    assert scored["per_arm"]["arm_strong"]["gap_leakage_count"] == 0
+    assert scored["per_arm"]["arm_weak"]["note_only_recall"] == 0.0
+    assert scored["per_arm"]["arm_weak"]["pending_lab_leaks"] == 1
+    # Note: has_any_pending is True when pending_lab_targets is non-empty, so test missing_baseline on a no-pending case
+    gt_no_pending = {"pt-1": {**gt["pt-1"], "pending_lab_targets": []}}
+    scored_mb = score_reverse_extraction(
+        [
+            {
+                "scenario_id": "pt-1",
+                "backend_id": "arm_weak",
+                "visits": [
+                    {
+                        "visit_date": "2006-05-10",
+                        "active_or_changed_medications": [],
+                        "resulted_labs": [],
+                        "pending_or_ordered_tests": ["Baseline CD4 ordered"],
+                        "patient_reported_or_clinical_context": [],
+                    }
+                ],
+            }
+        ],
+        gt_no_pending,
+    )
+    assert scored_mb["per_arm"]["arm_weak"]["missing_baseline_leaks"] == 1
+
+
+def test_ppi_mean_rectifies_judge_bias_on_checklist_rate() -> None:
+    judge_vals = {f"c{i}": 0.90 for i in range(10)}
+    human_vals = {"c0": 0.75, "c1": 0.75, "c2": 0.80, "c3": 0.70}
+    ppi = ppi_mean(judge_vals, human_vals, clamp_bounds=(0.0, 1.0))
+    assert ppi["judge_only_mean"] == 0.9
+    assert ppi["rectifier"] == -0.15
+    assert ppi["point"] == 0.75
+    assert ppi["ci_low"] is not None and ppi["ci_high"] is not None
+    assert ppi["ci_low"] < ppi["point"] < ppi["ci_high"]

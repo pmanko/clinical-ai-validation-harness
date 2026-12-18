@@ -1,0 +1,30 @@
+# Blind Reverse Clinical Extraction Brief
+
+You are given ONLY the free-text outpatient clinical notes for one or more anonymized patient charts under `notes/`. You have NO access to any structured EHR resources. Operate strictly read-only; change nothing.
+
+For each blinded chart file listed in `notes/INDEX.md`, extract ONLY what is explicitly documented in the notes for each visit date:
+
+1. `active_or_changed_medications`: list of medication names (and status such as started, switched, continued, or stopped) explicitly documented on that visit.
+2. `resulted_labs`: list of lab test names with exact numeric values/units explicitly reported as resulted on that visit (do NOT include tests merely ordered or pending).
+3. `pending_or_ordered_tests`: list of tests explicitly documented as ordered, drawn, or awaiting results with no numeric value yet.
+4. `patient_reported_or_clinical_context`: list of concise atomic facts documented in the narrative (e.g., adherence barriers, missed doses, symptoms, side effects, caregiver reports, transfer history, social barriers).
+
+Never guess or infer values not written in the note text. End with one fenced `json` block containing an array with one object per entry in `notes/INDEX.md`:
+
+```json
+[
+  {
+    "scenario_id": "openmrs-2429",
+    "backend_id": "A",
+    "visits": [
+      {
+        "visit_date": "2006-05-10",
+        "active_or_changed_medications": ["TDF/3TC/DTG continued"],
+        "resulted_labs": ["HIV viral load <50 copies/mL"],
+        "pending_or_ordered_tests": [],
+        "patient_reported_or_clinical_context": ["Missed two evening doses last month while traveling"]
+      }
+    ]
+  }
+]
+```

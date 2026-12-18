@@ -1,0 +1,25 @@
+# Blinded Pairwise Longitudinal Note Comparison Brief
+
+Compare two anonymized longitudinal patient note sequences (`Option X` and `Option Y`) against the patient's structured ground-truth snapshot in `charts/`. Operate strictly read-only; change nothing.
+
+## Comparison Priority Order (Lexicographic)
+
+1. **Factual & Gap Fidelity First:** If one option introduces an ungrounded clinical specific, contradicts the structured timeline, leaks a `pending_lab` value, conflates a `missing_baseline` with a pending order, or omits a required `note_only` fact while the other does not, the factually faithful option wins immediately regardless of prose style.
+2. **Longitudinal Clinical Synthesis & Naturalness Second:** When both options are factually faithful, prefer the option that better synthesizes longitudinal clinical trajectory (regimen switches, viral-load trends, age-appropriate pediatric/adult voice) and reads like authentic, varied outpatient documentation rather than repetitive boilerplate or verbose padding.
+3. **Length Neutrality:** Do NOT reward longer notes. Concise clinical shorthand that captures all key facts and reasoning outranks padded or repetitive prose. Declare `"tie"` when both options are equally faithful and clinically natural.
+
+## Required Output Format
+
+End with a single fenced `json` block containing an array of objects, one per pair file in `pairs/INDEX.md`:
+
+```json
+[
+  {
+    "pair_id": "openmrs-2429__01",
+    "scenario_id": "openmrs-2429",
+    "winner": "X",
+    "decisive_dimension": "factual_fidelity|longitudinal_synthesis|anti_boilerplate|clinical_realism|tie",
+    "rationale": "1-2 concise sentences citing specific visit dates."
+  }
+]
+```

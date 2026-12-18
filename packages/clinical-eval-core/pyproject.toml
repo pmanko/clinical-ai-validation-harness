@@ -27,3 +27,4 @@ include = ["clinical_eval_core*"]
 
 [tool.setuptools.package-data]
 "clinical_eval_core.resources.clinical_answer_scoring" = ["*.txt"]
+"clinical_eval_core.resources.clinical_note_generation" = ["*.txt"]
