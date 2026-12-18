@@ -43,6 +43,28 @@ profiles:
       - overflow_lookup
     description: "Standalone wahs-engine verbatim condensation + Tier-2 unseen-span BM25 note retrieval and omitted-record overflow recovery"
 
+  fast-enriched:
+    engine_profile: fast-enriched
+    title_suffix: "WAHS Fast (4k + Prefix-Cached Enrichers)"
+    short_suffix: "Fast (4k)"
+    enrichers:
+      - temporal
+      - terminology_kb
+      - note_rag
+      - overflow_lookup
+    description: "Fast wahs-engine profile: 4k chart ceiling with lossless Tier 1/2 compaction, prefix-cached static temporal and terminology enrichers, and capped dynamic RAG/overflow retrieval (<= 450 tokens)"
+
+  balanced-enriched:
+    engine_profile: balanced-enriched
+    title_suffix: "WAHS Balanced (8k + Prefix-Cached Enrichers)"
+    short_suffix: "Balanced (8k)"
+    enrichers:
+      - temporal
+      - terminology_kb
+      - note_rag
+      - overflow_lookup
+    description: "Balanced wahs-engine profile: 8k chart ceiling with lossless Tier 1/2 compaction, prefix-cached static temporal and terminology enrichers, and capped dynamic RAG/overflow retrieval (<= 650 tokens)"
+
   core-enriched:
     engine_profile: core-enriched
     title_suffix: "WAHS + Core Enrichers (Temporal, Terminology, RAG, Overflow)"

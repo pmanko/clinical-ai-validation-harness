@@ -36,6 +36,8 @@ def test_build_profiles_supports_all_declarative_profiles_aliases_adhoc_and_prom
             "terminology",
             "temporal-terminology",
             "rag-overflow",
+            "fast-enriched",
+            "balanced-enriched",
             "core-enriched",
             "full-enriched",
             "wahs+temporal+guideline_kb",
@@ -43,11 +45,13 @@ def test_build_profiles_supports_all_declarative_profiles_aliases_adhoc_and_prom
         models=["26b", "12b"],
         budget_override="32k",
     )
-    assert len(modular) == 16
+    assert len(modular) == 20
     assert modular[0] == "wahs:baseline:ollama/gemma4:26b@32k"
-    assert modular[5] == "wahs:core-enriched:ollama/gemma4:26b@32k"
-    assert modular[6] == "wahs:full-enriched:ollama/gemma4:26b@32k"
-    assert modular[7] == "wahs+temporal+guideline_kb:ollama/gemma4:26b@32k"
+    assert modular[5] == "wahs:fast-enriched:ollama/gemma4:26b@32k"
+    assert modular[6] == "wahs:balanced-enriched:ollama/gemma4:26b@32k"
+    assert modular[7] == "wahs:core-enriched:ollama/gemma4:26b@32k"
+    assert modular[8] == "wahs:full-enriched:ollama/gemma4:26b@32k"
+    assert modular[9] == "wahs+temporal+guideline_kb:ollama/gemma4:26b@32k"
 
     # Legacy CLI pathway aliases ('engine' -> wahs:baseline, 'direct' -> raw-fhir)
     baseline_profiles = mod.build_profiles(

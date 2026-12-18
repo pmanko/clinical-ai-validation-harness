@@ -206,7 +206,7 @@ def test_publish_evaluations_to_medlog_posts_valid_user_feedback_and_handles_ded
     assert payload["parent_event_id"] == output_event_id
     assert payload["feedback"]["feedback_type"] == "text"
     eval_ctx = payload["semantic_context"]["evaluation"]
-    assert eval_ctx["name"] == "openclinai.blind_judge"
+    assert eval_ctx["name"] == "clinical_eval.blind_judge"
     assert eval_ctx["score"] == 100.0
     assert eval_ctx["label"] == "pass"
     assert eval_ctx["response_id"] == output_event_id
@@ -290,7 +290,7 @@ def test_verify_medlog_clickhouse_passes_and_detects_missing_evals(tmp_path: Pat
                 "EventType": "user-feedback",
                 "EventId": eval_id,
                 "ParentEventId": output_event_id,
-                "eval_name": "openclinai.blind_judge",
+                "eval_name": "clinical_eval.blind_judge",
                 "eval_score": "100",
                 "eval_response_id": output_event_id,
                 "lineage_id": exp_id,
