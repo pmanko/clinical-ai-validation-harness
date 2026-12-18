@@ -20,10 +20,12 @@ benchmarks:
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import itertools
 import json
 import math
+import os
 from pathlib import Path
 import random
 import re
@@ -453,6 +455,9 @@ def run_pairwise_panel(
     per_actor: dict[str, Any] = {}
     cards: list[dict[str, Any]] = []
 
+    parallel = max(1, int(os.environ.get("JUDGE_PARALLEL", "4")))
+    scenarios = sorted({str(it["scenario_id"]) for it in fwd_items})
+
     for j_idx, judge in enumerate(judges, 1):
         env = {
             k: str(v)
@@ -470,37 +475,74 @@ def run_pairwise_panel(
                 "pass_index": 1,
             }
         )
-        verdicts_by_dir: dict[str, list[dict[str, Any]]] = {}
+        verdicts_by_dir: dict[str, list[dict[str, Any]]] = {"forward": [], "swapped": []}
+        sample_card_path: Path | None = None
+
         for direction, items in (("forward", fwd_items), ("swapped", swp_items)):
-            s_dir = out_root / f"j{j_idx}-{aid}-{direction}-input"
-            out_file = out_root / f"j{j_idx}-{aid}-{direction}.md"
-            _stage_pairwise_session_dir(run_dir, s_dir, items)
-            expected_ids = [str(it["pair_id"]) for it in items]
-            prompt = (
-                brief
-                + f"\n## Session Inputs\n\n- Bounded read-only session directory: {s_dir}\n"
-                + f"- Read `pairs/INDEX.md` and every file in `{s_dir / 'pairs'}` alongside the "
-                + f"ground-truth chart snapshots in `{s_dir / 'charts'}`.\n"
-                + f"- Emit one JSON verdict row for EVERY expected `pair_id`: {expected_ids}\n"
-            )
-            try:
-                ans = run_judge_role(
-                    args, s_dir, prompt, out_file, agent=str(judge["agent"]), env=env
+            by_sid = {
+                sid: [it for it in items if str(it["scenario_id"]) == sid]
+                for sid in scenarios
+            }
+            tasks = [
+                (sid, sid_items) for sid, sid_items in by_sid.items() if sid_items
+            ]
+
+            def _run_pair_shard(task: tuple[str, list[dict[str, Any]]]) -> tuple[list[dict[str, Any]], Path]:
+                sid, sid_items = task
+                s_dir = out_root / f"j{j_idx}-{aid}-{direction}-{sid}-input"
+                out_file = out_root / f"j{j_idx}-{aid}-{direction}-{sid}.md"
+                _stage_pairwise_session_dir(run_dir, s_dir, sid_items)
+                expected_ids = [str(it["pair_id"]) for it in sid_items]
+                prompt = (
+                    brief
+                    + f"\n## Session Inputs\n\n- Bounded read-only session directory: {s_dir}\n"
+                    + f"- Read `pairs/INDEX.md` and every file in `{s_dir / 'pairs'}` alongside the "
+                    + f"ground-truth chart snapshot in `{s_dir / 'charts'}`.\n"
+                    + f"- Emit one JSON verdict row for EVERY expected `pair_id`: {expected_ids}\n"
                 )
-                parsed = last_json(ans)
-                if not isinstance(parsed, list):
-                    raise ValueError("Pairwise output must be a JSON array")
-                verdicts_by_dir[direction] = parsed
-            finally:
-                _remove_session_inputs(s_dir)
+                try:
+                    last_err: Exception | None = None
+                    for attempt in range(2):
+                        p_attempt = (
+                            prompt
+                            if attempt == 0
+                            else prompt
+                            + f"\n\nRETRY NOTE: Previous response failed ({last_err}). End with a complete ```json array covering {expected_ids}.\n"
+                        )
+                        try:
+                            ans = run_judge_role(
+                                args, s_dir, p_attempt, out_file, agent=str(judge["agent"]), env=env
+                            )
+                            parsed = last_json(ans)
+                            if not isinstance(parsed, list):
+                                raise ValueError("Pairwise output must be a JSON array")
+                            got_ids = {str(r.get("pair_id")) for r in parsed if isinstance(r, dict)}
+                            if not set(expected_ids).issubset(got_ids):
+                                raise ValueError(f"Missing pair_ids: {sorted(set(expected_ids) - got_ids)}")
+                            return parsed, out_file.with_suffix(".md.card.json")
+                        except (SystemExit, ValueError, json.JSONDecodeError) as exc:
+                            last_err = exc
+                            if attempt == 1:
+                                raise
+                    raise RuntimeError("unreachable")
+                finally:
+                    _remove_session_inputs(s_dir)
+
+            with ThreadPoolExecutor(max_workers=min(parallel, max(1, len(tasks)))) as pool:
+                for shard_rows, card_file in pool.map(_run_pair_shard, tasks):
+                    verdicts_by_dir[direction].extend(shard_rows)
+                    if sample_card_path is None:
+                        sample_card_path = card_file
 
         resolved = resolve_swapped_verdicts(
             pairs_meta, verdicts_by_dir["forward"], verdicts_by_dir["swapped"]
         )
         all_resolved.extend([{**r, "actor_id": aid} for r in resolved])
         per_actor[aid] = pairwise_summary(resolved, arms)
-        card_raw = json.loads(
-            (out_root / f"j{j_idx}-{aid}-forward.md.card.json").read_text(encoding="utf-8")
+        card_raw = (
+            json.loads(sample_card_path.read_text(encoding="utf-8"))
+            if sample_card_path and sample_card_path.is_file()
+            else {"agent": judge["agent"], "model": judge["model"], "reasoning_effort": judge["effort"]}
         )
         cards.append(
             {
@@ -734,17 +776,7 @@ def run_reverse_extraction(
 
     out_root = work_dir or (run_dir / "judge-work" / "reverse-extract")
     out_root.mkdir(parents=True, exist_ok=True)
-    s_dir = out_root / "blind-notes-input"
-    out_file = out_root / "reverse-extract.md"
-
-    blind_map, expected = stage_blind_extraction_dir(s_dir, cells, _effective_run_id(run_dir))
     brief = read_reverse_extract_brief_text()
-    prompt = (
-        brief
-        + f"\n## Session Inputs\n\n- Bounded read-only session directory: {s_dir}\n"
-        + f"- Read `notes/INDEX.md` and every file in `{s_dir / 'notes'}`.\n"
-        + f"- Emit one JSON extraction object for EVERY expected `(scenario_id, backend_id)` pair ({len(expected)} rows).\n"
-    )
     env = {
         k: str(v)
         for k, v in (
@@ -753,24 +785,74 @@ def run_reverse_extraction(
         )
         if v
     }
-    try:
-        ans = run_judge_role(
-            args,
-            s_dir,
-            prompt,
-            out_file,
-            agent=str(extractor_judge["agent"]),
-            env=env,
-        )
-        parsed = last_json(ans)
-        if not isinstance(parsed, list):
-            raise ValueError("Reverse extraction output must be a JSON array")
-    finally:
-        _remove_session_inputs(s_dir)
+    eff_run_id = _effective_run_id(run_dir)
+    by_scenario: dict[str, list[dict[str, Any]]] = {}
+    for c in cells:
+        by_scenario.setdefault(str(c["scenario_id"]), []).append(c)
 
-    unblinded, _ = unblind_rows(parsed, blind_map)
+    parallel = max(1, int(os.environ.get("JUDGE_PARALLEL", "4")))
+    scenarios = sorted(by_scenario)
+
+    def _extract_one_scenario(sid: str) -> tuple[list[dict[str, Any]], Path]:
+        s_cells = by_scenario[sid]
+        s_dir = out_root / f"blind-notes-{sid}-input"
+        out_file = out_root / f"reverse-extract-{sid}.md"
+        blind_map, expected = stage_blind_extraction_dir(s_dir, s_cells, eff_run_id)
+        prompt = (
+            brief
+            + f"\n## Session Inputs\n\n- Bounded read-only session directory: {s_dir}\n"
+            + f"- Read `notes/INDEX.md` and every file in `{s_dir / 'notes'}`.\n"
+            + f"- Emit one JSON extraction object for EVERY expected `(scenario_id, backend_id)` pair ({len(expected)} rows).\n"
+        )
+        try:
+            last_err: Exception | None = None
+            for attempt in range(2):
+                p_attempt = (
+                    prompt
+                    if attempt == 0
+                    else prompt
+                    + f"\n\nRETRY NOTE: Previous attempt failed ({last_err}). Keep strings concise and end with a valid ```json array for {expected}.\n"
+                )
+                try:
+                    ans = run_judge_role(
+                        args,
+                        s_dir,
+                        p_attempt,
+                        out_file,
+                        agent=str(extractor_judge["agent"]),
+                        env=env,
+                    )
+                    parsed = last_json(ans)
+                    if not isinstance(parsed, list):
+                        raise ValueError("Reverse extraction output must be a JSON array")
+                    unblinded_shard, _ = unblind_rows(parsed, blind_map)
+                    return unblinded_shard, out_file.with_suffix(".md.card.json")
+                except (SystemExit, ValueError, json.JSONDecodeError) as exc:
+                    last_err = exc
+                    if attempt == 1:
+                        raise
+            raise RuntimeError("unreachable")
+        finally:
+            _remove_session_inputs(s_dir)
+
+    unblinded: list[dict[str, Any]] = []
+    sample_card_path: Path | None = None
+    with ThreadPoolExecutor(max_workers=min(parallel, max(1, len(scenarios)))) as pool:
+        for shard_rows, card_path in pool.map(_extract_one_scenario, scenarios):
+            unblinded.extend(shard_rows)
+            if sample_card_path is None:
+                sample_card_path = card_path
+
     scored = score_reverse_extraction(unblinded, ground_truth)
-    card_raw = json.loads(out_file.with_suffix(".md.card.json").read_text(encoding="utf-8"))
+    card_raw = (
+        json.loads(sample_card_path.read_text(encoding="utf-8"))
+        if sample_card_path and sample_card_path.is_file()
+        else {
+            "agent": extractor_judge["agent"],
+            "model": extractor_judge["model"],
+            "reasoning_effort": extractor_judge["effort"],
+        }
+    )
     aid = actor_id({**card_raw, "pass_index": 1})
     scored["extractor_card"] = {
         **card_raw,

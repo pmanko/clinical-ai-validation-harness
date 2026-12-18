@@ -434,6 +434,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Optional agent:model:effort spec for blind reverse extraction (defaults to first --judge).",
     )
     parser.add_argument(
+        "--reuse-judges",
+        action="store_true",
+        help="Skip pointwise judge_passes if judge.jsonl already exists and run remaining stages.",
+    )
+    parser.add_argument(
         "--compile-only",
         action="store_true",
         help="Recompile separated Markdown/JSON report from existing artifacts without calling judges.",
@@ -464,7 +469,8 @@ def main(argv: list[str] | None = None) -> int:
             _judge_stamp=stamp,
         )
         judges = parse_judges(run_args)
-        judge_passes(run_args, rd, work_dir)
+        if not (args.reuse_judges and (rd / "judge.jsonl").is_file()):
+            judge_passes(run_args, rd, work_dir)
         if args.reverse_extract:
             ext_spec = (
                 parse_judges(Namespace(judges=[args.extractor], judge_passes=1, agent="claude"))[0]

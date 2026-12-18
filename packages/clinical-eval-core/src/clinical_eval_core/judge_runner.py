@@ -746,7 +746,7 @@ def _run_openrouter_judge(
     payload: dict[str, Any] = {
         "model": model,
         "temperature": 0.0,
-        "max_tokens": 8192,
+        "max_tokens": 16384,
         "messages": [
             {
                 "role": "system",
