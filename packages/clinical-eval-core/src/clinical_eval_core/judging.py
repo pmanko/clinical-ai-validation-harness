@@ -142,6 +142,7 @@ AGENT_NAMES = {
     "claude": "Claude Code CLI",
     "gemini": "Gemini CLI",
     "agy": "Antigravity CLI",
+    "openrouter": "OpenRouter API",
 }
 
 # A model's family from its name: the arms' models are known by name, a judge by its card.
@@ -157,6 +158,8 @@ FAMILY_PREFIXES = (
 def model_family(name: Any) -> str | None:
     """The family a model name belongs to, or None when the name says nothing (a Hub profile)."""
     text = str(name or "").strip().lower()
+    if "/" in text:
+        text = text.split("/", 1)[-1].strip()
     for prefix, family in FAMILY_PREFIXES:
         if text.startswith(prefix):
             return family

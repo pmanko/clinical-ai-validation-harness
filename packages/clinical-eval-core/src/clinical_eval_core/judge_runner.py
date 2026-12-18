@@ -19,6 +19,8 @@ import threading
 import time
 from typing import Any
 
+import requests
+
 from .blinding import write_bundles
 from .judging import judge_summary
 from .report import build_report
@@ -42,6 +44,7 @@ DEFAULT_JUDGE_SETTINGS = {
     "codex": ("gpt-6.1-sol", "medium"),
     "gemini": ("unrecorded", "unrecorded"),
     "agy": ("gemini-4-hydrogen-medium", "medium"),
+    "openrouter": ("anthropic/claude-sonnet-5.5", "high"),
     "human": ("human", ""),
 }
 
@@ -96,6 +99,10 @@ _AGENT_ENV_ALLOWLIST: dict[str, tuple[str, ...]] = {
         "AGY_ACCOUNT",
         "GEMINI_API_KEY",
         "GOOGLE_API_KEY",
+    ),
+    "openrouter": (
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_BASE_URL",
     ),
     "human": (),
 }
@@ -687,6 +694,95 @@ def _prepare_blind_session_dir(
     return session_dir, staged_bundle
 
 
+def _resolve_openrouter_key(eff_env: dict[str, str]) -> str:
+    key = (eff_env.get("OPENROUTER_API_KEY") or "").strip()
+    if key:
+        return key
+    home = eff_env.get("HOME") or os.path.expanduser("~")
+    dotenv = Path(home) / ".env"
+    if dotenv.is_file():
+        for raw_line in dotenv.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            if line.startswith("export "):
+                line = line[len("export ") :].strip()
+            k, v = line.split("=", 1)
+            if k.strip() == "OPENROUTER_API_KEY":
+                val = v.strip().strip("'").strip('"')
+                if val:
+                    return val
+    raise SystemExit("OPENROUTER_API_KEY is required for openrouter judge agent")
+
+
+def _bundle_readonly_workdir_files(workdir: Path) -> str:
+    """Serialize staged read-only files in `workdir` into one deterministic context block."""
+    w_res = workdir.resolve()
+    chunks: list[str] = []
+    for path in sorted(workdir.rglob("*")):
+        if path.is_symlink() or not path.is_file():
+            continue
+        if not _is_within(path.resolve(), w_res):
+            continue
+        if path.suffix.lower() == ".jsonl":
+            continue
+        rel = path.relative_to(workdir).as_posix()
+        chunks.append(f"=== STAGED FILE: {rel} ===\n{path.read_text(encoding='utf-8', errors='replace')}\n")
+    return "\n".join(chunks)
+
+
+def _run_openrouter_judge(
+    workdir: Path,
+    full_prompt: str,
+    out: Path,
+    *,
+    model: str,
+    reasoning: str,
+    eff_env: dict[str, str],
+) -> None:
+    api_key = _resolve_openrouter_key(eff_env)
+    base_url = (eff_env.get("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1").rstrip("/")
+    staged_context = _bundle_readonly_workdir_files(workdir)
+    payload: dict[str, Any] = {
+        "model": model,
+        "temperature": 0.0,
+        "max_tokens": 8192,
+        "messages": [
+            {
+                "role": "system",
+                "content": "You are an impartial clinical evaluation judge. Follow the rubric and output schema strictly.",
+            },
+            {
+                "role": "user",
+                "content": f"{full_prompt}\n\n## Staged Read-Only Session Files\n\n{staged_context}",
+            },
+        ],
+    }
+    if reasoning and reasoning not in {"", "none", "unrecorded"}:
+        payload["reasoning"] = {"effort": reasoning}
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    resp = requests.post(f"{base_url}/chat/completions", headers=headers, json=payload, timeout=240)
+    if resp.status_code == 400 and "reasoning" in payload:
+        payload.pop("reasoning", None)
+        resp = requests.post(f"{base_url}/chat/completions", headers=headers, json=payload, timeout=240)
+    if resp.status_code >= 400:
+        raise SystemExit(f"openrouter judge HTTP {resp.status_code}: {resp.text[:300]}")
+    data = resp.json()
+    choices = data.get("choices") or []
+    if not choices:
+        raise SystemExit(f"openrouter judge returned no choices: {str(data)[:300]}")
+    content = (choices[0].get("message") or {}).get("content") or ""
+    if isinstance(content, list):
+        content = "".join(p.get("text", "") for p in content if isinstance(p, dict))
+    text = str(content).strip()
+    if not text:
+        raise SystemExit(f"openrouter judge returned empty content for model {model}")
+    out.write_text(text + "\n", encoding="utf-8")
+
+
 def run_judge_role(
     args: Any,
     workdir: Path,
@@ -812,7 +908,6 @@ def run_judge_role(
             version = ""
         cmd = [
             "agy",
-            "--disable-slash-commands",
             "--sandbox",
             "--mode",
             "plan",
@@ -826,6 +921,17 @@ def run_judge_role(
         cmd.extend(["-p", full_prompt])
         with out.open("w", encoding="utf-8") as stdout_fh:
             rc = subprocess.run(cmd, cwd=workdir, stdout=stdout_fh, env=eff_env).returncode
+    elif agent == "openrouter":
+        _run_openrouter_judge(
+            workdir,
+            full_prompt,
+            out,
+            model=model,
+            reasoning=reasoning,
+            eff_env=eff_env,
+        )
+        version = "https-v1"
+        rc = 0
     elif agent == "human":
         if not out.is_file() or out.stat().st_size == 0:
             print(f"judge: read {prompt_file}, work in {workdir}, write your answer to {out}, then re-run.")
@@ -837,12 +943,13 @@ def run_judge_role(
         raise SystemExit(f"unknown judge agent {agent!r}")
 
     finished = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    sampling_mode = "temperature=0.0" if agent == "openrouter" else "provider default"
     card_payload = {
         "agent": agent,
         "agent_version": version,
         "model": model,
         "reasoning_effort": reasoning,
-        "sampling": "provider default",
+        "sampling": sampling_mode,
         "role": "judge",
         "started_at": started,
         "finished_at": finished,

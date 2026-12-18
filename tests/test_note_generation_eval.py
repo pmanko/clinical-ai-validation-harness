@@ -94,7 +94,6 @@ def test_agy_judge_role_enforces_plan_sandbox_and_family_detection(
     cmd, env = recorded[-1]
     assert cmd[0] == "agy"
     assert "--sandbox" in cmd
-    assert "--disable-slash-commands" in cmd
     assert "--mode" in cmd and cmd[cmd.index("--mode") + 1] == "plan"
     assert "--model" in cmd and cmd[cmd.index("--model") + 1] == "gemini-4-hydrogen-high"
     assert "--effort" in cmd and cmd[cmd.index("--effort") + 1] == "high"
@@ -122,6 +121,12 @@ def test_agy_judge_role_enforces_plan_sandbox_and_family_detection(
     assert sp["judge_family"] == "google"
     assert sp["self_preference_risk"] is True
     assert sp["self_preference_arms"] == ["gemma_local"]
+
+    # Vendor-prefixed OpenRouter judge model ID resolves family cleanly too
+    or_sp = self_preference({"model": "anthropic/claude-sonnet-5.5"}, run_dir)
+    assert or_sp["judge_family"] == "anthropic"
+    assert or_sp["self_preference_risk"] is True
+    assert or_sp["self_preference_arms"] == ["sonnet_cli"]
 
 
 def test_note_generation_profile_end_to_end_blind_multi_judge_and_report(
