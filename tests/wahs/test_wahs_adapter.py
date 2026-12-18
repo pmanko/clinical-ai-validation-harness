@@ -276,6 +276,8 @@ def test_declarative_profiles_yaml_prompts_and_custom_overrides(
         "terminology",
         "temporal-terminology",
         "rag-overflow",
+        "fast-enriched",
+        "balanced-enriched",
         "core-enriched",
         "full-enriched",
     }

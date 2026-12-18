@@ -153,7 +153,16 @@ def _resolve_pathway_prefix(
     prof_lookup = {k.lower(): k for k in configured_profiles}
     if low in prof_lookup:
         canon = prof_lookup[low]
-        default_b = "auto" if canon == "baseline" else "32k"
+        if canon == "baseline":
+            default_b = "auto"
+        elif canon == "fast-enriched":
+            default_b = "4k"
+        elif canon == "balanced-enriched":
+            default_b = "8k"
+        elif canon == "core-enriched":
+            default_b = "16k"
+        else:
+            default_b = "32k"
         return f"wahs:{canon}{prompt_suffix}", default_b
     raise ValueError(
         f"Unknown WAHS pathway/profile {pathway!r}; expected one of "
