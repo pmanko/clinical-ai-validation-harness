@@ -739,10 +739,11 @@ def _token_hit(tok: str, haystack_lower: str) -> bool:
 def _concept_recovered(target_summary: str, extracted_blob_lower: str) -> bool:
     if not extracted_blob_lower.strip():
         return False
+    haystack = re.sub(r"\btld\b", "tld tdf 3tc dtg", extracted_blob_lower)
     kws = _significant_tokens(target_summary) or [t for t in _WORD_RE.findall(target_summary.lower()) if t]
     if not kws:
         return False
-    hits = sum(1 for tok in kws if _token_hit(tok, extracted_blob_lower))
+    hits = sum(1 for tok in kws if _token_hit(tok, haystack))
     needed = max(2, (len(kws) * 2 + 4) // 5) if len(kws) >= 3 else len(kws)
     return hits >= needed
 
