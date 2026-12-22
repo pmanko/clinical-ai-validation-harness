@@ -5,6 +5,7 @@ evaluates results and generates portable offline reports. Install and command
 examples are in the [repository guide](../README.md); experiment requirements
 are in [Feature 006](../specs/006-validation-harness-mvp/spec.md).
 
+- [Shared-claim note panel](note-panel.md) for repeated blinded judging, disagreement analysis and offline reporting.
 - [API adapters](../adapters/README.md): supported clinical and Catalyst interfaces.
 - [Catalyst experiment quickstart](../specs/008-catalyst-query-workbench/quickstart.md):
   selected source, reviewed scenarios, collection and reader review.

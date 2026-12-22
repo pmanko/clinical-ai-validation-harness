@@ -9,6 +9,8 @@ The goal is evidence a reviewer can inspect: which records supported an answer,
 which SQL actually ran, what failed, and why a reviewer accepted or rejected a
 result. Aggregate scores alone are not clinical validation.
 
+For repeated evaluation of exported synthetic notes, see the [shared-claim note panel](docs/note-panel.md).
+
 ## Run an experiment
 
 Use Python 3.11+ and `uv` to install from this repository:
