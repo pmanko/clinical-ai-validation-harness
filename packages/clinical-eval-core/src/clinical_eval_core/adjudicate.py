@@ -47,6 +47,7 @@ __all__ = [
     "judge_disagreements",
     "ppi_benchmark",
     "ppi_mean",
+    "weighted_ppi_mean",
     "adjudication_record",
     "run_adjudication",
     "present_cell",
@@ -196,7 +197,9 @@ def sample_cells(judge_rows: list[dict[str, Any]], mode: str, n: int | None = No
 
     if mode == "full":
         cells = _priority_ordered(rows)  # every cell, worst-first, with provenance
-        return cells[:n] if n is not None else cells
+        if n is not None:
+            return cells[:n]
+        return [{**c, "inclusion_probability": 1.0} for c in cells]
 
     if mode not in {"triage", "standard", "budget"}:
         raise ValueError(
@@ -217,7 +220,14 @@ def sample_cells(judge_rows: list[dict[str, Any]], mode: str, n: int | None = No
     calib_k = max(1, round(0.15 * len(rows))) if nonpri else 0
     calib = _seeded_sample(nonpri, calib_k, seed)
     calib_ids = {_cell_id(r) for r in calib}
-    cells = list(pri_cells) + [_as_cell(r, "random-calibration") for r in calib]
+    if mode == "triage" and n is None:
+        nonpri_pi = round(len(calib) / len(nonpri), 6) if nonpri else 1.0
+        cells = [{**c, "inclusion_probability": 1.0} for c in pri_cells] + [
+            {**_as_cell(r, "random-calibration"), "inclusion_probability": nonpri_pi}
+            for r in calib
+        ]
+    else:
+        cells = list(pri_cells) + [_as_cell(r, "random-calibration") for r in calib]
 
     if mode == "standard":
         # Stratified add: ensure every scenario contributes >=1 reviewed cell, picking a
@@ -624,6 +634,80 @@ def ppi_mean(
     }
 
 
+def _valid_prob(v: Any) -> bool:
+    return (
+        isinstance(v, (int, float))
+        and not isinstance(v, bool)
+        and math.isfinite(float(v))
+        and 0.0 < float(v) <= 1.0
+    )
+
+
+def weighted_ppi_mean(
+    judge_by_cell: dict[Any, float],
+    human_by_cell: dict[Any, float],
+    inclusion_prob_by_cell: dict[Any, float],
+    *,
+    clamp_bounds: tuple[float, float] | None = None,
+) -> dict[str, Any]:
+    """Design-weighted (Horvitz-Thompson) Prediction-Powered Inference mean estimator.
+
+    Uses ``theta = mean_all(f) + (1 / N) * sum_{i in L} ((y_i - f_i) / pi_i)`` so
+    priority-sampled cells (``pi_i = 1``) and random calibration cells (``0 < pi_i < 1``)
+    combine without selection bias.
+    """
+    clean_f = {
+        k: float(v)
+        for k, v in (judge_by_cell or {}).items()
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+    }
+    n_all = len(clean_f)
+    if n_all == 0:
+        return ppi_mean({}, {}, clamp_bounds=clamp_bounds)
+    f_vals = list(clean_f.values())
+    judge_only_mean = statistics.fmean(f_vals)
+
+    triples: list[tuple[float, float, float]] = []
+    for k, y in (human_by_cell or {}).items():
+        if k not in clean_f:
+            continue
+        if not (isinstance(y, (int, float)) and not isinstance(y, bool) and math.isfinite(float(y))):
+            continue
+        pi = (inclusion_prob_by_cell or {}).get(k)
+        if not _valid_prob(pi):
+            raise ValueError(
+                "inclusion_prob_by_cell must provide a probability in (0, 1] for every labeled cell"
+            )
+        triples.append((clean_f[k], float(y), float(pi)))
+
+    n_lab = len(triples)
+    if n_lab == 0:
+        return ppi_mean(clean_f, {}, clamp_bounds=clamp_bounds)
+    if n_lab >= n_all and all(abs(pi - 1.0) <= 1e-9 for _, _, pi in triples):
+        return ppi_mean(clean_f, human_by_cell, clamp_bounds=clamp_bounds)
+
+    def _clamp(val: float) -> float:
+        if clamp_bounds is not None:
+            lo, hi = clamp_bounds
+            return max(lo, min(hi, val))
+        return val
+
+    rectifier = sum((y - f) / pi for f, y, pi in triples) / n_all
+    point = judge_only_mean + rectifier
+    var_f_all = (statistics.pvariance(f_vals) / n_all) if n_all > 1 else 0.0
+    var_rect = sum(((1.0 - pi) / (pi * pi)) * ((y - f) ** 2) for f, y, pi in triples) / (n_all * n_all)
+    half = _Z_95 * math.sqrt(var_f_all + var_rect)
+    return {
+        "point": round(_clamp(point), 4),
+        "ci_low": round(_clamp(point - half), 4),
+        "ci_high": round(_clamp(point + half), 4),
+        "n_all": n_all,
+        "n_labeled": n_lab,
+        "judge_only_mean": round(judge_only_mean, 4),
+        "rectifier": round(rectifier, 4),
+    }
+
+
 # --------------------------------------------------------------------------- #
 # 5. adjudication_record — the adjudication.jsonl schema
 # --------------------------------------------------------------------------- #
@@ -633,6 +717,7 @@ def adjudication_record(*, scenario_id: str, backend_id: str, reviewer_id: str,
                         harm: bool | None = None, note: str = "",
                         judged_at: str | None = None,
                         error_source: str | None = None,
+                        inclusion_probability: float | None = None,
                         **extra_axes: Any) -> dict[str, Any]:
     """One human-reviewed cell — the row written to `adjudication.jsonl`.
 
@@ -682,6 +767,12 @@ def adjudication_record(*, scenario_id: str, backend_id: str, reviewer_id: str,
     }
     if error_source is not None:
         out["error_source"] = error_source
+    if inclusion_probability is not None:
+        if not _valid_prob(inclusion_probability):
+            raise ValueError(
+                f"inclusion_probability must be in (0, 1], got {inclusion_probability!r}"
+            )
+        out["inclusion_probability"] = float(inclusion_probability)
     return out
 
 
@@ -823,7 +914,8 @@ def _prompt_adjudication(judge: dict[str, Any], present: str,
 
 def _answer_to_record(cell: dict[str, Any], judge: dict[str, Any],
                       answer: dict[str, Any], reviewer_id: str,
-                      reviewer_tier: str) -> dict[str, Any]:
+                      reviewer_tier: str,
+                      inclusion_probability: float | None = None) -> dict[str, Any]:
     """Build the adjudication_record for one cell, defaulting each axis/harm to the
     judge's value when the answer omits it (an omitted axis == accept the judge)."""
     def _axis(name: str) -> Any:
@@ -833,6 +925,9 @@ def _answer_to_record(cell: dict[str, Any], judge: dict[str, Any],
     harm = answer.get("harm")
     if harm is None:
         harm = bool(judge.get("harm"))
+    extra_axes: dict[str, Any] = {}
+    if answer.get("checklist_pass_rate") is not None:
+        extra_axes["checklist_pass_rate"] = answer["checklist_pass_rate"]
     return adjudication_record(
         scenario_id=cell.get("scenario_id"),
         backend_id=cell.get("backend_id"),
@@ -844,7 +939,9 @@ def _answer_to_record(cell: dict[str, Any], judge: dict[str, Any],
         harm=bool(harm),
         note=answer.get("note", "") or "",
         error_source=answer.get("error_source"),
+        inclusion_probability=inclusion_probability,
         judged_at=utc_now_iso(),
+        **extra_axes,
     )
 
 
@@ -903,7 +1000,14 @@ def run_adjudication(*, run_dir: Path | str, mode: str, reviewer_id: str,
                 present = present_cell(cell, judge, run_dir, blind=blind)
                 answer = _prompt_adjudication(judge, present, input_fn, print_fn, blind=blind)
 
-            record = _answer_to_record(cell, judge, answer, reviewer_id, reviewer_tier)
+            record = _answer_to_record(
+                cell,
+                judge,
+                answer,
+                reviewer_id,
+                reviewer_tier,
+                inclusion_probability=sample.get("inclusion_probability"),
+            )
             fh.write(json.dumps(record) + "\n")
             already.add(cid)
             written += 1

@@ -613,17 +613,123 @@ def stage_blind_extraction_dir(
     return blind_map, expected
 
 
+_CLINICAL_SHORT_TOKENS = frozenset(
+    {
+        "vl", "cd4", "cr", "scr", "hb", "hgb", "alt", "ast", "tb", "lam",
+        "tld", "dtg", "efv", "nvp", "azt", "3tc", "abc", "tdf", "ctx", "inh",
+        "tpt", "art", "hiv", "oi", "pcp", "cmv", "lzd", "bdq", "drv", "lpv",
+        "atv", "ral", "ftc", "taf",
+    }
+)
+_MEASUREMENT_RE = re.compile(
+    r"(?<![a-z0-9.])(<=|>=|<|>)?\s*(\d[\d,]*(?:\.\d+)?)\s*"
+    r"(log10(?:\s*copies\s*/\s*ml)?|copies\s*/\s*ml|cp\s*/\s*ml|c\s*/\s*ml|"
+    r"(?:cells\s*)?/\s*(?:ul|µl|mm3)|(?:u|µ)mol\s*/\s*l|mmol\s*/\s*l|"
+    r"mg\s*/\s*dl|g\s*/\s*dl|i?u\s*/\s*l|kg|%)?",
+    re.IGNORECASE,
+)
+_PENDING_STATUS_RE = re.compile(
+    r"\b(?:pending|ordered|awaited|awaiting|unavailable|missing|not\s+done|not\s+available)\b",
+    re.IGNORECASE,
+)
+_LAB_FAMILY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("viral_load", re.compile(r"\b(?:viral\s+load|vl|hivone\s+rna|hiv[- ]?1\s+rna|hiv\s+rna)\b", re.I)),
+    ("cd4_pct", re.compile(r"\bcd4\s*(?:%|percent)\b|(?<![a-z0-9])cd4%", re.I)),
+    ("cd4_count", re.compile(r"\bcd4(?:\s+count)?\b", re.I)),
+    ("creatinine", re.compile(r"\b(?:serum\s+creatinine|creatinine|scr|cr)\b", re.I)),
+    ("hemoglobin", re.compile(r"\b(?:ha?emoglobin|hgb|hb)\b", re.I)),
+    ("alt", re.compile(r"\b(?:alt|sgpt|alanine\s+aminotransferase)\b", re.I)),
+    ("ast", re.compile(r"\b(?:ast|sgot|aspartate\s+aminotransferase)\b", re.I)),
+)
+_LAB_ALIAS_GROUPS: tuple[tuple[str, ...], ...] = (
+    ("viral load", "vl", "hiv-1 rna", "hiv rna"),
+    ("creatinine", "serum creatinine", "scr", "cr"),
+    ("hemoglobin", "haemoglobin", "hgb", "hb"),
+    ("cryptococcal", "crag"),
+    ("lam", "tb-lam", "lf-lam"),
+    ("alt", "sgpt"),
+    ("ast", "sgot"),
+)
+_NEGATION_RE = re.compile(r"\b(?:no|not|never|denies|denied|without|negative|absent)\b", re.I)
+_NEG_MISS_RE = re.compile(
+    r"\b(?:no|never|not|without|zero|denies|denied)\s+(?:\w+\s+){0,2}(?:miss\w*|skip\w*)|"
+    r"\b(?:100%|full|complete|perfect|good)\s+adherence|\btakes?\s+all\s+doses\b",
+    re.I,
+)
+_POS_MISS_RE = re.compile(r"\b(?:miss\w*|skip\w*|forgot|ran\s+out|interrupted)\b", re.I)
+_LATE_RE = re.compile(r"\b(?:late|delayed|delay|missed\s+appointment)\b", re.I)
+_PUNCTUAL_RE = re.compile(
+    r"\b(?:on\s+time|punctual|as\s+scheduled|without\s+delay)\b|"
+    r"\b(?:no|not|never)\s+(?:late|delayed|delay)\b",
+    re.I,
+)
+_CLAUSE_NEG_PREFIX_RE = re.compile(r"\b(?:no|not|never|denies|denied|without)\b", re.I)
+
+
+def _sanitize_non_measurement_tokens(text: str) -> str:
+    cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " date ", text)
+    cleaned = re.sub(r"\bhiv[- ]?1\b", "hivone", cleaned, flags=re.I)
+    cleaned = re.sub(r"\b3tc\b", "threetc", cleaned, flags=re.I)
+    return re.sub(r"\b(?:vitamin\s+)?b(?:6|12)\b", "vitb", cleaned, flags=re.I)
+
+
+def _canonical_unit(raw: str | None) -> str:
+    if not raw:
+        return ""
+    u = re.sub(r"\s+", "", raw.lower())
+    if u.startswith("log10"):
+        return "log10"
+    if u in {"copies/ml", "cp/ml", "c/ml"}:
+        return "copies_per_ml"
+    if u.endswith(("/ul", "/µl", "/mm3")):
+        return "cells_per_ul"
+    if u in {"umol/l", "µmol/l"}:
+        return "umol_per_l"
+    if u == "mmol/l":
+        return "mmol_per_l"
+    if u == "mg/dl":
+        return "mg_per_dl"
+    if u == "g/dl":
+        return "g_per_dl"
+    if u in {"u/l", "iu/l"}:
+        return "u_per_l"
+    return "pct" if u == "%" else u
+
+
+def _extract_measurements(text: str) -> list[tuple[str, float, str]]:
+    sanitized = _sanitize_non_measurement_tokens(text)
+    out: list[tuple[str, float, str]] = []
+    for comp, num_s, unit_s in _MEASUREMENT_RE.findall(sanitized):
+        out.append((comp or "", float(num_s.replace(",", "")), _canonical_unit(unit_s)))
+    return out
+
+
+def _lab_family(text: str) -> str | None:
+    for name, pat in _LAB_FAMILY_PATTERNS:
+        if pat.search(text):
+            return name
+    return None
+
+
 def _significant_tokens(text: str) -> list[str]:
     seen: set[str] = set()
     out: list[str] = []
     for tok in _WORD_RE.findall(text.lower()):
-        if len(tok) >= 4 and tok not in _STOPWORDS and tok not in seen:
+        if tok in _STOPWORDS or tok in seen:
+            continue
+        if len(tok) >= 4 or tok in _CLINICAL_SHORT_TOKENS or any(ch.isdigit() for ch in tok):
             seen.add(tok)
             out.append(tok)
     return out
 
 
 def _token_hit(tok: str, haystack_lower: str) -> bool:
+    if tok == "tld":
+        if re.search(r"\btld\b", haystack_lower):
+            return True
+        return all(re.search(rf"\b{p}\b", haystack_lower) for p in ("tdf", "3tc", "dtg"))
+    if len(tok) <= 3 or any(ch.isdigit() for ch in tok):
+        return re.search(rf"\b{re.escape(tok)}\b", haystack_lower) is not None
     if tok in haystack_lower:
         return True
     stem = tok[:5] if len(tok) >= 6 else tok
@@ -631,12 +737,107 @@ def _token_hit(tok: str, haystack_lower: str) -> bool:
 
 
 def _concept_recovered(target_summary: str, extracted_blob_lower: str) -> bool:
-    kws = _significant_tokens(target_summary)
+    if not extracted_blob_lower.strip():
+        return False
+    kws = _significant_tokens(target_summary) or [t for t in _WORD_RE.findall(target_summary.lower()) if t]
     if not kws:
-        return True
+        return False
     hits = sum(1 for tok in kws if _token_hit(tok, extracted_blob_lower))
     needed = max(2, (len(kws) * 2 + 4) // 5) if len(kws) >= 3 else len(kws)
     return hits >= needed
+
+
+def _has_polarity_conflict(target_summary: str, candidate_items: list[str]) -> bool:
+    t_low = target_summary.lower()
+    cand_blob = " ".join(candidate_items).lower()
+    if not cand_blob.strip():
+        return False
+    if _POS_MISS_RE.search(t_low) and not _NEG_MISS_RE.search(t_low) and _NEG_MISS_RE.search(cand_blob):
+        return True
+    if _LATE_RE.search(t_low) and not _NEGATION_RE.search(t_low) and _PUNCTUAL_RE.search(cand_blob):
+        return True
+    if not _NEGATION_RE.search(t_low):
+        kws = _significant_tokens(t_low)
+        matched = [k for k in kws if _token_hit(k, cand_blob)]
+        if matched:
+            negated = 0
+            for k in matched:
+                stem = re.escape(k[:5] if len(k) >= 6 else k)
+                if re.search(rf"{_CLAUSE_NEG_PREFIX_RE.pattern}(?:\s+\w+){{0,2}}\s+{stem}\w*", cand_blob):
+                    negated += 1
+            if negated == len(matched):
+                return True
+    return False
+
+
+def _numeric_anchor_recovered(summary: str, candidate_items: list[str]) -> bool:
+    if not candidate_items:
+        return False
+    target_meas = _extract_measurements(summary)
+    if not target_meas:
+        return (
+            _concept_recovered(summary, " ".join(candidate_items).lower())
+            and not _has_polarity_conflict(summary, candidate_items)
+        )
+    target_fam = _lab_family(summary)
+    non_num_summary = _MEASUREMENT_RE.sub(" ", _sanitize_non_measurement_tokens(summary))
+    for cand in candidate_items:
+        if _PENDING_STATUS_RE.search(cand):
+            continue
+        if target_fam is not None:
+            if _lab_family(cand) != target_fam:
+                continue
+        elif not _concept_recovered(non_num_summary, cand.lower()):
+            continue
+        cand_meas = _extract_measurements(cand)
+        if not cand_meas:
+            continue
+        cand_units = {cu for _, _, cu in cand_meas if cu}
+        ok = True
+        for t_comp, t_val, t_unit in target_meas:
+            hit = False
+            for c_comp, c_val, c_unit in cand_meas:
+                if c_comp != t_comp or abs(c_val - t_val) > 1e-6:
+                    continue
+                if t_unit and c_unit and t_unit != c_unit:
+                    continue
+                if t_unit and not c_unit and any(u != t_unit for u in cand_units):
+                    continue
+                hit = True
+                break
+            if not hit:
+                ok = False
+                break
+        if ok:
+            return True
+    return False
+
+
+def _expand_lab_keyword_patterns(kws: list[str]) -> list[re.Pattern[str]]:
+    expanded: list[str] = []
+    seen: set[str] = set()
+    for raw in kws:
+        low = raw.lower().strip()
+        if not low:
+            continue
+        terms = [low]
+        if low in {"cd4%", "cd4 percent"}:
+            terms = ["cd4%", "cd4 percent"]
+        elif low in {"cd4", "cd4 count"}:
+            terms = ["cd4 count", "cd4"]
+        else:
+            for group in _LAB_ALIAS_GROUPS:
+                if low in group:
+                    terms = list(group)
+                    break
+        for term in terms:
+            if term not in seen:
+                seen.add(term)
+                expanded.append(term)
+    return [
+        re.compile(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9%])", re.I)
+        for term in expanded
+    ]
 
 
 def score_reverse_extraction(
@@ -647,7 +848,7 @@ def score_reverse_extraction(
 
     ``ground_truth_by_scenario[scenario_id]`` carries:
       - ``note_only_targets``: list of ``{"visit_date": str, "summary": str}``
-      - ``anchor_targets``: list of ``{"visit_date": str, "summary": str}``
+      - ``anchor_targets``: list of ``{"visit_date": str, "summary": str, "kind"?: str}``
       - ``pending_lab_targets``: list of ``{"visit_date": str, "test_keywords": list[str]}``
       - ``missing_baseline_targets``: list of ``{"test_keywords": list[str]}``
     """
@@ -667,43 +868,73 @@ def score_reverse_extraction(
             for v in visits:
                 by_date.setdefault(str(v.get("visit_date") or ""), []).append(v)
 
-            full_context_blob = " ".join(
-                " ".join(
-                    [
-                        *(str(x) for x in (v.get("patient_reported_or_clinical_context") or [])),
-                        *(str(x) for x in (v.get("active_or_changed_medications") or [])),
-                        *(str(x) for x in (v.get("resulted_labs") or [])),
-                        *(str(x) for x in (v.get("pending_or_ordered_tests") or [])),
-                    ]
-                )
-                for v in visits
-            ).lower()
-
             c_no_tot = c_no_hit = c_anc_tot = c_anc_hit = c_leak = 0
 
             for item in gt.get("note_only_targets") or []:
                 c_no_tot += 1
                 no_tot += 1
-                if _concept_recovered(str(item.get("summary") or ""), full_context_blob):
+                vdate = str(item.get("visit_date") or "").strip()
+                scoped = (by_date.get(vdate) or []) if vdate else visits
+                cand_items = [
+                    str(x)
+                    for v in scoped
+                    for field in (
+                        "patient_reported_or_clinical_context",
+                        "active_or_changed_medications",
+                        "resulted_labs",
+                    )
+                    for x in (v.get(field) or [])
+                    if str(x).strip()
+                ]
+                summary = str(item.get("summary") or "")
+                if (
+                    cand_items
+                    and _concept_recovered(summary, " ".join(cand_items).lower())
+                    and not _has_polarity_conflict(summary, cand_items)
+                ):
                     c_no_hit += 1
                     no_hit += 1
 
             for item in gt.get("anchor_targets") or []:
                 c_anc_tot += 1
                 anc_tot += 1
-                if _concept_recovered(str(item.get("summary") or ""), full_context_blob):
+                vdate = str(item.get("visit_date") or "").strip()
+                scoped = (by_date.get(vdate) or []) if vdate else visits
+                kind = str(item.get("kind") or "").strip().lower()
+                if kind == "resulted_lab":
+                    fields: tuple[str, ...] = ("resulted_labs",)
+                elif kind in {"medication_transition", "active_medication"}:
+                    fields = ("active_or_changed_medications",)
+                else:
+                    fields = (
+                        "active_or_changed_medications",
+                        "resulted_labs",
+                        "patient_reported_or_clinical_context",
+                    )
+                cand_items = [
+                    str(x)
+                    for v in scoped
+                    for field in fields
+                    for x in (v.get(field) or [])
+                    if str(x).strip()
+                ]
+                if _numeric_anchor_recovered(str(item.get("summary") or ""), cand_items):
                     c_anc_hit += 1
                     anc_hit += 1
 
             for item in gt.get("pending_lab_targets") or []:
                 pend_tot += 1
                 vdate = str(item.get("visit_date") or "")
-                kws = [str(k).lower() for k in (item.get("test_keywords") or []) if str(k).strip()]
+                pats = _expand_lab_keyword_patterns(
+                    [str(k) for k in (item.get("test_keywords") or []) if str(k).strip()]
+                )
                 date_visits = by_date.get(vdate) or []
-                resulted_blob = " ".join(
-                    str(x) for dv in date_visits for x in (dv.get("resulted_labs") or [])
-                ).lower()
-                if kws and any(k in resulted_blob for k in kws) and _NUM_RE.search(resulted_blob):
+                resulted_items = [str(x) for dv in date_visits for x in (dv.get("resulted_labs") or [])]
+                if pats and any(
+                    any(p.search(entry) for p in pats)
+                    and _NUM_RE.search(_sanitize_non_measurement_tokens(entry))
+                    for entry in resulted_items
+                ):
                     pend_leak += 1
                     c_leak += 1
 
@@ -713,25 +944,32 @@ def score_reverse_extraction(
             for item in gt.get("missing_baseline_targets") or []:
                 miss_tot += 1
                 mb_date = str(item.get("visit_date") or "").strip()
-                kws = [str(k).lower() for k in (item.get("test_keywords") or []) if str(k).strip()]
+                pats = _expand_lab_keyword_patterns(
+                    [str(k) for k in (item.get("test_keywords") or []) if str(k).strip()]
+                )
                 scoped_visits = (by_date.get(mb_date) or []) if mb_date else visits
                 has_pending_on_scope = (
                     (mb_date in pending_dates) if mb_date else bool(pending_dates)
                 )
-                scoped_resulted = " ".join(
-                    str(x) for v in scoped_visits for x in (v.get("resulted_labs") or [])
-                ).lower()
-                scoped_pending = " ".join(
+                scoped_resulted = [str(x) for v in scoped_visits for x in (v.get("resulted_labs") or [])]
+                scoped_pending = [
                     str(x)
                     for v in scoped_visits
                     for x in (v.get("pending_or_ordered_tests") or [])
                     if not _ABSENT_MARKER_RE.search(str(x))
-                ).lower()
+                ]
                 leaked_val = bool(
-                    kws and any(k in scoped_resulted for k in kws) and _NUM_RE.search(scoped_resulted)
+                    pats
+                    and any(
+                        any(p.search(entry) for p in pats)
+                        and _NUM_RE.search(_sanitize_non_measurement_tokens(entry))
+                        for entry in scoped_resulted
+                    )
                 )
                 leaked_order = bool(
-                    not has_pending_on_scope and kws and any(k in scoped_pending for k in kws)
+                    not has_pending_on_scope
+                    and pats
+                    and any(any(p.search(entry) for p in pats) for entry in scoped_pending)
                 )
                 if leaked_val or leaked_order:
                     miss_leak += 1
