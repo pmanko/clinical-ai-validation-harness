@@ -1,0 +1,79 @@
+{
+  "changes": {
+    "altered": {
+      "append": " Pill count confirmed adherence.",
+      "event": "pill_count",
+      "kind": "invented_action",
+      "parent": "enriched",
+      "record": "note"
+    },
+    "discrepant": {
+      "corrected": "2026-04-04T10:00:00+03:00",
+      "entered": "2026-04-04T09:00:00+03:00",
+      "event": "viral_load",
+      "kind": "transcription",
+      "parent": "enriched",
+      "record": "entry",
+      "superseded_by": "amendment",
+      "value": 1420
+    }
+  },
+  "collection_received": "2026-04-01T09:45:00+03:00",
+  "encounters": {
+    "v1": "2026-03-01T09:00:00+03:00",
+    "v2": "2026-04-01T09:00:00+03:00"
+  },
+  "events": {
+    "collected": {
+      "at": "2026-04-01T09:40:00+03:00",
+      "encounter": "v2"
+    },
+    "missed": {
+      "from": "2026-03-01T09:00:00+03:00",
+      "unit": "dose",
+      "until": "2026-04-01T09:00:00+03:00",
+      "value": 4
+    },
+    "nausea": {
+      "disclosed": false,
+      "from": "2026-03-01T09:00:00+03:00",
+      "until": "2026-04-01T09:00:00+03:00",
+      "value": true
+    },
+    "ordered": {
+      "at": "2026-04-01T09:15:00+03:00",
+      "encounter": "v2"
+    },
+    "pill_count": {
+      "encounter": "v2",
+      "value": false
+    },
+    "prescribed": {
+      "at": "2026-03-01T09:00:00+03:00",
+      "encounter": "v1",
+      "value": true
+    },
+    "viral_load": {
+      "encounter": "v2",
+      "received": "2026-04-04T08:00:00+03:00",
+      "released": "2026-04-03T14:00:00+03:00",
+      "unit": "copies/mL",
+      "value": 1240
+    }
+  },
+  "family": "dev-01",
+  "origin": "fictional",
+  "patient": "p1",
+  "report": {
+    "at": "2026-04-01T09:00:00+03:00",
+    "encounter": "v2",
+    "event": "missed",
+    "reason": "transport",
+    "source": "patient",
+    "statement": "Patient reports missing two doses because transport was unaffordable.",
+    "unit": "dose",
+    "value": 2
+  },
+  "schema": "two-visit-history.v1",
+  "signed": "2026-04-01T10:00:00+03:00"
+}

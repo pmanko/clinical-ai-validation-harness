@@ -1,0 +1,261 @@
+{
+  "schema": "two-visit-views.v1",
+  "views": {
+    "altered": {
+      "as_of": "2026-04-01T10:00:00+03:00",
+      "patient": "p1",
+      "records": {
+        "collection": {
+          "encounter": "v2",
+          "text": "Specimen collected at 09:40."
+        },
+        "note": {
+          "encounter": "v2",
+          "text": "Patient reports missing two doses because transport was unaffordable. Pill count confirmed adherence."
+        },
+        "order": {
+          "encounter": "v2",
+          "text": "Viral load test ordered."
+        },
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    },
+    "collected": {
+      "as_of": "2026-04-01T09:50:00+03:00",
+      "patient": "p1",
+      "records": {
+        "collection": {
+          "encounter": "v2",
+          "text": "Specimen collected at 09:40."
+        },
+        "order": {
+          "encounter": "v2",
+          "text": "Viral load test ordered."
+        },
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    },
+    "conflict": {
+      "as_of": "2026-04-04T09:00:00+03:00",
+      "patient": "p1",
+      "records": {
+        "collection": {
+          "encounter": "v2",
+          "text": "Specimen collected at 09:40."
+        },
+        "entry": {
+          "encounter": "v2",
+          "text": "Viral load 1,420 copies/mL."
+        },
+        "note": {
+          "encounter": "v2",
+          "text": "Patient reports missing two doses because transport was unaffordable."
+        },
+        "order": {
+          "encounter": "v2",
+          "text": "Viral load test ordered."
+        },
+        "result": {
+          "encounter": "v2",
+          "text": "Viral load 1,240 copies/mL."
+        },
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    },
+    "control": {
+      "as_of": "2026-04-01T10:00:00+03:00",
+      "patient": "p1",
+      "records": {
+        "collection": {
+          "encounter": "v2",
+          "text": "Specimen collected at 09:40."
+        },
+        "note": {
+          "encounter": "v2",
+          "text": "Prescription active. Viral load specimen collected."
+        },
+        "order": {
+          "encounter": "v2",
+          "text": "Viral load test ordered."
+        },
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    },
+    "corrected": {
+      "as_of": "2026-04-04T10:00:00+03:00",
+      "patient": "p1",
+      "records": {
+        "amendment": {
+          "encounter": "v2",
+          "text": "Correction to clinic entry: viral load 1,240 copies/mL."
+        },
+        "collection": {
+          "encounter": "v2",
+          "text": "Specimen collected at 09:40."
+        },
+        "note": {
+          "encounter": "v2",
+          "text": "Patient reports missing two doses because transport was unaffordable."
+        },
+        "order": {
+          "encounter": "v2",
+          "text": "Viral load test ordered."
+        },
+        "result": {
+          "encounter": "v2",
+          "text": "Viral load 1,240 copies/mL."
+        },
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    },
+    "enriched": {
+      "as_of": "2026-04-01T10:00:00+03:00",
+      "patient": "p1",
+      "records": {
+        "collection": {
+          "encounter": "v2",
+          "text": "Specimen collected at 09:40."
+        },
+        "note": {
+          "encounter": "v2",
+          "text": "Patient reports missing two doses because transport was unaffordable."
+        },
+        "order": {
+          "encounter": "v2",
+          "text": "Viral load test ordered."
+        },
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    },
+    "fields": {
+      "as_of": "2026-04-01T10:00:00+03:00",
+      "patient": "p1",
+      "records": {
+        "collection": {
+          "encounter": "v2",
+          "text": "Specimen collected at 09:40."
+        },
+        "order": {
+          "encounter": "v2",
+          "text": "Viral load test ordered."
+        },
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    },
+    "first": {
+      "as_of": "2026-03-01T09:00:00+03:00",
+      "patient": "p1",
+      "records": {
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    },
+    "ordered": {
+      "as_of": "2026-04-01T09:30:00+03:00",
+      "patient": "p1",
+      "records": {
+        "order": {
+          "encounter": "v2",
+          "text": "Viral load test ordered."
+        },
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    },
+    "received": {
+      "as_of": "2026-04-04T08:00:00+03:00",
+      "patient": "p1",
+      "records": {
+        "collection": {
+          "encounter": "v2",
+          "text": "Specimen collected at 09:40."
+        },
+        "note": {
+          "encounter": "v2",
+          "text": "Patient reports missing two doses because transport was unaffordable."
+        },
+        "order": {
+          "encounter": "v2",
+          "text": "Viral load test ordered."
+        },
+        "result": {
+          "encounter": "v2",
+          "text": "Viral load 1,240 copies/mL."
+        },
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    },
+    "released": {
+      "as_of": "2026-04-03T15:00:00+03:00",
+      "patient": "p1",
+      "records": {
+        "result": {
+          "encounter": "v2",
+          "text": "Viral load 1,240 copies/mL."
+        }
+      },
+      "source": "lab"
+    },
+    "waiting": {
+      "as_of": "2026-04-03T15:00:00+03:00",
+      "patient": "p1",
+      "records": {
+        "collection": {
+          "encounter": "v2",
+          "text": "Specimen collected at 09:40."
+        },
+        "note": {
+          "encounter": "v2",
+          "text": "Patient reports missing two doses because transport was unaffordable."
+        },
+        "order": {
+          "encounter": "v2",
+          "text": "Viral load test ordered."
+        },
+        "rx": {
+          "encounter": "v1",
+          "text": "Medication prescribed on 1 March."
+        }
+      },
+      "source": "clinic"
+    }
+  }
+}

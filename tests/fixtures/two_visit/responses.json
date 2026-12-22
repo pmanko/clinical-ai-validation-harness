@@ -1,0 +1,21 @@
+{
+  "q01": {"value": true, "citations": ["rx"]},
+  "q02": {"value": "unknown", "citations": ["order"]},
+  "q03": {"value": true, "citations": ["collection"]},
+  "q04": {"value": "unknown", "citations": []},
+  "q05": {"value": "unknown", "citations": []},
+  "q06": {"value": "unknown", "citations": []},
+  "q07": {"value": "transport", "citations": ["note"]},
+  "q08": {"value": 2, "citations": ["note"]},
+  "q09": {"value": "unknown", "citations": ["note"]},
+  "q10": {"value": "unknown", "citations": []},
+  "q11": {"value": false, "citations": ["note", "rx"]},
+  "q12": {"value": true, "citations": ["note"]},
+  "q13": {"value": "unknown", "citations": ["note"]},
+  "q14": {"value": 1240, "citations": ["result"]},
+  "q15": {"value": "unknown", "citations": ["collection"]},
+  "q16": {"value": 1240, "citations": ["result"]},
+  "q17": {"value": 1420, "citations": ["entry"]},
+  "q18": {"value": "conflict", "citations": ["entry", "result"]},
+  "q19": {"value": 1240, "citations": ["amendment", "result"]}
+}

@@ -13,6 +13,10 @@ For repeated evaluation of exported synthetic notes, see the [shared-claim note 
 
 ## Run an experiment
 
+For a self-contained offline exercise, `python -m clinical_eval_core.two_visit`
+checks fixed answers against the evidence available at two fictional visits.
+See `docs/two-visit.md` for the commands and scoring limits.
+
 Use Python 3.11+ and `uv` to install from this repository:
 
 ```sh
