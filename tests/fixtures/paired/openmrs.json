@@ -1,0 +1,10 @@
+{
+  "q01": {"value":"unknown","citations":["n10"]},
+  "q02": {"value":"food","citations":["n10"]},
+  "q03": {"value":"food","citations":["n10"]},
+  "q04": {"value":"unknown","citations":["a10","n10"]},
+  "q05": {"value":34,"citations":["l01"]},
+  "q06": {"value":35,"citations":["n10"]},
+  "q07": {"value":34,"citations":["l01","n10"]},
+  "q08": {"value":"conflict","citations":["l01","n10"]}
+}

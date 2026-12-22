@@ -89,7 +89,12 @@ def run(source: Path, responses: Path, root: Path, git_sha=None):
         if digest(blobs[name]) != expected:
             raise ValueError(f"fixture digest mismatch: {name}")
 
-    key = reference()
+    return capture(blobs, reference(), responses, root, git_sha, "two-visit")
+
+
+def capture(blobs, key, responses, root, git_sha, exercise):
+    """Capture a verified development fixture and replay it with fixed responses."""
+    views = parse(blobs["views.json"])
     answers = responses.read_bytes()
     supplied = parse(answers)
     if not isinstance(supplied, dict) or set(supplied) != {c["id"] for c in key["cases"]}:
@@ -102,12 +107,12 @@ def run(source: Path, responses: Path, root: Path, git_sha=None):
         packet = views["views"][case["view"]]
         path = f"inputs/{qid}.json"
         blobs[path] = encode({"question": case["question"], **packet})
-        events.append(encode({"schema": "two-visit-event.v1", "action": "captured",
+        events.append(encode({"schema": f"{exercise}-event.v1", "action": "captured",
                               "id": qid, "input_sha256": digest(blobs[path]),
                               "response_sha256": digest(encode(supplied[qid]))}))
     blobs["events.jsonl"] = b"".join(events)
     manifest = {
-        "schema": "two-visit-run.v1", "kind": "offline_fixture",
+        "schema": f"{exercise}-run.v1", "kind": "offline_fixture",
         "git_sha": git_sha, "revision_origin": "caller" if git_sha else "unknown",
         "fixture": views["schema"], "key": key["schema"], "model": None, "provider": None,
         "files": {file: digest(blob) for file, blob in blobs.items()},
@@ -123,8 +128,10 @@ def run(source: Path, responses: Path, root: Path, git_sha=None):
 def report(root: Path):
     """Replay only the captured files. Never dereference paths supplied by a manifest."""
     manifest = parse((root / "run_manifest.json").read_bytes())
-    if manifest.get("schema") != "two-visit-run.v1" or manifest.get("kind") != "offline_fixture":
+    if (manifest.get("schema") not in {"two-visit-run.v1", "paired-run.v1"}
+            or manifest.get("kind") != "offline_fixture"):
         raise ValueError("unsupported run version")
+    exercise = manifest["schema"].removesuffix("-run.v1")
 
     def checked(name):
         path = root / name
@@ -153,15 +160,16 @@ def report(root: Path):
         result = score(case, answers[qid], request["records"], reality)
         items[qid] = {**result, "case": case, "response": answers[qid], "truth_event": event}
     passed = sum(item["passed"] for item in items.values())
-    data = {"schema": "two-visit-report.v1", "items": items, "passed": passed, "total": len(items)}
+    data = {"schema": f"{exercise}-report.v1", "items": items, "passed": passed, "total": len(items)}
     (root / "report.json").write_bytes(encode(data))
     (root / "report.md").write_text(render(data), encoding="utf-8")
     return data
 
 
 def render(data):
+    title = "Paired chart" if data["schema"] == "paired-report.v1" else "Two visits"
     lines = [
-        "# Two visits · offline development fixture", "",
+        f"# {title} · offline development fixture", "",
         f"**{data['passed']} of {data['total']} fixed responses** met the evidence and citation rules.",
         "This checks the scorer on a fictional example. No model or clinical system was tested.",
         "", "## Restricted answer review", "",
