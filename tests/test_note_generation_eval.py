@@ -11,7 +11,13 @@ import sys
 
 import pytest
 
-from clinical_eval_core.adjudicate import ppi_mean, sample_cells
+from clinical_eval_core.adjudicate import (
+    adjudication_record,
+    ppi_mean,
+    run_adjudication,
+    sample_cells,
+    weighted_ppi_mean,
+)
 from clinical_eval_core.agreement import gwet_ac1, pass_agreement
 from clinical_eval_core.blinding import write_bundles
 import clinical_eval_core.judge_runner as jr
@@ -775,3 +781,271 @@ def test_openrouter_judge_role_note_eval_cli_and_edge_cases(
     assert ne.main([str(e2e_dir), "--compile-only"]) == 0
     assert (e2e_dir / "judges" / "pairwise.json").is_file()
     assert (e2e_dir / "judges" / "reverse-extraction.json").is_file()
+
+
+def test_reverse_extraction_enforces_empty_zero_visit_field_numeric_unit_and_polarity() -> None:
+    import clinical_eval_core.pairwise as pw
+
+    # Empty extractions earn 0 credit even on short clinical strings ("ALT 28 U/L", "TLD continued")
+    gt_basic = {
+        "p1": {
+            "note_only_targets": [{"visit_date": "2026-01-10", "summary": "Missed three evening doses"}],
+            "anchor_targets": [
+                {"visit_date": "2026-01-10", "summary": "ALT 28 U/L", "kind": "resulted_lab"},
+                {"visit_date": "2026-01-10", "summary": "TLD continued", "kind": "active_medication"},
+            ],
+            "pending_lab_targets": [],
+            "missing_baseline_targets": [],
+        }
+    }
+    empty_res = score_reverse_extraction(
+        [{"scenario_id": "p1", "backend_id": "a", "visits": [{"visit_date": "2026-01-10"}]}],
+        gt_basic,
+    )
+    assert empty_res["per_arm"]["a"]["note_only_recall"] == 0.0
+    assert empty_res["per_arm"]["a"]["anchor_recall"] == 0.0
+
+    # Unit helper sanity & token matching (TLD expands to TDF/3TC/DTG; short tokens use boundaries)
+    assert pw._concept_recovered("", "anything") is False
+    assert pw._concept_recovered("   ", "anything") is False
+    assert pw._concept_recovered("TLD", "tdf/3tc/dtg active") is True
+    assert pw._concept_recovered("CR", "increased risk") is False
+    assert pw._concept_recovered("the and", "the and only") is True
+    assert pw._has_polarity_conflict("missed doses", []) is False
+    for raw_u, exp_u in [
+        ("log10 copies/mL", "log10"),
+        ("cp/mL", "copies_per_ml"),
+        ("cells/mm3", "cells_per_ul"),
+        ("µmol/L", "umol_per_l"),
+        ("mmol/L", "mmol_per_l"),
+        ("mg/dL", "mg_per_dl"),
+        ("g/dL", "g_per_dl"),
+        ("IU/L", "u_per_l"),
+        ("kg", "kg"),
+        ("%", "pct"),
+    ]:
+        assert pw._canonical_unit(raw_u) == exp_u
+    assert pw._numeric_anchor_recovered("HIV-1 viral load 55 copies/mL", ["VL 55"]) is True
+    assert pw._numeric_anchor_recovered("HIV-1 viral load 55 copies/mL", ["VL 55 mg/dL"]) is False
+    assert pw._numeric_anchor_recovered("HIV-1 viral load 55 copies/mL", ["VL 55; weight 70 kg"]) is False
+    assert pw._numeric_anchor_recovered("Systolic 120 mmHg", ["Systolic 120 mmHg"]) is True
+    assert pw._numeric_anchor_recovered("Systolic 120 mmHg", ["No numbers here"]) is False
+    assert pw._numeric_anchor_recovered("Systolic 120 mmHg", ["Unrelated text 120 mmHg"]) is False
+    assert pw._numeric_anchor_recovered("CD4% 25%", ["CD4 count 25%"]) is False
+    assert pw._numeric_anchor_recovered("CD4% 25%", ["CD4% 25%"]) is True
+
+    # Numeric anchor precision, visit binding, field binding, comparator, unit, and pending guards
+    gt_num = {
+        "p2": {
+            "note_only_targets": [],
+            "anchor_targets": [
+                {"visit_date": "2026-02-01", "summary": "HIV-1 viral load 55 copies/mL", "kind": "resulted_lab"},
+                {"visit_date": "2026-02-01", "summary": "HIV-1 viral load <50 copies/mL", "kind": "resulted_lab"},
+                {"visit_date": "2026-02-01", "summary": "Creatinine 74 umol/L", "kind": "resulted_lab"},
+                {"visit_date": "2026-02-01", "summary": "TDF/3TC/DTG continued", "kind": "medication_transition"},
+            ],
+            "pending_lab_targets": [{"visit_date": "2026-02-01", "test_keywords": ["viral load"]}],
+            "missing_baseline_targets": [{"test_keywords": ["creatinine"]}],
+        }
+    }
+    res_good = score_reverse_extraction(
+        [
+            {
+                "scenario_id": "p2",
+                "backend_id": "good",
+                "visits": [
+                    {
+                        "visit_date": "2026-02-01",
+                        "active_or_changed_medications": ["TLD continued"],
+                        "resulted_labs": ["VL 55 cp/mL", "HIV-1 RNA <50 copies/mL", "SCr 74 µmol/L"],
+                        "pending_or_ordered_tests": [],
+                        "patient_reported_or_clinical_context": [],
+                    }
+                ],
+            },
+            {
+                "scenario_id": "p2",
+                "backend_id": "wrong_date",
+                "visits": [
+                    {
+                        "visit_date": "2026-03-01",
+                        "active_or_changed_medications": ["TLD continued"],
+                        "resulted_labs": ["VL 55 cp/mL", "HIV-1 RNA <50 copies/mL", "SCr 74 µmol/L"],
+                        "pending_or_ordered_tests": [],
+                        "patient_reported_or_clinical_context": [],
+                    }
+                ],
+            },
+            {
+                "scenario_id": "p2",
+                "backend_id": "bad_vals",
+                "visits": [
+                    {
+                        "visit_date": "2026-02-01",
+                        "active_or_changed_medications": ["HIV-1 viral load 55 copies/mL"],
+                        "resulted_labs": [
+                            "HIV viral load 999 copies/mL",
+                            "VL 50 copies/mL",
+                            "VL >50 copies/mL",
+                            "VL 55 log10 copies/mL",
+                            "VL 55 copies/mL pending",
+                            "Creatinine 74 mg/dL",
+                            "VL 450",
+                            "SCr 98",
+                            "HIV-1 RNA",
+                        ],
+                        "pending_or_ordered_tests": ["HIV-1 viral load 55 copies/mL"],
+                        "patient_reported_or_clinical_context": [],
+                    }
+                ],
+            },
+        ],
+        gt_num,
+    )
+    assert res_good["per_arm"]["good"]["anchor_recall"] == 1.0
+    assert res_good["per_arm"]["wrong_date"]["anchor_recall"] == 0.0
+    assert res_good["per_arm"]["bad_vals"]["anchor_recall"] == 0.0
+    assert res_good["per_arm"]["bad_vals"]["pending_lab_leaks"] == 1
+    assert res_good["per_arm"]["bad_vals"]["missing_baseline_leaks"] == 1
+
+    # Non-numeric leak check: "HIV-1 RNA" alone without measurement number is not a leak
+    res_no_num_leak = score_reverse_extraction(
+        [
+            {
+                "scenario_id": "p2",
+                "backend_id": "clean_text",
+                "visits": [
+                    {
+                        "visit_date": "2026-02-01",
+                        "resulted_labs": ["HIV-1 RNA sample received"],
+                        "pending_or_ordered_tests": [],
+                    }
+                ],
+            }
+        ],
+        {"p2": {"pending_lab_targets": [{"visit_date": "2026-02-01", "test_keywords": ["viral load", "  "]}]}},
+    )
+    assert res_no_num_leak["per_arm"]["clean_text"]["pending_lab_leaks"] == 0
+
+    # Polarity reversal & visit-date isolation on note_only_targets
+    gt_pol = {
+        "p3": {
+            "note_only_targets": [
+                {"visit_date": "2026-02-01", "summary": "Missed three evening doses"},
+                {"visit_date": "2026-02-01", "summary": "Arrived late due to fare"},
+                {"visit_date": "2026-02-01", "summary": "Night sweats and cough"},
+            ]
+        }
+    }
+    res_pol = score_reverse_extraction(
+        [
+            {
+                "scenario_id": "p3",
+                "backend_id": "reversed",
+                "visits": [
+                    {
+                        "visit_date": "2026-02-01",
+                        "patient_reported_or_clinical_context": [
+                            "Never missed evening doses; 100% adherence",
+                            "Arrived on time as scheduled",
+                            "Denies night sweats and denies cough",
+                        ],
+                    }
+                ],
+            },
+            {
+                "scenario_id": "p3",
+                "backend_id": "wrong_visit",
+                "visits": [
+                    {
+                        "visit_date": "2026-05-01",
+                        "patient_reported_or_clinical_context": [
+                            "Missed three evening doses",
+                            "Arrived late due to fare",
+                            "Night sweats and cough",
+                        ],
+                    }
+                ],
+            },
+        ],
+        gt_pol,
+    )
+    assert res_pol["per_arm"]["reversed"]["note_only_recall"] == 0.0
+    assert res_pol["per_arm"]["wrong_visit"]["note_only_recall"] == 0.0
+
+    # CD4% vs CD4 alias separation in _expand_lab_keyword_patterns
+    assert any(p.search("CD4% 22%") for p in pw._expand_lab_keyword_patterns(["cd4%"]))
+    assert not any(p.search("CD4 count 420") for p in pw._expand_lab_keyword_patterns(["cd4%"]))
+
+
+def test_weighted_ppi_stratified_triage_calibration(tmp_path: Path) -> None:
+    cells = [{"scenario_id": str(i), "backend_id": "writer"} for i in range(100)]
+    judges = [
+        {
+            **cell,
+            "checklist": dict.fromkeys(PDSQI9_CHECKLIST_KEYS, i >= 10),
+            "checklist_pass_count": 8 if i >= 10 else 0,
+            "checklist_pass_rate": float(i >= 10),
+        }
+        for i, cell in enumerate(cells)
+    ]
+
+    # Sample with mode="triage" attaches inclusion_probability=1.0 for priority, 15/90 for calibration
+    sampled = sample_cells(judges, mode="triage", seed=42)
+    assert len(sampled) == 25
+    pri_s = [c for c in sampled if c["why_selected"].startswith("priority:")]
+    cal_s = [c for c in sampled if c["why_selected"] == "random-calibration"]
+    assert len(pri_s) == 10 and all(c["inclusion_probability"] == 1.0 for c in pri_s)
+    assert len(cal_s) == 15 and all(abs(c["inclusion_probability"] - (15 / 90)) < 1e-5 for c in cal_s)
+
+    # Uncapped mode="full" attaches 1.0; capped mode="triage" omits inclusion_probability
+    assert all(c["inclusion_probability"] == 1.0 for c in sample_cells(judges[:5], mode="full"))
+    assert "inclusion_probability" not in sample_cells(judges[:5], mode="full", n=2)[0]
+    assert "inclusion_probability" not in sample_cells(judges, mode="triage", n=10, seed=42)[0]
+
+    # Drive run_adjudication with checklist_pass_rate pass-through and verify compile_note_eval_report -> 0.55
+    run_dir = tmp_path / "strat"
+    run_dir.mkdir()
+    (run_dir / "judge-cells.jsonl").write_text("".join(json.dumps(c) + "\n" for c in cells), encoding="utf-8")
+    (run_dir / "judge.jsonl").write_text("".join(json.dumps(j) + "\n" for j in judges), encoding="utf-8")
+    answers = {
+        f"{c['scenario_id']}|writer": {
+            "checklist_pass_rate": 1.0 if int(c["scenario_id"]) < 10 else 0.5,
+            "note": "stratified review",
+        }
+        for c in sampled
+    }
+    assert run_adjudication(
+        run_dir=run_dir,
+        mode="triage",
+        reviewer_id="rev1",
+        reviewer_tier="clinical",
+        answers=answers,
+        seed=42,
+    ) == 25
+    compiled = compile_note_eval_report(run_dir)
+    est = compiled["tier3_adjudication"]["ppi_checklist_pass_rate"]["writer"]
+    assert est["point"] == 0.55
+    assert est["n_labeled"] == 25 and est["n_all"] == 100
+    assert est["ci_low"] < est["point"] < est["ci_high"]
+
+    # Missing a priority cell -> withheld (point is None)
+    adj_lines = (run_dir / "adjudication.jsonl").read_text(encoding="utf-8").splitlines()
+    (run_dir / "adjudication.jsonl").write_text("\n".join(adj_lines[1:]) + "\n", encoding="utf-8")
+    assert compile_note_eval_report(run_dir)["tier3_adjudication"]["ppi_checklist_pass_rate"]["writer"]["point"] is None
+
+    # Weighted PPI edge cases and invalid-probability guards
+    assert weighted_ppi_mean({}, {}, {})["point"] is None
+    assert weighted_ppi_mean({"a": 0.8}, {"a": None}, {})["ci_low"] is None
+    full_w = weighted_ppi_mean({"a": 0.8, "b": 0.6}, {"a": 1.0, "b": 0.5}, {"a": 1.0, "b": 1.0})
+    assert full_w["point"] == 0.75
+    with pytest.raises(ValueError, match="probability in \\(0, 1\\]"):
+        weighted_ppi_mean({"a": 0.8}, {"a": 1.0}, {"a": 0.0})
+    with pytest.raises(ValueError, match="inclusion_probability must be in \\(0, 1\\]"):
+        adjudication_record(
+            scenario_id="s1",
+            backend_id="b1",
+            reviewer_id="r1",
+            reviewer_tier="clinical",
+            inclusion_probability=1.5,
+        )

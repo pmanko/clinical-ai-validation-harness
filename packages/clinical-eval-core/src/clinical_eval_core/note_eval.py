@@ -24,7 +24,7 @@ from pathlib import Path
 import time
 from typing import Any
 
-from .adjudicate import ppi_mean, read_jsonl, sample_cells
+from .adjudicate import _is_priority, ppi_mean, read_jsonl, sample_cells, weighted_ppi_mean
 from .blinding import write_bundles
 from .judge_aggregate import note_arm_summary
 from .judge_runner import _effective_run_id, judge_passes, parse_judges
@@ -110,28 +110,68 @@ def _checklist_review(
     """Priority cases and random additions have different chances of being reviewed."""
     expected = {c["scenario_id"] for c in cells if c["backend_id"] == arm}
 
-    def scores(rows: list[dict[str, Any]], *, human: bool) -> dict[str, float]:
+    def machine_scores() -> dict[str, float]:
         values: dict[str, float] = {}
         seen: set[str] = set()
-        for row in rows:
+        for row in judges:
             sid = row.get("scenario_id")
             if row.get("backend_id") != arm or sid not in expected:
                 continue
             if sid in seen:
-                # Require an explicit resolution when a case has multiple reviews.
                 values.pop(sid, None)
                 continue
             seen.add(sid)
-            axes = (row.get("axes") or {}) if human else row
-            rate = axes.get("checklist_pass_rate") if isinstance(axes, dict) else None
+            rate = row.get("checklist_pass_rate")
             if type(rate) in (int, float) and 0 <= rate <= 1:
                 values[sid] = float(rate)
         return values
 
-    machine = scores(judges, human=False)
-    human = scores(reviews, human=True)
-    if machine.keys() == human.keys() == expected:
+    human: dict[str, float] = {}
+    probs: dict[str, float] = {}
+    seen_h: set[str] = set()
+    invalid_or_duplicate = False
+    for row in reviews:
+        sid = row.get("scenario_id")
+        if row.get("backend_id") != arm or sid not in expected:
+            continue
+        if sid in seen_h:
+            invalid_or_duplicate = True
+            human.pop(sid, None)
+            probs.pop(sid, None)
+            continue
+        seen_h.add(sid)
+        axes = row.get("axes") or {}
+        rate = axes.get("checklist_pass_rate") if isinstance(axes, dict) else None
+        if type(rate) in (int, float) and 0 <= rate <= 1:
+            human[sid] = float(rate)
+            p = row.get("inclusion_probability")
+            if isinstance(p, (int, float)) and not isinstance(p, bool) and 0.0 < float(p) <= 1.0:
+                probs[sid] = float(p)
+        else:
+            invalid_or_duplicate = True
+
+    machine = machine_scores()
+    if not invalid_or_duplicate and machine.keys() == human.keys() == expected:
         return ppi_mean(machine, human, clamp_bounds=(0.0, 1.0))
+
+    if (
+        not invalid_or_duplicate
+        and machine.keys() == expected
+        and 0 < len(human) < len(expected)
+        and probs.keys() == human.keys()
+    ):
+        pri_sids = {
+            r["scenario_id"]
+            for r in judges
+            if r.get("backend_id") == arm and r.get("scenario_id") in expected and _is_priority(r)
+        }
+        nonpri_sids = expected - pri_sids
+        if (
+            pri_sids.issubset(human.keys())
+            and all(abs(probs[s] - 1.0) <= 1e-6 for s in pri_sids)
+            and (not nonpri_sids or bool(nonpri_sids & human.keys()))
+        ):
+            return weighted_ppi_mean(machine, human, probs, clamp_bounds=(0.0, 1.0))
 
     return {
         "point": None,
