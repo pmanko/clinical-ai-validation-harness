@@ -214,7 +214,7 @@ def test_note_generation_profile_end_to_end_blind_multi_judge_and_report(
             {
                 "scenario_id": "pt-1",
                 "backend_id": letter_for["sonnet"],
-                "supported_claim_count": 12,
+                "supported_claim_count": 12 if agent == "codex" else 20,
                 "benign_framing_count": 2,
                 "unsupported_specific_count": 0,
                 "unsupported_claims": [],
@@ -290,7 +290,53 @@ def test_note_generation_profile_end_to_end_blind_multi_judge_and_report(
     triage = compiled["tier3_adjudication"]["triage_queue"]
     assert triage[0]["backend_id"] == "gemma_26b"
     assert "unsupported-claim" in triage[0]["why_selected"]
-    assert (run_dir / "note-eval-report.md").is_file()
+    markdown = (run_dir / "note-eval-report.md").read_text()
+    assert "| `codex-gpt-6.1-sol-high` | `sonnet` | 1 | 14 | 0 |" in markdown
+    assert "| `agy-gemini-4-hydrogen-high-high` | `sonnet` | 1 | 22 | 0 |" in markdown
+    assert "independently" in markdown
+    assert "eight criteria adapted from PDSQI-9" in markdown
+    assert compiled["tier3_adjudication"]["ppi_checklist_pass_rate"]["sonnet"]["point"] is None
+
+
+def test_note_report_withholds_biased_partial_review_and_preserves_complete_review(
+    tmp_path: Path,
+) -> None:
+    cells = [{"scenario_id": str(i), "backend_id": "writer"} for i in range(100)]
+    judges = [
+        {
+            **cell,
+            "checklist": dict.fromkeys(PDSQI9_CHECKLIST_KEYS, i >= 10),
+            "checklist_pass_rate": float(i >= 10),
+        }
+        for i, cell in enumerate(cells)
+    ]
+    reviews = [
+        {**cell, "axes": {"checklist_pass_rate": 1.0 if i < 10 else 0.5}}
+        for i, cell in enumerate(cells)
+    ]
+
+    def report(judged: list[dict], reviewed: list[dict]) -> dict:
+        for name, rows in [
+            ("judge-cells", cells), ("judge", judged), ("adjudication", reviewed),
+        ]:
+            (tmp_path / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        data = compile_note_eval_report(tmp_path)
+        return data["tier3_adjudication"]["ppi_checklist_pass_rate"]["writer"]
+
+    # All ten priority cases and fifteen others used to yield a spurious 100%.
+    partial = report(judges, reviews[:25])
+    assert partial["judge_only_mean"] == 0.9
+    assert partial["n_labeled"] == 25
+    assert all(partial[k] is None for k in ("point", "ci_low", "ci_high", "rectifier"))
+    assert "25/100" in (tmp_path / "note-eval-report.md").read_text()
+    assert report(judges, reviews)["point"] == 0.55
+    assert "Human checklist mean 55.0%" in (tmp_path / "note-eval-report.md").read_text()
+    assert report(judges[:-1], reviews[:-1])["point"] is None
+    assert report(judges, reviews + [reviews[0]])["point"] is None
+    assert report(judges, reviews[:-1] + [{**reviews[-1], "backend_id": "other"}])["point"] is None
+    for invalid in (None, True, -1, 1.1, "0.5"):
+        reviews[0]["axes"]["checklist_pass_rate"] = invalid
+        assert report(judges, reviews)["point"] is None
 
 
 def test_position_swapped_pairwise_and_blind_reverse_extraction(tmp_path: Path) -> None:

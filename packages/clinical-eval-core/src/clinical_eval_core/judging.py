@@ -238,8 +238,8 @@ def judge_summary(run_dir: Path | str) -> dict[str, Any]:
             sentence = (
                 f"Judged in {len(canonical)} passes by "
                 + "; ".join(lines)
-                + "; the headline is the median claim count and the strict majority of each binary "
-                "PDSQI-9 criterion across passes, with 1-vs-1 splits flagged as disputed."
+                + ". The report combines per-chart median claim counts and majority votes on "
+                "eight criteria adapted from PDSQI-9. Unresolved ties count as failures and are flagged."
             )
         else:
             sentence = (f"Judged in {len(canonical)} passes by " + "; ".join(lines)
