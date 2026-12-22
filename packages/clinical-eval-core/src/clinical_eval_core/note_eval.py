@@ -7,13 +7,12 @@ Executes and compiles separated epistemic evaluation tables over a canonical ``<
   2. **Tier 2a (Bidirectional Fact & Gap Audit)**: Aggregates forward three-way atomic claim
      verdicts from ``judge.jsonl`` alongside physically blinded reverse extraction recall and
      gap-leakage counts from ``pairwise.run_reverse_extraction``.
-  3. **Tier 2b (Longitudinal PDSQI-9 Binary Checklist & Position-Swapped Pairwise)**: Runs a
+  3. **Tier 2b (Adapted eight-item checklist & position-swapped pairwise)**: Runs a
      blinded cross-family judge panel via ``judge_runner``, reports Krippendorff's alpha and
      Gwet's AC1 per criterion, and runs position-swapped pairwise comparisons for Bradley-Terry
      ranking.
-  4. **Tier 3 (Stratified Human Calibration Queue & PPI)**: Emits ``adjudicate.sample_cells``
-     triage + 15% seeded random calibration queue, and computes ``ppi_mean`` 95% confidence
-     intervals whenever ``adjudication.jsonl`` is present.
+  4. **Tier 3 (Human review)**: Queue priority cases and a seeded random sample.
+     Report a human checklist mean only for complete, unambiguous coverage of an arm.
 """
 
 from __future__ import annotations
@@ -102,6 +101,52 @@ def score_tier1_check_precision(
     }
 
 
+def _checklist_review(
+    arm: str,
+    cells: list[dict[str, Any]],
+    judges: list[dict[str, Any]],
+    reviews: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Priority cases and random additions have different chances of being reviewed."""
+    expected = {c["scenario_id"] for c in cells if c["backend_id"] == arm}
+
+    def scores(rows: list[dict[str, Any]], *, human: bool) -> dict[str, float]:
+        values: dict[str, float] = {}
+        seen: set[str] = set()
+        for row in rows:
+            sid = row.get("scenario_id")
+            if row.get("backend_id") != arm or sid not in expected:
+                continue
+            if sid in seen:
+                # Require an explicit resolution when a case has multiple reviews.
+                values.pop(sid, None)
+                continue
+            seen.add(sid)
+            axes = (row.get("axes") or {}) if human else row
+            rate = axes.get("checklist_pass_rate") if isinstance(axes, dict) else None
+            if type(rate) in (int, float) and 0 <= rate <= 1:
+                values[sid] = float(rate)
+        return values
+
+    machine = scores(judges, human=False)
+    human = scores(reviews, human=True)
+    if machine.keys() == human.keys() == expected:
+        return ppi_mean(machine, human, clamp_bounds=(0.0, 1.0))
+
+    return {
+        "point": None,
+        "ci_low": None,
+        "ci_high": None,
+        "rectifier": None,
+        "n_all": len(expected),
+        "n_labeled": len(machine.keys() & human.keys()),
+        "judge_only_mean": (
+            ppi_mean(machine, {})["judge_only_mean"] if machine.keys() == expected else None
+        ),
+        "note": "Human estimate withheld. Each case needs one valid judge score and one resolved human score.",
+    }
+
+
 def compile_note_eval_report(run_dir: Path | str) -> dict[str, Any]:
     """Compile separated Tier 1, Tier 2a, Tier 2b, and Tier 3 tables and write Markdown + JSON."""
     rd = Path(run_dir).resolve()
@@ -152,23 +197,9 @@ def compile_note_eval_report(run_dir: Path | str) -> dict[str, Any]:
 
     queue = sample_cells(judge_rows, mode="triage", seed=42) if judge_rows else []
     adj_rows = read_jsonl(rd / "adjudication.jsonl") if (rd / "adjudication.jsonl").is_file() else []
-    ppi_by_arm: dict[str, Any] = {}
-    if judge_rows:
-        for arm in arms:
-            arm_j = {
-                (r["scenario_id"], r["backend_id"]): float(r.get("checklist_pass_rate", 0.0))
-                for r in judge_rows
-                if r.get("backend_id") == arm
-            }
-            arm_h = {
-                (a["scenario_id"], a["backend_id"]): float(
-                    (a.get("axes") or {}).get("checklist_pass_rate")
-                )
-                for a in adj_rows
-                if a.get("backend_id") == arm
-                and isinstance((a.get("axes") or {}).get("checklist_pass_rate"), (int, float))
-            }
-            ppi_by_arm[arm] = ppi_mean(arm_j, arm_h, clamp_bounds=(0.0, 1.0))
+    ppi_by_arm = {
+        arm: _checklist_review(arm, cells, judge_rows, adj_rows) for arm in arms
+    }
 
     # Lexicographic ranking:
     # 1. Tier 1 FHIR + drift pass rate == 1.0
@@ -346,14 +377,34 @@ def _render_markdown(report: dict[str, Any]) -> str:
                 f"{ns.get('unsupported_specific_total', '—')} | {no_rec} | {anc_rec} | {leaks} |"
             )
 
+    per_judge = (cons.get("judges") or {}).get("per_judge") or {}
+    if per_judge:
+        lines.extend([
+            "",
+            "### Claim counts by judge",
+            "",
+            "Judges split notes into claims independently. The panel totals above combine "
+            "per-chart counts and do not measure agreement on individual claims.",
+            "",
+            "| Judge | Arm | Charts | Total claims | Unsupported |",
+            "| --- | --- | ---: | ---: | ---: |",
+        ])
+        for judge, group in per_judge.items():
+            for row in group.get("note_summary") or []:
+                unsupported = row["unsupported_specific_total"]
+                total = row["supported_claim_total"] + row["benign_framing_total"] + unsupported
+                lines.append(
+                    f"| `{judge}` | `{row['backend']}` | {row['n']} | {total} | {unsupported} |"
+                )
+
     # Table 3: Tier 2b
     if ns_map:
         lines.extend(
             [
                 "",
-                "## 3. Tier 2b — Blinded Cross-Family Longitudinal PDSQI-9 Checklist & Swapped Pairwise Ranking",
+                "## 3. Tier 2b — Adapted eight-item checklist and paired comparisons",
                 "",
-                "| Lexicographic Rank | Arm | PDSQI-9 Mean (/8) | Criteria Pass Rate | Consistent Wins | Ties | Consistent Losses | Position Flips | Bradley-Terry Strength |",
+                "| Lexicographic Rank | Arm | Checklist Mean (/8) | Criteria Pass Rate | Consistent Wins | Ties | Consistent Losses | Position Flips | Bradley-Terry Strength |",
                 "| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
             ]
         )
@@ -390,12 +441,19 @@ def _render_markdown(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## 4. Tier 3 — Stratified Human Calibration Queue & PPI Status",
+            "## 4. Tier 3 — Human review coverage",
             "",
             f"- **Triage + 15% Seeded Random Calibration Queue:** {t3.get('triage_queue_count', 0)} chart cells queued.",
-            f"- **Human Adjudicated Cells (`adjudication.jsonl`):** {t3.get('adjudicated_count', 0)}.",
+            f"- **Review records (`adjudication.jsonl`)** — {t3.get('adjudicated_count', 0)}.",
         ]
     )
+    for arm, estimate in t3.get("ppi_checklist_pass_rate", {}).items():
+        coverage = f"{estimate['n_labeled']}/{estimate['n_all']} matched checklist scores"
+        result = (
+            estimate["note"] if estimate["point"] is None
+            else f"Human checklist mean {estimate['point']:.1%}."
+        )
+        lines.append(f"- `{arm}` has {coverage}. {result}")
     if t3.get("triage_queue"):
         lines.append("- **Priority Review Cells:** " + ", ".join(
             f"`{c['scenario_id']}/{c['backend_id']}` ({c['why_selected']})"
