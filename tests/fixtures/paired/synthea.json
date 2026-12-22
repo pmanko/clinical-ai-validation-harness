@@ -1,0 +1,10 @@
+{
+  "q01": {"value":"unknown","citations":["n13"]},
+  "q02": {"value":"transport","citations":["n13"]},
+  "q03": {"value":"transport","citations":["n13"]},
+  "q04": {"value":"unknown","citations":["a13","n13"]},
+  "q05": {"value":41,"citations":["l13"]},
+  "q06": {"value":42,"citations":["n13"]},
+  "q07": {"value":41,"citations":["l13","n13"]},
+  "q08": {"value":"conflict","citations":["l13","n13"]}
+}
