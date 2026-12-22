@@ -94,7 +94,7 @@ def test_missing_secret_scan_source_fails_closed(tmp_path: Path) -> None:
 def test_consistency_guard_runs_in_a_source_archive_without_git(tmp_path: Path) -> None:
     for relative in (
         "scripts/verify-docs-consistency.sh", "scripts/verify-local-markdown-links.py",
-        "README.md", "AGENTS.md", ".specify/memory/constitution.md",
+        "README.md", "docs/note-panel.md", "AGENTS.md", ".specify/memory/constitution.md",
         "specs/001-harness-control-plane-foundation/spec.md",
         "specs/006-validation-harness-mvp/spec.md",
         "specs/006-validation-harness-mvp/plan.md",
