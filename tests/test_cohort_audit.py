@@ -234,3 +234,149 @@ def test_audit_cohort_verifies_manifest_and_writes_reports(tmp_path: Path):
     assert res["passed"] and res["patients_passed"] == 1
     assert (out_dir / "cohort_audit.json").is_file()
     assert (out_dir / "cohort_audit.md").is_file()
+
+    # CLI pass + manifest tamper failure + failure markdown rendering
+    from clinical_eval_core.cohort_audit import main as audit_main
+
+    assert audit_main([str(tmp_path), "--out", str(tmp_path / "cli-ok")]) == 0
+    (tmp_path / "structured/demo-1.fhir.json").write_text("{}", encoding="utf-8")
+    assert audit_main([str(tmp_path), "--out", str(tmp_path / "cli-fail")]) == 1
+
+
+def test_audit_patient_covers_error_branches_and_forward_encounters():
+    from clinical_eval_core.cohort_audit import _extract_dose_counts, _parse_ts, render_markdown
+
+    assert _parse_ts(None) is None
+    assert _parse_ts("2024-01-01").tzinfo is not None
+    assert _extract_dose_counts("Missed that tablet; missed two tablets; missed one or two tablets; denied missed 3 doses.") == {1, 2}
+
+    truth, structured, variants = _sample_patient_artifacts()
+    # Add a forward (non-template) encounter mapped via period + clinical_detail + invented_action
+    fwd_enc = {
+        "encounter_id": "v03",
+        "template_encounter_id": None,
+        "encounter_type": "HIV Follow-up",
+        "location": "Siaya Clinic",
+        "start": "2024-03-01T09:00:00+03:00",
+        "end": "2024-03-01T09:30:00+03:00",
+        "signed_at": "2024-03-01T17:00:00+03:00",
+        "vitals": {},
+        "observations": [],
+        "clinical_observations": {"missed_any_med_last_month": "no"},
+        "disclosed_event_ids": [],
+        "clinical_detail": {
+            "reason": "Treatment follow-up",
+            "reported": "Routine check.",
+            "assessment": "Continuing TLD.",
+            "plan": "Continue TLD.",
+        },
+    }
+    truth["encounters"].append(fwd_enc)
+    truth["discrepancies"].append(
+        {
+            "discrepancy_id": "disc-02",
+            "encounter_id": "v03",
+            "kind": "invented_action",
+            "variant": "altered",
+            "target_layer": "note",
+            "planted_value": "Pill count verified.",
+        }
+    )
+    structured["entry"].append(
+        {
+            "resource": {
+                "resourceType": "Encounter",
+                "id": "preview-demo-1-visit-v03",
+                "period": {"start": fwd_enc["start"], "end": fwd_enc["end"]},
+            }
+        }
+    )
+    for var, txt in (
+        ("control", "HIV Follow-up 2024-03-01."),
+        ("enriched", "HIV Follow-up 2024-03-01. Continuing TLD."),
+        ("altered", "HIV Follow-up 2024-03-01. Continuing TLD. Pill count verified."),
+    ):
+        variants[var]["entry"].append(structured["entry"][-1])
+        variants[var]["entry"].append(
+            {
+                "resource": {
+                    "resourceType": "DocumentReference",
+                    "subject": {"reference": "Patient/preview-demo-1"},
+                    "date": fwd_enc["signed_at"],
+                    "context": {"encounter": [{"reference": "Encounter/preview-demo-1-visit-v03"}]},
+                    "content": [{"attachment": {"data": _b64(txt)}}],
+                }
+            }
+        )
+    ok = audit_patient("demo-1", truth, structured, variants)
+    assert ok["passed"], ok["errors"]
+    assert ok["discrepancies_verified"] == 2
+
+    # Inject structural, form, clock, meta-disclosure, and count defects to verify all checks fire
+    bad_t = copy.deepcopy(truth)
+    bad_s = copy.deepcopy(structured)
+    bad_v = copy.deepcopy(variants)
+    bad_s["entry"][1]["resource"]["code"]["text"] = "Overall drug adherence in last month"
+    bad_t["between_visit_events"].append(
+        {
+            "event_id": "gap-1",
+            "kind": "treatment_interruption",
+            "from_date": "2024-02-15",
+            "until_date": "2024-02-20",
+            "summary": "Ran out.",
+            "clinic_visibility": {"disclosed": False},
+        }
+    )
+    bad_s["entry"].append(
+        {
+            "resource": {
+                "resourceType": "MedicationRequest",
+                "id": "med-1",
+                "dispenseRequest": {"validityPeriod": {"end": "2024-02-15"}},
+            }
+        }
+    )
+    bad_t["treatment_timeline"][0]["start_date"] = "2023-12-01"
+    bad_v["control"]["entry"][2]["resource"]["content"][0]["attachment"]["data"] = _b64(
+        "He did not mention his job. Poor monthly adherence. Missed 5 doses."
+    )
+    bad_v["enriched"]["entry"][3]["resource"]["content"][0]["attachment"]["data"] = _b64(
+        "HIV Follow-up 2024-02-01. Weight 61 kg."
+    )
+    bad_v["altered"]["entry"][-1]["resource"]["content"][0]["attachment"]["data"] = _b64(
+        "Wrong invented text."
+    )
+    fail = audit_patient("demo-1", bad_t, bad_s, bad_v)
+    assert not fail["passed"]
+    joined = "\n".join(fail["errors"])
+    for needle in (
+        "inverted CIEL:1156",
+        "private runout",
+        "backdated medication",
+        "withheld/meta-disclosure",
+        "reverses monthly",
+        "ungrounded missed-dose count",
+        "omits newly returned viral load",
+        "invented_action",
+    ):
+        assert needle in joined, f"Expected {needle!r} in:\n{joined}"
+
+    md = render_markdown(
+        {
+            "cohort_dir": "demo",
+            "passed": False,
+            "patients_passed": 0,
+            "patient_count": 1,
+            "manifest_files_checked": 1,
+            "manifest_errors": [],
+            "total_encounters": 3,
+            "enrichment_changed_visits": 1,
+            "shared_unchanged_visits": 1,
+            "discrepancies_verified": 0,
+            "discrepancies_expected": 2,
+            "pending_vl_checks": 1,
+            "returned_vl_checks": 1,
+            "patients": {"demo-1": fail},
+        }
+    )
+    assert "## Failures" in md and "inverted CIEL:1156" in md
