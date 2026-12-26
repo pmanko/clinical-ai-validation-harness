@@ -210,11 +210,35 @@ def _extract_dose_counts(text: str) -> set[int]:
     return counts
 
 
-def _encounter_ref(truth: dict[str, Any], enc: dict[str, Any]) -> str:
-    tmpl_eid = enc.get("template_encounter_id")
-    if tmpl_eid:
-        return f"Encounter/{tmpl_eid}"
-    return f"Encounter/{truth['patient_id']}-enc-{enc['encounter_id']}"
+def _encounter_map_from_structured(
+    truth: dict[str, Any],
+    structured: dict[str, Any],
+) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Map `Encounter/<id>` in `structured` directly to `truth['encounters']` via period timestamps."""
+    errors: list[str] = []
+    by_period = {
+        (enc["start"], enc.get("end")): enc for enc in truth["encounters"]
+    }
+    by_tmpl = {
+        f"Encounter/{enc['template_encounter_id']}": enc
+        for enc in truth["encounters"]
+        if enc.get("template_encounter_id")
+    }
+    enc_by_ref: dict[str, dict[str, Any]] = dict(by_tmpl)
+    for entry in structured.get("entry") or []:
+        res = entry.get("resource") or {}
+        if res.get("resourceType") != "Encounter":
+            continue
+        ref = f"Encounter/{res['id']}"
+        if ref in enc_by_ref:
+            continue
+        period = res.get("period") or {}
+        matched = by_period.get((period.get("start"), period.get("end")))
+        if matched is None:
+            errors.append(f"structured: Encounter {ref} does not match any truth encounter period")
+        else:
+            enc_by_ref[ref] = matched
+    return enc_by_ref, errors
 
 
 def _extract_bundle_notes(
@@ -222,13 +246,13 @@ def _extract_bundle_notes(
     structured: dict[str, Any],
     bundle: dict[str, Any],
     variant: str,
+    enc_by_ref: dict[str, dict[str, Any]],
 ) -> tuple[dict[str, str], list[str]]:
     errors: list[str] = []
     base = [e for e in bundle.get("entry") or [] if e["resource"]["resourceType"] != "DocumentReference"]
     if base != (structured.get("entry") or []):
         errors.append(f"{variant}: non-DocumentReference FHIR resources differ from structured bundle")
     docs = [e["resource"] for e in bundle.get("entry") or [] if e["resource"]["resourceType"] == "DocumentReference"]
-    enc_by_ref = {_encounter_ref(truth, enc): enc for enc in truth["encounters"]}
     if len(docs) != len(truth["encounters"]):
         errors.append(
             f"{variant}: expected {len(truth['encounters'])} DocumentReference resources, found {len(docs)}"
@@ -265,9 +289,13 @@ def audit_patient(
 ) -> dict[str, Any]:
     """Run independent harness checks on one patient's 4 exported FHIR bundles vs truth.json."""
     errors: list[str] = []
+    enc_by_ref, map_errs = _encounter_map_from_structured(truth, structured)
+    errors.extend(map_errs)
     notes_by_variant: dict[str, dict[str, str]] = {}
     for variant in ("control", "enriched", "altered"):
-        notes, b_errs = _extract_bundle_notes(truth, structured, variants[variant], variant)
+        notes, b_errs = _extract_bundle_notes(
+            truth, structured, variants[variant], variant, enc_by_ref
+        )
         notes_by_variant[variant] = notes
         errors.extend(b_errs)
 
