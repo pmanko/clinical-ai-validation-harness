@@ -216,6 +216,7 @@ def test_audit_cohort_verifies_manifest_and_writes_reports(tmp_path: Path):
     for sub in ("private", "structured", "control", "enriched", "altered"):
         (tmp_path / sub).mkdir()
     files = {
+        "private/inputs.json": {"rows": [{"template_id": "demo-1"}]},
         "private/demo-1.truth.json": truth,
         "structured/demo-1.fhir.json": structured,
         "control/demo-1.fhir.json": variants["control"],
@@ -239,6 +240,35 @@ def test_audit_cohort_verifies_manifest_and_writes_reports(tmp_path: Path):
     from clinical_eval_core.cohort_audit import main as audit_main
 
     assert audit_main([str(tmp_path), "--out", str(tmp_path / "cli-ok")]) == 0
+    roster = tmp_path / "requested.csv"
+    roster.write_text("template_id\ndemo-1\nmissing-2\n")
+    assert audit_main([str(tmp_path), "--expected-cohort", str(roster)]) == 1
+    external = audit_cohort(tmp_path, expected_ids=["missing-2"])
+    assert external["missing_patients"] == ["missing-2"]
+    assert external["unexpected_patients"] == ["demo-1"]
+    assert external["patients_passed"] == 1 and not external["passed"]
+    assert not audit_cohort(tmp_path, expected_ids=["demo-1"] * 2)["complete"]
+    mp = tmp_path / "manifest.json"
+    mp.unlink()
+    partial = audit_cohort(tmp_path, out_dir=out_dir)
+    assert partial["patients_passed"] == 1 and not partial["passed"]
+    assert "invalid manifest" in (out_dir / "cohort_audit.md").read_text()
+    mp.write_text("{}")
+    assert not audit_cohort(tmp_path)["passed"]
+    mp.write_text(json.dumps({"../outside": "invalid"}))
+    broken = audit_cohort(tmp_path)
+    assert any("Invalid manifest path" in e for e in broken["manifest_errors"])
+    assert any("Unlisted patient" in e for e in broken["manifest_errors"])
+    mp.write_text(json.dumps(manifest))
+    note = tmp_path / "enriched/demo-1.fhir.json"
+    original = note.read_bytes()
+    note.unlink()
+    broken = audit_cohort(tmp_path)
+    assert broken["inventory_errors"] == ["demo-1: missing enriched"]
+    assert broken["manifest_errors"] and not broken["passed"]
+    note.write_text("not JSON")
+    assert "unreadable" in audit_cohort(tmp_path)["inventory_errors"][0]
+    note.write_bytes(original)
     (tmp_path / "structured/demo-1.fhir.json").write_text("{}", encoding="utf-8")
     assert audit_main([str(tmp_path), "--out", str(tmp_path / "cli-fail")]) == 1
 
@@ -380,3 +410,9 @@ def test_audit_patient_covers_error_branches_and_forward_encounters():
         }
     )
     assert "## Failures" in md and "inverted CIEL:1156" in md
+
+
+def test_empty_cohort_cannot_pass_without_a_roster_or_manifest(tmp_path):
+    result = audit_cohort(tmp_path)
+    assert not result["complete"] and not result["passed"]
+    assert result["inventory_errors"] and result["manifest_errors"]
