@@ -31,3 +31,16 @@ reports a human mean only when every expected case has one valid machine score
 and one resolved human score. Otherwise the estimate and interval are null.
 Use `n_labeled` and `n_all` for matched coverage and `judge_only_mean` for the
 separate automated score when available.
+
+## Audit an exported synthetic cohort
+
+Run `python -m clinical_eval_core.cohort_audit RUN --expected-cohort ORIGINAL.csv --out REPORT` offline.
+Use the original requested CSV with a unique `template_id` per patient to catch a run
+exported from a reduced roster. Without it the audit uses the run's checksummed
+`private/inputs.json` rows and cannot detect patients already dropped from that list.
+
+The audit requires a nonempty manifest covering the private truth and four bundles
+per patient. Missing, extra, incomplete or unreadable cases and checksum failures
+make the overall result fail. The report retains separate content findings for
+readable cases, even when the inventory fails. Keep both reports private.
+An inventory match does not establish clinical plausibility or session isolation.

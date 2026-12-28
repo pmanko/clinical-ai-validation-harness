@@ -1,13 +1,14 @@
 """Independent harness verification of exported synthetic HIV cohorts.
 
 Reads only exported FHIR R4 bundles (`structured/`, `control/`, `enriched/`, `altered/`),
-`manifest.json`, and `private/*.truth.json` without importing dataset-generator code.
+`manifest.json`, a patient roster, and `private/*.truth.json` without importing dataset-generator code.
 """
 
 from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import hashlib
 import json
 import re
@@ -525,35 +526,85 @@ def audit_patient(
     }
 
 
-def audit_cohort(cohort_dir: Path, *, out_dir: Path | None = None) -> dict[str, Any]:
-    """Audit an entire exported `cfd cohort` directory independently."""
+def audit_cohort(
+    cohort_dir: Path, *, out_dir: Path | None = None, expected_ids: list[str] | None = None
+) -> dict[str, Any]:
+    """Check inventory separately so partial runs still yield useful content findings."""
     manifest_errors: list[str] = []
+    inventory_errors: list[str] = []
     manifest_path = cohort_dir / "manifest.json"
     manifest_count = 0
-    if manifest_path.is_file():
+    try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        for rel, expected_sha in manifest.items():
+        if not isinstance(manifest, dict) or not manifest:
+            raise ValueError
+    except (OSError, ValueError):
+        manifest_errors.append("Missing, empty or invalid manifest.json")
+        manifest = {}
+
+    for rel, expected_sha in manifest.items():
+        target = cohort_dir / rel
+        if Path(rel).is_absolute() or not target.resolve().is_relative_to(cohort_dir.resolve()):
+            manifest_errors.append(f"Invalid manifest path: {rel}")
+        elif not target.is_file():
+            manifest_errors.append(f"Missing manifest file: {rel}")
+        else:
             manifest_count += 1
-            target = cohort_dir / rel
-            if not target.is_file() or _sha256_file(target) != expected_sha:
+            if _sha256_file(target) != expected_sha:
                 manifest_errors.append(f"manifest checksum mismatch: {rel}")
 
-    patients: dict[str, dict[str, Any]] = {}
-    for truth_path in sorted((cohort_dir / "private").glob("*.truth.json")):
-        key = truth_path.name.removesuffix(".truth.json")
-        truth = json.loads(truth_path.read_text(encoding="utf-8"))
-        structured = json.loads((cohort_dir / "structured" / f"{key}.fhir.json").read_text(encoding="utf-8"))
-        variants = {
-            v: json.loads((cohort_dir / v / f"{key}.fhir.json").read_text(encoding="utf-8"))
-            for v in ("control", "enriched", "altered")
-        }
-        patients[key] = audit_patient(key, truth, structured, variants)
+    inputs = cohort_dir / "private/inputs.json"
+    if expected_ids is None:
+        try:
+            rows = json.loads(inputs.read_text(encoding="utf-8"))["rows"]
+            expected_ids = [row["template_id"] for row in rows]
+        except (OSError, ValueError, TypeError, KeyError):
+            inventory_errors.append("Cannot read requested patients from private/inputs.json")
+            expected_ids = []
+        if "private/inputs.json" not in manifest:
+            manifest_errors.append("Unlisted roster: private/inputs.json")
 
+    expected = {key for key in expected_ids if isinstance(key, str) and key.strip()}
+    if not expected or len(expected) != len(expected_ids):
+        inventory_errors.append("Expected a nonempty roster of distinct patient IDs")
+
+    files: dict[str, dict[str, Path]] = {}
+    for layer in ("private", "structured", "control", "enriched", "altered"):
+        suffix = ".truth.json" if layer == "private" else ".fhir.json"
+        for path in (cohort_dir / layer).glob("*" + suffix):
+            key = path.name.removesuffix(suffix)
+            if not path.resolve().is_relative_to(cohort_dir.resolve()):
+                inventory_errors.append(f"{key}: file outside cohort")
+                continue
+            files.setdefault(key, {})[layer] = path
+            if manifest and str(path.relative_to(cohort_dir)) not in manifest:
+                manifest_errors.append(f"Unlisted patient file: {layer}/{path.name}")
+
+    patients: dict[str, dict[str, Any]] = {}
+    missing = sorted(expected - files.keys())
+    unexpected = sorted(files.keys() - expected)
+    for key, paths in sorted(files.items()):
+        absent = {"private", "structured", "control", "enriched", "altered"} - paths.keys()
+        if absent:
+            inventory_errors.append(f"{key}: missing {', '.join(sorted(absent))}")
+            continue
+        try:
+            data = {k: json.loads(path.read_text(encoding="utf-8")) for k, path in paths.items()}
+            patients[key] = audit_patient(key, data.pop("private"), data.pop("structured"), data)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            inventory_errors.append(f"{key}: unreadable patient artifacts ({type(exc).__name__})")
+
+    complete = not (missing or unexpected or inventory_errors or manifest_errors)
     passed_patients = sum(1 for row in patients.values() if row["passed"])
     summary = {
         "schema": "cohort-audit.v1",
         "cohort_dir": str(cohort_dir),
-        "passed": not manifest_errors and passed_patients == len(patients) and bool(patients),
+        "expected_patient_ids": sorted(expected),
+        "missing_patients": missing,
+        "unexpected_patients": unexpected,
+        "inventory_errors": inventory_errors,
+        "complete": complete,
+        "passed": complete and passed_patients == len(patients) and bool(patients),
         "manifest_files_checked": manifest_count,
         "manifest_errors": manifest_errors,
         "patient_count": len(patients),
@@ -597,6 +648,11 @@ def render_markdown(summary: dict[str, Any]) -> str:
             f"| `{key}` | {row['encounters']} | {row['enrichment_changed_visits']} | "
             f"{row['discrepancies_verified']}/{row['discrepancies_expected']} | {status} |"
         )
+    if "complete" in summary:
+        lines.extend(["", f"Inventory complete: {summary['complete']} ({len(summary['expected_patient_ids'])} requested)"])
+        for name in ("missing_patients", "unexpected_patients", "inventory_errors", "manifest_errors"):
+            for value in summary[name]:
+                lines.append(f"- {name}: {value}")
     if any(not row["passed"] for row in summary["patients"].values()):
         lines.extend(["", "## Failures", ""])
         for key, row in summary["patients"].items():
@@ -609,11 +665,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cohort_dir", type=Path, help="Exported cohort directory (e.g. build/cohort-v2)")
     parser.add_argument("--out", type=Path, default=None, help="Optional directory to write cohort_audit.json/md")
+    parser.add_argument("--expected-cohort", type=Path, help="Original CSV roster with template_id column")
     args = parser.parse_args(argv)
-    summary = audit_cohort(args.cohort_dir, out_dir=args.out)
+    expected = None
+    if args.expected_cohort:
+        with args.expected_cohort.open(encoding="utf-8", newline="") as f:
+            expected = [r.get("template_id", "") for r in csv.DictReader(f)]
+    summary = audit_cohort(args.cohort_dir, out_dir=args.out, expected_ids=expected)
     print(
         f"[{'PASS' if summary['passed'] else 'FAIL'}] "
-        f"{summary['patients_passed']}/{summary['patient_count']} patients, "
+        f"{summary['patients_passed']}/{summary['patient_count']} content passes, "
+        f"{len(summary['expected_patient_ids'])} requested, inventory complete={summary['complete']}, "
         f"{summary['discrepancies_verified']}/{summary['discrepancies_expected']} discrepancies, "
         f"{summary['pending_vl_checks']} pending-VL checks, "
         f"{summary['returned_vl_checks']} returned-VL checks"
