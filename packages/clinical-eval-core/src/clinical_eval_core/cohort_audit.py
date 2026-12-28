@@ -460,7 +460,10 @@ def audit_patient(
         private_phrases_control: list[str] = []
         private_phrases_enriched: list[str] = []
 
+        has_other_social = any(s.get("fact_id") != "assigned-context" for s in bg_social)
         for soc in bg_social:
+            if soc.get("fact_id") == "assigned-context" and has_other_social:
+                continue
             ktc = _parse_ts(soc.get("known_to_clinic_from"))
             val = str(soc.get("value") or "")
             private_phrases_control.append(val)
