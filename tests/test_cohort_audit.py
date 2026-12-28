@@ -416,3 +416,43 @@ def test_empty_cohort_cannot_pass_without_a_roster_or_manifest(tmp_path):
     result = audit_cohort(tmp_path)
     assert not result["complete"] and not result["passed"]
     assert result["inventory_errors"] and result["manifest_errors"]
+
+
+def test_assigned_context_seed_does_not_flag_clinic_known_paraphrase():
+    truth, structured, variants = _sample_patient_artifacts()
+    truth["background"]["social_context"] = [
+        {
+            "fact_id": "assigned-context",
+            "value": "Repairs neighbours' small appliances. Broad outline: fluctuating workshop income.",
+            "known_to_clinic_from": None,
+        },
+        {
+            "fact_id": "soc-01",
+            "value": "Fixes radios, flat irons and electric kettles at a wooden bench.",
+            "known_to_clinic_from": "2024-02-01T09:00:00+03:00",
+        },
+        {
+            "fact_id": "soc-02",
+            "value": "Borrowed tuition fees from his carpentry uncle.",
+            "known_to_clinic_from": None,
+        },
+    ]
+    variants["enriched"]["entry"][3]["resource"]["content"][0]["attachment"]["data"] = _b64(
+        "HIV Follow-up 2024-02-01. Returned viral load 14,500 copies/mL. "
+        "Patient repairs small appliances and works transporting timber."
+    )
+    variants["altered"]["entry"][3]["resource"]["content"][0]["attachment"]["data"] = _b64(
+        "HIV Follow-up 2024-02-01. Returned viral load 15,400 copies/mL. "
+        "Patient repairs small appliances and works transporting timber."
+    )
+    res_ok = audit_patient("demo-1", truth, structured, variants)
+    assert res_ok["passed"], res_ok["errors"]
+
+    # Private soc-02 must still trigger a leak if exposed
+    bad_priv = copy.deepcopy(variants)
+    bad_priv["enriched"]["entry"][3]["resource"]["content"][0]["attachment"]["data"] = _b64(
+        "HIV Follow-up 2024-02-01. Returned viral load 14,500 copies/mL. "
+        "Borrowed tuition fees from his carpentry uncle."
+    )
+    res_bad = audit_patient("demo-1", truth, structured, bad_priv)
+    assert not res_bad["passed"] and any("private-fact leak" in e for e in res_bad["errors"])
